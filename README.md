@@ -4,7 +4,7 @@ ChatGPT가 텍스트 질문을 DeepSeek 또는 Dot GPT-6.2 Astra에 보낼 수 �
 
 ## MacBook Air M2에서 시작하기
 
-저장소를 공유받은 사람은 먼저 GitHub 초대를 수락하세요. Apple Silicon용 Python 3.12와 Git이 필요합니다. Homebrew를 사용한다면 `brew install python@3.12`로 준비할 수 있습니다.
+Apple Silicon용 Python 3.12와 Git이 필요합니다. Homebrew를 사용한다면 `brew install python@3.12`로 준비할 수 있습니다. 저장소를 복제한 뒤 각자 본인 계정으로 연결하세요.
 
 ```bash
 git clone https://github.com/seo7678/codex-bridge-mcp-mac.git

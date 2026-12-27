@@ -1,6 +1,6 @@
 # Apple Silicon에서 설치하고 실행하기
 
-공유받은 사람은 저장소만 복제하고 각자 본인의 계정으로 로그인합니다. `.bridge-state`나 `.venv`를 다른 컴퓨터에서 복사하지 마세요. 작업 폴더는 클라우드 동기화 폴더를 피하고 본인만 접근할 수 있는 곳을 선택하세요.
+저장소를 복제하고 각자 본인의 계정으로 로그인합니다. `.bridge-state`나 `.venv`를 다른 컴퓨터에서 복사하지 마세요. 작업 폴더는 클라우드 동기화 폴더를 피하고 본인만 접근할 수 있는 곳을 선택하세요.
 
 ## 설치 전 확인
 
@@ -12,7 +12,7 @@ python3.12 -c 'import platform; print(platform.machine())'
 
 첫 줄과 마지막 줄은 `arm64`여야 합니다. `x86_64`가 나오면 터미널을 Rosetta 없이 다시 열고 Apple Silicon용 Python을 사용하세요. Python 3.12를 권장합니다. 설치 스크립트는 Python 3.11~3.14에서 네이티브 인터프리터를 찾습니다.
 
-GitHub의 비공개 저장소에서는 초대받은 계정으로 인증해야 합니다. GitHub CLI를 이미 사용한다면 `gh repo clone seo7678/codex-bridge-mcp-mac`으로 복제할 수도 있습니다.
+`git clone https://github.com/seo7678/codex-bridge-mcp-mac.git`으로 복제한 다음 `cd codex-bridge-mcp-mac`으로 이동하세요.
 
 ## 자주 쓰는 명령
 
