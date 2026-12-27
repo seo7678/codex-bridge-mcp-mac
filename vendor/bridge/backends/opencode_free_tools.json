@@ -1,0 +1,80 @@
+{
+  "version": "1.19.2",
+  "sources": {
+    "bash": "https://github.com/anomalyco/opencode/blob/v1.19.2/packages/opencode/src/tool/shell/prompt.ts",
+    "glob": "https://github.com/anomalyco/opencode/blob/v1.19.2/packages/opencode/src/tool/glob.ts",
+    "grep": "https://github.com/anomalyco/opencode/blob/v1.19.2/packages/opencode/src/tool/grep.ts",
+    "read": "https://github.com/anomalyco/opencode/blob/v1.19.2/packages/opencode/src/tool/read.ts",
+    "integer_constraints": "https://github.com/anomalyco/opencode/blob/v1.19.2/packages/schema/src/schema.ts"
+  },
+  "note": "Input contracts transcribed from the legacy desktop tool registry, not the experimental core v2 bash tool. Tool-level descriptions are abbreviated; upstream shell prose is OS/runtime-dependent. Caller-provided tools always win.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "bash",
+        "description": "Execute a shell command in the specified working directory with an optional timeout.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {"type": "string", "description": "The command to execute"},
+            "timeout": {"type": "integer", "exclusiveMinimum": 0, "description": "Optional timeout in milliseconds"},
+            "workdir": {"type": "string", "description": "The working directory to run the command in. Defaults to the current directory. Use this instead of cd commands."}
+          },
+          "required": ["command"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "glob",
+        "description": "Find files by glob pattern; returns matching paths sorted by modification time.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pattern": {"type": "string", "description": "The glob pattern to match files against"},
+            "path": {"type": "string", "description": "The directory to search in. If not specified, the current working directory will be used. IMPORTANT: Omit this field to use the default directory. DO NOT enter \"undefined\" or \"null\" - simply omit it for the default behavior. Must be a valid directory path if provided."}
+          },
+          "required": ["pattern"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "grep",
+        "description": "Search file contents using a regular expression, optionally filtering files by pattern.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "pattern": {"type": "string", "description": "The regex pattern to search for in file contents"},
+            "path": {"type": "string", "description": "The directory to search in. Defaults to the current working directory."},
+            "include": {"type": "string", "description": "File pattern to include in the search (e.g. \"*.js\", \"*.{ts,tsx}\")"}
+          },
+          "required": ["pattern"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read",
+        "description": "Read a file or directory, with optional line offset and limit.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "filePath": {"type": "string", "description": "The absolute path to the file or directory to read"},
+            "offset": {"type": "integer", "minimum": 0, "description": "The line number to start reading from (1-indexed)"},
+            "limit": {"type": "integer", "minimum": 0, "description": "The maximum number of lines to read (defaults to 2000)"}
+          },
+          "required": ["filePath"],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

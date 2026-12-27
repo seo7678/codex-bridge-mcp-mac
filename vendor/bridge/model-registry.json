@@ -1,0 +1,3358 @@
+{
+  "models": [
+    {
+      "aliases": [
+        "claude-opus-5[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-05",
+        "source": "Claude Code native 1M model marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Claude Opus 5",
+      "exposed": false,
+      "id": "claude-opus-5",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-sonnet-5[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-05",
+        "source": "Claude Code native 1M model marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Claude Sonnet 5",
+      "exposed": false,
+      "id": "claude-sonnet-5",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-fable-5-2[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-11-10",
+        "source": "Claude Code native 1M model marker (same [1m] family contract as Fable 5.1)",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Fable 5.2 (1M context)",
+      "exposed": true,
+      "id": "claude-fable-5-2",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-fable-5-1[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-05",
+        "source": "Claude Code native 1M model marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Fable 5.1 (1M context)",
+      "exposed": false,
+      "id": "claude-fable-5-1",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-fable-5[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-05",
+        "source": "Claude Code legacy picker 1M marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Fable 5 (1M context)",
+      "exposed": true,
+      "id": "claude-fable-5",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-opus-4-8[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-05",
+        "source": "Claude Code legacy picker 1M marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Opus 4.8 (1M context)",
+      "exposed": true,
+      "id": "claude-opus-4-8",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-opus-4-6[1m]",
+        "claude-opusmax-4-6[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-05",
+        "source": "Claude Code legacy picker 1M marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Opus 4.6 (1M context)",
+      "exposed": true,
+      "id": "claude-opus-4-6",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-codex-6-astra[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": null,
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6 Astra",
+      "exposed": true,
+      "id": "gpt-6-astra",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-codex-5.6-sol[1m]",
+        "claude-codex-5.6-sol-context-max",
+        "claude-codex-5.6-sol-context-cost",
+        "claude-codex-5.6-sol-372k",
+        "claude-codex-5.6-sol-272k"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": null,
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-5.6 Sol",
+      "exposed": false,
+      "id": "gpt-5.6-sol",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-codex-5.6-terra[1m]",
+        "claude-codex-5.6-terra-context-max",
+        "claude-codex-5.6-terra-context-cost",
+        "claude-codex-5.6-terra-372k",
+        "claude-codex-5.6-terra-272k"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": null,
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-5.6 Terra",
+      "exposed": false,
+      "id": "gpt-5.6-terra",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-codex-5.6-luna[1m]",
+        "claude-codex-5.6-luna-context-max",
+        "claude-codex-5.6-luna-context-cost",
+        "claude-codex-5.6-luna-372k",
+        "claude-codex-5.6-luna-272k"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": null,
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-5.6 Luna",
+      "exposed": false,
+      "id": "gpt-5.6-luna",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-opencode-deepseek-flash[1m]"
+      ],
+      "capabilities": {
+        "image_input": true,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-12-16",
+        "source": "OpenCode Go catalog: deepseek/deepseek-v4.1-flash-1214",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 모델의 최신판은 중국 호스팅 인프라에서 추론을 처리합니다. 이 레인으로 보내는 프롬프트에는 소스 코드 본문이 그대로 포함됩니다. 무보존(ZDR)은 기술적 보장이 아니라 계약적 보호이며 월 단위로 갱신됩니다. 전송된 데이터에는 중국 관할권이 적용됩니다.",
+        "advisory_note_stale": "이 모델의 최신판은 중국 호스팅 인프라에서 추론을 처리하며, 이 레인으로 보내는 프롬프트에는 소스 코드 본문이 그대로 포함됩니다. 무보존(ZDR) 협약과 중국 관할권에 대한 아래 내용은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다 — 현재도 유효한지는 확인되지 않았습니다.",
+        "checked_at": "2026-09-10",
+        "evidence": {
+          "checked_at": "2026-12-26",
+          "review_by": "2026-12-31",
+          "risk_acceptance": "Owner decision; no consent or lane enablement changed.",
+          "sources": [
+            {
+              "checked_at": "2026-12-26",
+              "statement": "Go lists DeepSeek V4.1 Flash 1214 with 0 days retention. The monthly ZDR agreement runs through December 31, 2026.",
+              "url": "https://opencode.ai/docs/console/go/"
+            }
+          ],
+          "status": "public",
+          "summary": "Go lists monthly ZDR for DeepSeek V4.1 Flash 1214 through December 31, 2026. Actual serving region and coverage of legacy IDs are unknown.",
+          "unknown": [
+            "Private ZDR contract and enforcement",
+            "Actual serving jurisdiction for legacy deepseek-flash id"
+          ]
+        },
+        "region_hint": "cn",
+        "requires_ack": true,
+        "review_by": "2026-09-30",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode DeepSeek V4.1 Flash 1214 Go",
+      "exposed": false,
+      "id": "deepseek-flash",
+      "pricing": {
+        "checked_at": "2026-09-10",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.003,
+          "input": 0.15,
+          "output": 0.6
+        },
+        "peak": {
+          "cached_read": 0.006,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "https://opencode.ai/docs/go/",
+        "weekdays_only": true
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode",
+      "serves": {
+        "alias": "claude-flash[1m]",
+        "allow_class_up": false,
+        "rank": 10
+      },
+      "upstream_id": "deepseek-v4.1-flash",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-opencode-deepseek-v4-flash[1m]"
+      ],
+      "capabilities": {
+        "image_input": false,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 모델의 최신판은 중국 호스팅 인프라에서 추론을 처리합니다. 이 레인으로 보내는 프롬프트에는 소스 코드 본문이 그대로 포함됩니다. 무보존(ZDR)은 기술적 보장이 아니라 계약적 보호이며 월 단위로 갱신됩니다. 전송된 데이터에는 중국 관할권이 적용됩니다.",
+        "advisory_note_stale": "이 모델의 최신판은 중국 호스팅 인프라에서 추론을 처리하며, 이 레인으로 보내는 프롬프트에는 소스 코드 본문이 그대로 포함됩니다. 무보존(ZDR) 협약과 중국 관할권에 대한 아래 내용은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다 — 현재도 유효한지는 확인되지 않았습니다.",
+        "checked_at": "2026-08-07",
+        "evidence": {
+          "checked_at": "2026-12-26",
+          "review_by": "2027-01-09",
+          "risk_acceptance": "Owner decision; no consent or lane enablement changed.",
+          "sources": [
+            {
+              "checked_at": "2026-12-26",
+              "statement": "Unknown: DeepSeek V4 Flash is listed as deprecated on October 26, 2026; current Go terms and legacy availability not established.",
+              "url": "https://opencode.ai/docs/console/models/"
+            }
+          ],
+          "status": "unknown",
+          "summary": "Unknown: DeepSeek V4 Flash is listed as deprecated on October 26, 2026; current Go terms and legacy availability not established.",
+          "unknown": [
+            "Current availability and price",
+            "Retention, training, jurisdiction and private ZDR contract"
+          ]
+        },
+        "region_hint": "cn",
+        "requires_ack": true,
+        "review_by": "2026-08-31",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode DeepSeek V4 Flash",
+      "exposed": false,
+      "id": "deepseek-v4-flash",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.007,
+          "input": 0.22,
+          "output": 0.66
+        },
+        "peak": {
+          "cached_read": 0.014,
+          "input": 0.44,
+          "output": 1.32
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "https://opencode.ai/docs/go/",
+        "weekdays_only": false
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-muse-spark-1.2-contributor[1m]"
+      ],
+      "capabilities": {
+        "image_input": false,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-08-20",
+        "source": "OpenCode Go catalog and intake probe",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 레인으로 보내는 프롬프트와 응답은 Meta AI 모델 학습에 사용됩니다(할인 단가의 대가 — ZDR 아님). 이미지 입력은 받지 않는 텍스트 전용 레인입니다. (요청 IP 국가 게이트는 2026-08-21 업스트림에서 해제됨 — VPN 불요.)",
+        "advisory_note_stale": "이 레인으로 보내는 프롬프트와 응답은 Meta AI 모델 학습에 사용되며(ZDR 아님), 이미지 입력은 받지 않는 텍스트 전용입니다. 학습 사용 조건과 국가 게이트 해제에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다.",
+        "checked_at": "2026-08-21",
+        "evidence": {
+          "checked_at": "2026-12-26",
+          "review_by": "2027-01-09",
+          "risk_acceptance": "Owner decision; no consent or lane enablement changed.",
+          "sources": [
+            {
+              "checked_at": "2026-12-26",
+              "statement": "Go no longer lists retention terms for Muse Spark 1.2 Contributor.",
+              "url": "https://opencode.ai/docs/console/go/"
+            },
+            {
+              "checked_at": "2026-12-26",
+              "statement": "Console lists Muse Spark 1.2 and 1.3, not the Contributor variant.",
+              "url": "https://opencode.ai/docs/console/models/"
+            }
+          ],
+          "status": "unknown",
+          "summary": "Unknown: current Muse Spark 1.2 Contributor terms are not listed. Do not infer retention or training policy from standard Muse Spark.",
+          "unknown": [
+            "Current availability, retention and training terms",
+            "Actual request-level regional eligibility",
+            "Private provider contract and enforcement"
+          ]
+        },
+        "region_hint": "global",
+        "requires_ack": true,
+        "review_by": "2026-08-31",
+        "volatile_gate": true
+      },
+      "display_name": "OpenCode Muse Spark 1.2 Contributor",
+      "exposed": false,
+      "id": "muse-spark-1.2-contributor",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.002,
+          "input": 0.1,
+          "output": 0.2
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-responses",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-ox-alpha-free[1m]"
+      ],
+      "capabilities": {
+        "image_input": false,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-08-21",
+        "source": "OpenCode intake probe",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "제공사 미공개 스텔스 알파 모델입니다. 호스팅 관할·데이터 보존·학습 사용 조건이 공표되지 않았으며(무료 스텔스 알파는 통상 프롬프트가 제공사 평가·학습에 쓰입니다), 이 레인으로 보내는 프롬프트에는 소스 코드 본문이 그대로 포함됩니다. 이미지 거부 응답이 중국어로 반환되는 점은 CN 인프라 신호일 수 있으나 확인된 사실은 아닙니다. 2026-08-28경까지 1주 무제한 무료 프로모션(게이트웨이 정산 cost 0 실측 2026-08-21) — 종료 후 단가·존속은 미정입니다. 이미지 입력은 받지 않는 텍스트 전용 레인입니다.",
+        "advisory_note_stale": "제공사 미공개 스텔스 알파 모델로, 호스팅 관할·데이터 보존·학습 사용 조건이 공표되지 않았고 프롬프트에는 소스 코드 본문이 그대로 포함됩니다. 아래 무료 프로모션 내용은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다 — 프로모션이 끝났다면 과금되거나 서빙이 중단됐을 수 있습니다. 텍스트 전용 레인입니다.",
+        "checked_at": "2026-08-21",
+        "evidence": {
+          "checked_at": "2026-12-26",
+          "review_by": "2027-01-09",
+          "risk_acceptance": "Owner decision; no consent or lane enablement changed.",
+          "sources": [
+            {
+              "checked_at": "2026-12-26",
+              "statement": "Ox Alpha is not listed in the Console model catalog.",
+              "url": "https://opencode.ai/docs/console/models/"
+            },
+            {
+              "checked_at": "2026-12-26",
+              "statement": "No Ox Alpha terms are listed on the Go page.",
+              "url": "https://opencode.ai/docs/console/go/"
+            }
+          ],
+          "status": "unknown",
+          "summary": "Unknown: Ox Alpha is not listed in the current Console or Go pages. Do not assume continued free availability.",
+          "unknown": [
+            "Promo renewal or end time beyond the historical window",
+            "Current price and availability",
+            "Hosting jurisdiction, retention, training and private terms"
+          ]
+        },
+        "pricing_validity": {
+          "basis": "Historical cost=0 intake observation on 2026-08-21; one-week promo reported through approximately 2026-08-28. Conservative exclusive cutoff; no public renewal found on 2026-10-26.",
+          "checked_at": "2026-10-26",
+          "source": "https://opencode.ai/v2/docs/console/models/#free-models",
+          "valid_from": "2026-08-21",
+          "valid_until": "2026-08-28"
+        },
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-08-28",
+        "volatile_gate": true
+      },
+      "display_name": "OpenCode Ox Alpha Free",
+      "exposed": false,
+      "id": "ox-alpha-free",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.0,
+          "input": 0.0,
+          "output": 0.0
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-deepseek-v4-pro[1m]"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode DeepSeek V4 Pro",
+      "exposed": false,
+      "id": "deepseek-v4-pro",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.022,
+          "input": 0.66,
+          "output": 1.98
+        },
+        "peak": {
+          "cached_read": 0.044,
+          "input": 1.32,
+          "output": 3.96
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "https://opencode.ai/docs/go/",
+        "weekdays_only": false
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-glm-5.2[1m]"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode GLM 5.2",
+      "exposed": true,
+      "id": "glm-5.2",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.26,
+          "input": 1.4,
+          "output": 4.4
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode",
+      "redirect": {
+        "to": "claude-commandcode-zai-org/glm-5.2"
+      }
+    },
+    {
+      "aliases": [
+        "claude-opencode-kimi-k3[1m]"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode Kimi K3",
+      "exposed": true,
+      "id": "kimi-k3",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.3,
+          "input": 3.0,
+          "output": 15.0
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-qwen3.8-max[1m]"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode Qwen3.8 Max",
+      "exposed": true,
+      "id": "qwen3.8-max",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.25,
+          "input": 2.0,
+          "output": 6.0
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-minimax-m3[1m]"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode MiniMax M3",
+      "exposed": true,
+      "id": "minimax-m3",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.06,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-opencode-mimo-v2.5-pro[1m]"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-08-07",
+        "source": "OpenCode curated row",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode MiMo V2.5 Pro",
+      "exposed": true,
+      "id": "mimo-v2.5-pro",
+      "pricing": {
+        "checked_at": "2026-08-20",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.003625,
+          "input": 0.435,
+          "output": 0.87
+        },
+        "source": "https://opencode.ai/docs/go/"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "opencode"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-minimaxai/minimax-m2.5"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode MiniMax M2.5",
+      "exposed": false,
+      "id": "MiniMaxAI/MiniMax-M2.5",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.03,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-minimaxai/minimax-m2.7"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode MiniMax M2.7",
+      "exposed": false,
+      "id": "MiniMaxAI/MiniMax-M2.7",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.06,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-minimaxai/minimax-m3"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode MiniMax M3",
+      "exposed": false,
+      "id": "MiniMaxAI/MiniMax-M3",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.06,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.6-max-preview"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.6 Max Preview",
+      "exposed": false,
+      "id": "Qwen/Qwen3.6-Max-Preview",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.6-plus"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.6 Plus",
+      "exposed": false,
+      "id": "Qwen/Qwen3.6-Plus",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.7-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.7 Flash",
+      "exposed": false,
+      "id": "Qwen/Qwen3.7-Flash",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.006,
+          "input": 0.03,
+          "output": 0.13
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.7-max"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.7 Max",
+      "exposed": false,
+      "id": "Qwen/Qwen3.7-Max",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.7-plus"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.7 Plus",
+      "exposed": false,
+      "id": "Qwen/Qwen3.7-Plus",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.8-27b"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 262144
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.8 27B",
+      "exposed": false,
+      "id": "Qwen/Qwen3.8-27B",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.8-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.8 Flash",
+      "exposed": false,
+      "id": "Qwen/Qwen3.8-Flash",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.016,
+          "input": 0.16,
+          "output": 0.47
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.8-max"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.8 Max",
+      "exposed": false,
+      "id": "Qwen/Qwen3.8-Max",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.25,
+          "input": 2.0,
+          "output": 6.0
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.8-max-0902"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.8 Max 0902",
+      "exposed": false,
+      "id": "Qwen/Qwen3.8-Max-0902",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-qwen/qwen3.8-omni-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Qwen 3.8 Omni Flash",
+      "exposed": false,
+      "id": "Qwen/Qwen3.8-Omni-Flash",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.016,
+          "input": 0.15,
+          "output": 0.47
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-deepseek/deepseek-v4-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode DeepSeek V4 Flash (latest)",
+      "exposed": false,
+      "id": "deepseek/deepseek-v4-flash",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.003,
+          "input": 0.15,
+          "output": 0.6
+        },
+        "peak": {
+          "cached_read": 0.006,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits",
+        "weekdays_only": true
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-deepseek/deepseek-v4-flash-fast"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode DeepSeek V4 Flash Fast",
+      "exposed": false,
+      "id": "deepseek/deepseek-v4-flash-fast",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.07,
+          "input": 0.28,
+          "output": 0.56
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-deepseek/deepseek-v4-flash-vision-exp"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode DeepSeek V4 Flash Vision (exp)",
+      "exposed": false,
+      "id": "deepseek/deepseek-v4-flash-vision-exp",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.003,
+          "input": 0.15,
+          "output": 0.6
+        },
+        "peak": {
+          "cached_read": 0.006,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits",
+        "weekdays_only": true
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-deepseek/deepseek-v4-pro"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode DeepSeek V4 Pro (latest)",
+      "exposed": false,
+      "id": "deepseek/deepseek-v4-pro",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.022,
+          "input": 0.66,
+          "output": 1.98
+        },
+        "peak": {
+          "cached_read": 0.044,
+          "input": 1.32,
+          "output": 3.96
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits",
+        "weekdays_only": true
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-deepseek/deepseek-v4.1-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode DeepSeek V4.1 Flash",
+      "exposed": false,
+      "id": "deepseek/deepseek-v4.1-flash",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "time",
+        "off_peak": {
+          "cached_read": 0.003,
+          "input": 0.15,
+          "output": 0.6
+        },
+        "peak": {
+          "cached_read": 0.006,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "peak_hours_utc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits",
+        "weekdays_only": true
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-google/gemini-3.1-flash-lite"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Gemini 3.1 Flash Lite",
+      "exposed": false,
+      "id": "google/gemini-3.1-flash-lite",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-google/gemini-3.5-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Gemini 3.5 Flash",
+      "exposed": false,
+      "id": "google/gemini-3.5-flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-google/gemini-3.5-flash-lite"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Gemini 3.5 Flash Lite",
+      "exposed": false,
+      "id": "google/gemini-3.5-flash-lite",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-google/gemini-3.6-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Gemini 3.6 Flash",
+      "exposed": false,
+      "id": "google/gemini-3.6-flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-google/gemini-3.7-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Gemini 3.7 Flash",
+      "exposed": false,
+      "id": "google/gemini-3.7-flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-google/gemini-3.8-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Gemini 3.8 Flash",
+      "exposed": false,
+      "id": "google/gemini-3.8-flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-inclusionai/ling-3.0-flash-sante:free"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 262144
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Ling 3.0 Flash Sante",
+      "exposed": false,
+      "id": "inclusionai/ling-3.0-flash-sante:free",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.0,
+          "input": 0.0,
+          "output": 0.0
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "free"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-meituan/longcat-2.0"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode LongCat 2.0",
+      "exposed": false,
+      "id": "meituan/LongCat-2.0",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.006,
+          "input": 0.3,
+          "output": 1.2
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-meta/muse-spark-1.1"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Muse Spark 1.1",
+      "exposed": false,
+      "id": "meta/muse-spark-1.1",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.15,
+          "input": 1.25,
+          "output": 4.25
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-meta/muse-spark-1.2"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Muse Spark 1.2",
+      "exposed": false,
+      "id": "meta/muse-spark-1.2",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.15,
+          "input": 1.25,
+          "output": 4.25
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-meta/muse-spark-1.2-contributor"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Muse Spark 1.2 Contributor",
+      "exposed": false,
+      "id": "meta/muse-spark-1.2-contributor",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.002,
+          "input": 0.1,
+          "output": 0.2
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-meta/muse-spark-1.3"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Muse Spark 1.3",
+      "exposed": false,
+      "id": "meta/muse-spark-1.3",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.15,
+          "input": 1.25,
+          "output": 4.25
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-meta/muse-spark-1.3-contributor"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Muse Spark 1.3 Contributor",
+      "exposed": false,
+      "id": "meta/muse-spark-1.3-contributor",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.002,
+          "input": 0.1,
+          "output": 0.2
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-moonshotai/kimi-k2.5"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 256000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Kimi K2.5",
+      "exposed": false,
+      "id": "moonshotai/Kimi-K2.5",
+      "pricing": {
+        "checked_at": "2026-09-19",
+        "kind": "flat",
+        "rates": {
+          "cached_read": 0.1,
+          "input": 0.6,
+          "output": 3.0
+        },
+        "source": "GET https://api.commandcode.ai/provider/v1/models (probe 2026-09-19) + https://commandcode.ai/docs/resources/pricing-limits"
+      },
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-moonshotai/kimi-k2.6"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 256000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Kimi K2.6",
+      "exposed": false,
+      "id": "moonshotai/Kimi-K2.6",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-moonshotai/kimi-k2.7-code"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 256000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Kimi K2.7 Code",
+      "exposed": false,
+      "id": "moonshotai/Kimi-K2.7-Code",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-moonshotai/kimi-k2.7-code-highspeed"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 262000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Kimi K2.7 Code HighSpeed",
+      "exposed": false,
+      "id": "moonshotai/Kimi-K2.7-Code-Highspeed",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-moonshotai/kimi-k3"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Kimi K3",
+      "exposed": false,
+      "id": "moonshotai/Kimi-K3",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Nemotron 3 Ultra",
+      "exposed": false,
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-poolside/laguna-s-2.1-free"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 256000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Laguna S 2.1",
+      "exposed": false,
+      "id": "poolside/laguna-s-2.1-free",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-sakana/fugu-ultra"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Fugu Ultra",
+      "exposed": false,
+      "id": "sakana/fugu-ultra",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-stepfun/step-3.5-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Step 3.5 Flash",
+      "exposed": false,
+      "id": "stepfun/Step-3.5-Flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-stepfun/step-3.7-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 256000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Step 3.7 Flash",
+      "exposed": false,
+      "id": "stepfun/Step-3.7-Flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-tencent/hy3-paid"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 262144
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Tencent Hy3",
+      "exposed": false,
+      "id": "tencent/hy3-paid",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-tencent/hy4-preview"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Tencent Hy4 Preview",
+      "exposed": false,
+      "id": "tencent/hy4-preview",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-thinkingmachines/inkling"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 256000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Inkling",
+      "exposed": false,
+      "id": "thinkingmachines/inkling",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-thinkingmachines/inkling-small"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Inkling Small",
+      "exposed": false,
+      "id": "thinkingmachines/inkling-small",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-xai/grok-4.5"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 500000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Grok 4.5",
+      "exposed": false,
+      "id": "xai/grok-4.5",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-xai/grok-4.6"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 500000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode Grok 4.6",
+      "exposed": false,
+      "id": "xai/grok-4.6",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-xiaomi/mimo-v2.5"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode MiMo V2.5",
+      "exposed": false,
+      "id": "xiaomi/mimo-v2.5",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-xiaomi/mimo-v2.5-pro"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode MiMo V2.5 Pro",
+      "exposed": false,
+      "id": "xiaomi/mimo-v2.5-pro",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-z-ai/glm-5.3-flash"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1048576
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5.3 Flash",
+      "exposed": false,
+      "id": "z-ai/glm-5.3-flash",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-z-ai/glm-5.3-flashx"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5.3 FlashX",
+      "exposed": false,
+      "id": "z-ai/glm-5.3-flashx",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-zai-org/glm-5"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5",
+      "exposed": false,
+      "id": "zai-org/GLM-5",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-zai-org/glm-5.1"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 200000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5.1",
+      "exposed": false,
+      "id": "zai-org/GLM-5.1",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-zai-org/glm-5.2"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5.2",
+      "exposed": false,
+      "id": "zai-org/GLM-5.2",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-zai-org/glm-5.2-fast"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5.2 Fast",
+      "exposed": false,
+      "id": "zai-org/GLM-5.2-Fast",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-commandcode-zai-org/glm-5.3"
+      ],
+      "capabilities": {
+        "image_input": "unknown",
+        "streaming": "unknown",
+        "tool_calling": "unknown"
+      },
+      "context": {
+        "checked_at": "2026-09-19",
+        "source": "CommandCode /provider/v1/models",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "이 게이트웨이는 무보존을 켜지 않으면 프롬프트·첨부파일·소스코드·응답을 자체 서버에 최대 30일 보관합니다(개인정보방침 명문). 커맨드코드 자신은 학습에 쓰지 않는다고 공시하나, 실제 추론을 수행하는 업스트림에 대해서는 '가능한 경우에 한해' 학습 금지를 지시한다고만 밝힙니다. 어느 업스트림이 어느 관할에서 처리했는지는 요청마다 달라지고 응답·사용량 어디에도 공개되지 않으며 지역 지정 옵션도 없습니다 — 그래서 region_hint가 unknown입니다. 요청별 무보존은 'x-cmd-zdr: 1' 헤더로 켤 수 있고 지원 업스트림이 없으면 422로 거절되지만(조용한 강등은 안 함), 단가가 오르고 그 값을 사전에 알 수 없습니다.",
+        "advisory_note_stale": "커맨드코드의 보존·학습·무보존 조건에 대한 이 설명은 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 업스트림 계약은 월 단위로 갱신된다고 공시돼 있습니다.",
+        "checked_at": "2026-09-19",
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-19",
+        "volatile_gate": false
+      },
+      "display_name": "CommandCode GLM-5.3",
+      "exposed": false,
+      "id": "zai-org/GLM-5.3",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "commandcode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-opus-5-5[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-23",
+        "source": "Claude Code native 1M model marker",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Opus 5.5 (1M context)",
+      "exposed": false,
+      "id": "claude-opus-5-5",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-codex-6-sol[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-22",
+        "source": "codex_models_cache",
+        "window": 272000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6 Sol",
+      "exposed": false,
+      "id": "gpt-6-sol",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-codex-6-luna[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-22",
+        "source": "codex_models_cache",
+        "window": 272000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6 Luna",
+      "exposed": true,
+      "id": "gpt-6-luna",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-sonnet-5-5[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-09-29",
+        "source": "Anthropic model overview (platform.claude.com/docs/en/models/sonnet-5-5/overview): 1M native",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Sonnet 5.5 (1M context)",
+      "exposed": false,
+      "id": "claude-sonnet-5-5",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-codex-6.1-sol[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": null,
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6.1 Sol",
+      "exposed": true,
+      "id": "gpt-6.1-sol",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-haiku-5-5[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-10-08",
+        "source": "Anthropic model overview (platform.claude.com/docs/en/models/overview): 1M native, 128K output",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Haiku 5.5 (1M context)",
+      "exposed": false,
+      "id": "claude-haiku-5-5",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-opencode-deepseek-v4.1-flash-free[1m]"
+      ],
+      "capabilities": {
+        "image_input": true,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-12-17",
+        "compact_default": 200000,
+        "reserve": 32000,
+        "source": "OpenCode Free 1214, CLI 1.19.6: 388293 input accepted, ~389295 rejected. Conservative bridge window, catalog 200000.",
+        "window": 384000
+      },
+      "disclosure": {
+        "advisory_note": "공식 OpenCode 클라이언트가 무료 모델로 호출합니다. 무료 제공 기간·할당량은 변동되며 실제 추론 지역은 미확인입니다. OpenCode의 도구 실행은 끄고 작업 도구는 호출자가 관리합니다.",
+        "advisory_note_stale": "OpenCode Zen 무료 프로모션 레인 — 공개 인증(Bearer public)·Node 릴레이로 호출합니다. 프롬프트가 CN 호스팅 추론에 그대로 전달됩니다. 무보존·학습 미사용 고지는 마지막 확인 시점 기준이며 이후 재검증되지 않았습니다. 무료 기간은 예고 없이 종료·차단될 수 있습니다.",
+        "checked_at": "2026-10-20",
+        "evidence": {
+          "checked_at": "2026-12-26",
+          "review_by": "2027-01-09",
+          "risk_acceptance": "Owner decision; no consent or lane enablement changed.",
+          "sources": [
+            {
+              "checked_at": "2026-12-26",
+              "statement": "DeepSeek V4.1 Flash 1214 Free is time-limited; OpenCode states zero retention and no model training.",
+              "url": "https://opencode.ai/docs/console/models/"
+            }
+          ],
+          "status": "public",
+          "summary": "DeepSeek V4.1 Flash 1214 Free is listed with zero retention and no model training. Promotion end date and actual serving region are unknown.",
+          "unknown": [
+            "Promotion end date",
+            "Actual model-specific serving jurisdiction",
+            "Private retention contract and enforcement"
+          ]
+        },
+        "region_hint": "unknown",
+        "requires_ack": true,
+        "review_by": "2026-10-23",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode DeepSeek V4.1 Flash 1214 Free",
+      "exposed": false,
+      "id": "deepseek-v4.1-flash-free",
+      "native_agent": true,
+      "opencode_endpoint": "free",
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "opencode",
+      "wallet_class": "free"
+    },
+    {
+      "aliases": [
+        "claude-opencode-deepseek-v4.1-flash-auto[1m]"
+      ],
+      "auto_route": {
+        "free": "deepseek-v4.1-flash-free",
+        "paid": "deepseek-flash",
+        "reserve": "opendesign-go"
+      },
+      "capabilities": {
+        "image_input": true,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-12-16",
+        "source": "OpenCode Go catalog: deepseek/deepseek-v4.1-flash-1214",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "OpenCode 무료 → OpenCode Go(seo) → 등록된 OpenDesign Go(Flash 1214). 한도·장애·요청 크기에 따라 다음 서비스에 대화 전체가 전달되며 캐시는 공유되지 않습니다. OpenDesign은 구독 한도 소진 뒤 충전 잔액도 사용할 수 있습니다. 실제 추론 지역과 OpenDesign 보존 조건은 미확인입니다.",
+        "advisory_note_stale": "OpenCode 무료 → OpenCode Go(seo) → 등록된 OpenDesign Go. 전환 시 대화 전체가 전달되며 각 서비스의 과금·보존 조건이 적용됩니다. 마지막 확인 이후 조건은 재검증되지 않았습니다.",
+        "checked_at": "2026-10-20",
+        "evidence": {
+          "checked_at": "2026-12-26",
+          "review_by": "2026-12-31",
+          "risk_acceptance": "Owner decision; no consent or lane enablement changed.",
+          "sources": [
+            {
+              "checked_at": "2026-12-26",
+              "statement": "DeepSeek V4.1 Flash 1214 Free is time-limited; OpenCode states zero retention and no model training.",
+              "url": "https://opencode.ai/docs/console/models/"
+            },
+            {
+              "checked_at": "2026-12-26",
+              "statement": "Go lists DeepSeek V4.1 Flash 1214 with 0 days retention. The monthly ZDR agreement runs through December 31, 2026.",
+              "url": "https://opencode.ai/docs/console/go/"
+            }
+          ],
+          "status": "public",
+          "summary": "Auto is a local composite. Flash 1214 Free is time-limited; OpenCode Go lists monthly DeepSeek ZDR through December 31, 2026. The optional OpenDesign Go reserve is a different service; its retention and actual serving jurisdiction are unknown.",
+          "unknown": [
+            "Actual serving jurisdiction",
+            "Free promotion end date",
+            "Private provider contracts and enforcement"
+          ]
+        },
+        "region_hint": "cn",
+        "requires_ack": true,
+        "review_by": "2026-10-23",
+        "volatile_gate": false
+      },
+      "display_name": "OpenCode DeepSeek V4.1 Flash 1214 Auto",
+      "exposed": false,
+      "id": "deepseek-v4.1-flash-auto",
+      "native_agent": true,
+      "pricing": null,
+      "protocol": "openai-chat-completions",
+      "provider": "opencode",
+      "wallet_class": "credits"
+    },
+    {
+      "aliases": [
+        "claude-codex-6.1-terra[1m]"
+      ],
+      "capabilities": {
+        "image_input": true,
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-10-28",
+        "source": "codex_models_cache",
+        "window": 500000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6.1 Terra",
+      "exposed": true,
+      "id": "gpt-6.1-terra",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-codex-6.2-sol[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-11-18",
+        "source": "codex_models_cache",
+        "window": 500000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6.2 Sol",
+      "exposed": true,
+      "id": "gpt-6.2-sol",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-codex-6.2-astra[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-11-18",
+        "source": "codex_models_cache",
+        "window": 272000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Codex GPT-6.2 Astra",
+      "exposed": true,
+      "id": "gpt-6.2-astra",
+      "pricing": null,
+      "protocol": "openai-responses",
+      "provider": "codex"
+    },
+    {
+      "aliases": [
+        "claude-dot-6.2-astra[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-12-17",
+        "source": "dot_wham_models",
+        "window": 272000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Dot GPT-6.2 Astra",
+      "exposed": true,
+      "id": "gpt-6.2-astra",
+      "pricing": null,
+      "protocol": "dot-hosted-thread",
+      "provider": "dot"
+    },
+    {
+      "aliases": [
+        "claude-opus-5-6[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-12-22",
+        "source": "Claude Code 2.1.354 CHANGELOG: '1M context, $4/$20 per Mtok'",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "Claude Code 2.1.354: the default Opus now requires data retention unless the organization is confirmed for zero data retention with it",
+        "advisory_note_stale": "",
+        "checked_at": "2026-12-22",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Opus 5.6 (1M context)",
+      "exposed": false,
+      "id": "claude-opus-5-6",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    },
+    {
+      "aliases": [
+        "claude-sonnet-5-6[1m]"
+      ],
+      "capabilities": {
+        "streaming": true,
+        "tool_calling": true
+      },
+      "context": {
+        "checked_at": "2026-12-22",
+        "source": "Claude Code 2.1.354 CHANGELOG: '1M context, $2/$10 per Mtok'",
+        "window": 1000000
+      },
+      "disclosure": {
+        "advisory_note": "",
+        "advisory_note_stale": "",
+        "checked_at": "2026-12-22",
+        "region_hint": "global",
+        "requires_ack": false,
+        "review_by": "",
+        "volatile_gate": false
+      },
+      "display_name": "Sonnet 5.6 (1M context)",
+      "exposed": false,
+      "id": "claude-sonnet-5-6",
+      "pricing": null,
+      "protocol": "anthropic-messages",
+      "provider": "claude"
+    }
+  ],
+  "roles": {
+    "claude.direct": {
+      "alias": "claude-opus-5-5",
+      "model": "claude-opus-5-5",
+      "provider": "claude"
+    },
+    "claude.fable_pin": {
+      "alias": "claude-fable-5-2[1m]",
+      "model": "claude-fable-5-2",
+      "provider": "claude"
+    },
+    "claude.haiku_pin": {
+      "alias": "claude-haiku-5-5[1m]",
+      "model": "claude-haiku-5-5",
+      "provider": "claude"
+    },
+    "claude.opus_pin": {
+      "alias": "claude-opus-5-6[1m]",
+      "model": "claude-opus-5-6",
+      "provider": "claude"
+    },
+    "claude.session": {
+      "alias": "claude-fable-5-2[1m]",
+      "model": "claude-fable-5-2",
+      "provider": "claude"
+    },
+    "claude.sonnet_pin": {
+      "alias": "claude-sonnet-5-5[1m]",
+      "model": "claude-sonnet-5-5",
+      "provider": "claude"
+    },
+    "codex.astra": {
+      "alias": "gpt-6.2-astra[1m]",
+      "model": "gpt-6.2-astra",
+      "provider": "codex"
+    },
+    "codex.classifier": {
+      "alias": "gpt-5.6-sol-low",
+      "effort": "low",
+      "model": "gpt-5.6-sol",
+      "provider": "codex"
+    },
+    "codex.native": {
+      "alias": "gpt-6.2-sol[1m]",
+      "model": "gpt-6.2-sol",
+      "provider": "codex"
+    },
+    "opencode.classifier": {
+      "alias": "deepseek-flash",
+      "model": "deepseek-flash",
+      "provider": "opencode"
+    },
+    "opencode.native": {
+      "alias": "claude-opencode-deepseek-v4.1-flash-auto[1m]",
+      "model": "deepseek-v4.1-flash-auto",
+      "provider": "opencode"
+    }
+  },
+  "schema": 1
+}

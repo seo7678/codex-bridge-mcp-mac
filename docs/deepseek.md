@@ -1,0 +1,46 @@
+# DeepSeek 텍스트 호출
+
+세 도구 모두 `effort`의 기본값은 `max`다. `low`, `high`, `max`를 선택할 수 있다. OpenCode Free에는 CLI의 `--variant`로, OpenDesign Go에는 요청 본문의 `reasoning_effort`로 전달한다. 자동 전환해도 설정값은 유지된다. 사용자가 보낸 텍스트의 표식으로 강도를 바꾸지 않는다. 실제 지원 범위는 제공자의 모델 업데이트에 따라 달라질 수 있다.
+
+## 기본 도구 deepseek_auto
+
+질문 한 건마다 **OpenCode Free → OpenDesign Go** 순서로 처리한다. 무료 모델이 답하면 바로 종료한다. 무료 제공자가 답변을 시작하기 전에 아래 사유로 거절했고 유료 전환이 활성화되어 있을 때만, 원래 질문 전체를 OpenDesign Go에 한 번 보낸다. OpenCode 유료 서비스는 거치지 않는다.
+
+| 결과의 `fallback_reason` | 전환 조건 |
+| --- | --- |
+| `free_quota` | CLI가 무료 한도 소진을 명시적으로 알림 |
+| `free_outage` | 서비스 중단이나 해당 서버 오류가 확인됨 |
+| `free_context` | 모델의 문맥 길이 제한으로 입력 거절 |
+
+`bridge_result`에서 `provider`가 `opencode_free` 또는 `opendesign_go`인지 확인한다. 유료 설정이 없을 때 무료 한도를 넘으면 `fallback_unavailable`로 끝난다. 중단 직전까지의 실제 요청 대상과 실패 사유를 표시한다. 다음 질문은 다시 무료 경로에서 시작한다.
+
+이미 일부 내용이 생성된 경우, 로컬 도구 요청, 로그인 오류, CLI 미설치, 시간 초과, 원인이 불명확한 오류는 재전송하지 않는다. CLI 버전에 따라 오류 문구가 바뀌면 자동 전환이 제한될 수 있다. 전송 전 MCP가 거절한 32,000자 초과 입력은 두 서비스 모두에 보내지 않는다. 파일 첨부와 과거 대화 이어가기는 지원하지 않는다. 상태 조회는 로컬 설정만 확인한다.
+
+## OpenCode Free
+
+무료 전용 도구 `deepseek_free`와 자동 경로의 첫 단계는 공식 OpenCode CLI로 `opencode/deepseek-v4.1-flash-free`를 실행한다. Windows에서는 독립 상태 폴더의 `bin\opencode.exe`를 우선 사용한다. 여기에 파일이 없으면 MCP 프로세스의 PATH에서 `opencode.exe`를 찾는다. 다른 OS에서는 실행 파일 이름이 `opencode`다. 기존 `.codex-bridge` 안의 실행 파일은 사용하지 않는다. 공식 배포처의 신뢰할 수 있는 실행 파일을 사용한다.
+
+키 설정은 필요 없다. 복사한 백엔드의 `--pure` 비대화형 실행 모드를 사용한다. 요청마다 별도의 임시 작업 폴더와 홈을 만들고 기존 로그인 환경변수와 프로젝트 설정을 제외한다. 기본 도구 권한은 거부이며 읽기·검색 요청은 비대화형 모드에서 자동 거부된다. 운영체제 수준의 파일 접근 격리는 제공하지 않는다.
+
+CLI의 완료 사유가 `stop`이고 보고 비용이 0일 때만 답변을 반환한다. `deepseek_free`는 한도 초과, 로컬 도구 요청, 시간 초과(120초), 비용 누락 또는 유료 응답이 발생하면 오류로 종료한다. 이 도구는 자동 전환 설정과 무관하게 무료 모델만 사용한다.
+
+## OpenDesign Go
+
+**비용이 발생할 수 있다.** `python -m bridge_mcp http --with-go`로 실행하고 키를 입력하면 해당 프로세스에서 자동 전환이 켜진다. 환경변수로 설정할 때는 서버 실행 전에 아래 두 값을 지정한다. `bridge_status`의 `deepseek_auto.fallback_enabled`가 `true`인지 확인한다. 키가 실제로 유효한지는 첫 유료 호출에서 확인된다.
+
+`deepseek_auto`는 전환할 때마다 확인하지 않는다. OpenDesign에 바로 보내는 별도 도구 `opendesign_go`는 이번 호출을 사용자가 승인한 경우에만 `confirm_paid=true`로 요청한다.
+
+| 환경변수 | 설정 |
+| --- | --- |
+| `BRIDGE_MCP_ALLOW_OPENDESIGN_GO` | 정확히 `1`을 지정한다. 다른 값이거나 생략하면 비활성화된다. |
+| `BRIDGE_MCP_OPENDESIGN_KEY` | OpenDesign Go 전용 키를 비밀 관리 도구로 전달한다. |
+
+키를 채팅, 코드, 공유 설정 파일에 기록하지 않는다. 설정을 바꾼 뒤 MCP 서버를 재시작한다. 기존 브리지의 키 저장소를 열거나 새 키를 디스크에 저장하지 않는다. 복사한 `backends/opendesign.py`가 `https://amr-link.open-design.ai/v1/chat/completions`에 `deepseek-v4.1-flash-1214` 모델로 한 번만 요청한다. 실패 시 재시도하지 않는다.
+
+## 오프라인 검사
+
+프로젝트 최상위 디렉터리에서 다음 명령을 실행한다. CLI와 HTTP 전송을 모의 처리하므로 실제 키, 실행 파일, 유료 호출이 필요 없다.
+
+```powershell
+python -B -m unittest discover -s tests -p test_deepseek.py -v
+```

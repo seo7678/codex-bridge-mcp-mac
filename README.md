@@ -1,0 +1,110 @@
+# Codex Bridge MCP · Apple Silicon & Windows
+
+ChatGPT가 텍스트 질문을 DeepSeek 또는 Dot GPT-6.2 Astra에 보낼 수 있는 1인용 MCP 서버입니다. 복사한 브릿지 백엔드를 직접 호출합니다. Claude Code, 기존 프록시, 데스크톱 게이트웨이를 실행할 필요가 없습니다. 모델 선택기를 바꾸는 기능은 없습니다.
+
+## MacBook Air M2에서 시작하기
+
+저장소를 공유받은 사람은 먼저 GitHub 초대를 수락하세요. Apple Silicon용 Python 3.12와 Git이 필요합니다. Homebrew를 사용한다면 `brew install python@3.12`로 준비할 수 있습니다.
+
+```bash
+git clone https://github.com/seo7678/codex-bridge-mcp-mac.git
+cd codex-bridge-mcp-mac
+bash scripts/setup-mac.sh
+bash scripts/bridge-mac.sh dot-login
+bash scripts/bridge-mac.sh http --with-go
+```
+
+`dot-login`은 Dot 계정에 처음 연결할 때 실행합니다. `--with-go`는 유료 자동 전환을 허용하며 전용 키를 입력받습니다. 무료 DeepSeek만 쓰려면 설치 후 로그인 단계를 건너뛰고 `bash scripts/bridge-mac.sh http`로 실행하세요. 서버는 `127.0.0.1:8765`에서 대기합니다. ChatGPT에 등록하려면 [연결 절차](#chatgpt-연결)를 따르세요.
+
+설치 스크립트는 프로젝트 안에 가상환경을 만들고 [OpenCode 1.19.6](https://github.com/anomalyco/opencode/releases/tag/v1.19.6)의 macOS ARM64 배포 파일을 받습니다. ZIP의 SHA-256을 확인하고 Mach-O ARM64 파일과 버전을 검사합니다. 시스템의 OpenCode나 기존 계정 설정을 수정하지 않습니다. [Mac 실행과 문제 해결](docs/macos.md)
+
+## 추론 수준 선택
+
+| 대상 | `effort` 기본값 | 선택값 |
+| --- | --- | --- |
+| DeepSeek 자동·무료·OpenDesign Go | `max` | `low`, `high`, `max` |
+| Dot GPT-6.2 Astra 단일·병렬 | `middle` | `low`, `middle` 또는 `medium`, `high`, `xhigh`, `max`, `ultra` |
+
+Dot의 `middle`은 요청할 때 `medium`으로 바뀝니다. DeepSeek는 자동 전환 후에도 같은 수준을 사용합니다. `bridge_result`의 `effort`는 서버가 요청한 값입니다. 제공자가 내부적으로 사용한 연산량을 측정하지는 않습니다.
+
+ChatGPT에서 “딥시크 자동으로 high 수준에서 이 글을 요약해 줘” 또는 “Dot 6.2로 네 관점에서 병렬 검토해 줘. 각 수준은 low, middle, high, max로 해 줘”처럼 요청하세요. 아래는 `dot_astra_parallel`에 넘길 인수 예시입니다.
+
+```json
+{
+  "prompts": ["비용을 검토해 줘", "일정을 검토해 줘", "품질을 검토해 줘", "위험을 검토해 줘"],
+  "effort": ["low", "middle", "high", "max"]
+}
+```
+
+모두 같은 수준으로 실행할 때는 `"effort": "high"`처럼 값 하나만 지정하세요. 목록의 길이가 질문 수와 다르면 전체를 보내지 않습니다.
+
+## 도구
+
+| 도구 | 동작 |
+| --- | --- |
+| `deepseek_auto` | 기본 경로입니다. OpenCode Free를 먼저 시도하고, 전환 조건과 설정이 맞으면 OpenDesign Go로 같은 질문을 한 번 보냅니다. |
+| `deepseek_free` | 무료 레인만 씁니다. 실패하면 종료합니다. |
+| `opendesign_go` | OpenDesign Go에 직접 보냅니다. 유료 사용을 허용한 서버에서 `confirm_paid: true`가 필요합니다. |
+| `dot_astra` | 새 Dot 스레드에 한 건을 보냅니다. |
+| `dot_astra_parallel` | 서로 독립적인 질문 2~4개를 각기 다른 Dot 스레드에서 동시에 처리합니다. |
+| `bridge_status` | 로컬 설정, 자동 전환 활성화 여부, 현재 작업 수를 확인합니다. |
+| `bridge_result` | 작업 ID로 상태와 답변을 조회합니다. 모델을 다시 호출하지 않습니다. |
+
+## Windows에서 시작하기
+
+PowerShell에서 새 저장소의 루트로 이동합니다. 아래 예시는 Python 3.12 기준입니다.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m bridge_mcp status
+```
+
+1. **OpenCode Free**는 [공식 OpenCode CLI 1.19.6](https://github.com/anomalyco/opencode/releases/tag/v1.19.6)이 필요합니다. 독립 실행 파일을 `.bridge-state\bin\opencode.exe`에 두거나 PATH에 설치합니다. 원본 브릿지 폴더에는 연결하지 않습니다. Git에는 실행 파일을 포함하지 않습니다.
+2. **Dot Astra**를 쓰려면 `.\.venv\Scripts\python.exe -m bridge_mcp dot-login`을 실행해 별도 브라우저에서 직접 로그인합니다. [계정과 원격 스레드 처리](docs/dot.md)를 먼저 확인하세요.
+3. **DeepSeek 자동 전환**을 쓰려면 다음 명령으로 시작합니다. 키는 터미널의 가려진 입력창에 한 번 입력합니다. 서버를 종료하면 다시 입력해야 합니다.
+
+```powershell
+.\.venv\Scripts\python.exe -m bridge_mcp http --with-go
+```
+
+`--with-go`는 OpenDesign Go 구독량이나 충전 잔액의 사용을 허용합니다. **자동 전환 시 원래 질문 전체가 OpenDesign에도 전송되며 매번 확인하지 않습니다.** 무료 사용만 원하면 관련 환경변수를 설정하지 않은 상태로 `http`만 실행합니다. 자세한 조건과 무인 실행 방법은 [DeepSeek 설정](docs/deepseek.md)에 있습니다.
+
+## ChatGPT 연결
+
+기본 주소는 `http://127.0.0.1:8765/mcp`입니다. 이 주소는 PC 안에서만 열립니다. 신뢰하는 사용자 혼자 쓰는 컴퓨터에서 실행하세요. 기본 HTTP 모드는 로컬 프로그램을 인증하지 않으므로 다른 사용자와 공유하는 PC에서 유료 레인을 켜지 마세요.
+
+- **공개 HTTPS로 직접 연결**하려면 [OAuth와 HTTPS 설정](docs/chatgpt.md)을 따르세요. 단일 소유자와 지정 클라이언트만 허용합니다. 설정을 마친 뒤 [ChatGPT 플러그인](https://chatgpt.com/plugins)에서 `+ → Add custom MCP server`로 들어가 `https://내도메인/mcp`를 등록합니다. 로컬 무인증 주소를 인터넷으로 포워딩하면 안 됩니다.
+- **공개 주소 없이 연결**하려면 [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)을 사용할 수 있습니다. 개인 전용 터널에 `tunnel-client`를 연결하고, 로컬 대상으로 위 HTTP 주소를 지정합니다. 터널 사용 권한이 있는 계정은 이 서버의 모델도 사용할 수 있으므로 공유 터널을 사용하지 마세요. ChatGPT에서 연결 방식으로 `Tunnel`을 선택합니다. 전용 터널과 런타임 자격 증명은 직접 준비해야 합니다.
+- **로컬 stdio 클라이언트**에서는 아래 예시의 절대 경로를 바꿉니다. 이 구성은 로컬에서 실행되는 클라이언트용입니다. ChatGPT의 서버 URL 칸에 붙여 넣지 마세요.
+
+```json
+{
+  "mcpServers": {
+    "codex-bridge": {
+      "command": "C:/path/to/codex-bridge-mcp/.venv/Scripts/python.exe",
+      "args": ["C:/path/to/codex-bridge-mcp/run_mcp.py", "stdio"]
+    }
+  }
+}
+```
+
+[공식 연결 가이드](https://developers.openai.com/plugins/deploy/connect-chatgpt)를 참고하세요. 등록 후 도구 7개가 표시되는지 확인하고 새 대화에서 먼저 “브릿지 상태만 확인해 줘”라고 요청합니다. 이후 “DeepSeek 자동으로 이 문장을 요약해 줘” 또는 “Dot Astra 4병렬로 이 제안을 비용, 일정, 품질, 운영 관점에서 각각 검토해 줘”처럼 요청합니다.
+
+## 호출 규칙
+
+- 한 질문은 최대 32,000자입니다. 파일, 로컬 명령, 계정 변경, 과거 대화 열람 도구는 없습니다. 보낼 텍스트에 자격 증명이나 민감한 자료를 포함하지 마세요.
+- 제출 결과의 `job_ids` 순서는 입력 순서와 같습니다. 각 ID를 `bridge_result`의 `job_id`로 전달합니다. `running`이면 같은 ID로 다시 조회합니다. 한 번에 0~15초 동안 기다릴 수 있습니다.
+- 완료 결과에서 `provider`로 실제 사용한 경로를, `fallback_reason`으로 전환 사유를 확인합니다. 12,000자보다 긴 답변은 `next_offset`이 `null`일 때까지 해당 값을 다음 요청의 `offset`에 넣습니다.
+- 한 프로세스가 동시에 최대 4건을 실행합니다. 한도를 넘으면 일괄 요청 전체를 거절합니다. 프로세스 메모리에 최대 64건을 보관하고 완료 후 30분이 지나거나 서버를 재시작하면 사라집니다. HTTP는 한 프로세스로 실행하세요. 원격 서비스의 보관 정책은 별도입니다.
+- 전용 상태 폴더의 기본값은 저장소 아래 `.bridge-state`입니다. 별도 위치를 쓰려면 `BRIDGE_MCP_HOME`에 새 절대 경로를 지정합니다. 상태 폴더에는 로그인 정보와 CLI 캐시가 생길 수 있습니다. 공유하거나 Git에 추가하지 마세요.
+
+## 검증과 출처
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
+
+테스트는 외부 계정 없이 로컬 stdio와 Streamable HTTP, OAuth 검증, 자동 전환, 병렬 처리, 제공자 응답 해석을 확인합니다. 실제 계정 권한과 서비스 가용성은 별도로 확인해야 합니다.
+
+`vendor/bridge`는 원본 `85448d05` 당시 작업 트리에서 OpenDesign 구현을 포함해 필요한 파일 50개를 복사한 뒤 이 저장소에서 Dot 모델과 추론 수준 처리 부분을 수정한 것입니다. 원본 Git 이력, 연구 자료, 개인 터널 설정, 인증 저장소와 실행 기록은 배포하지 않습니다. [복사본의 제3자 고지](vendor/bridge/THIRD_PARTY_NOTICES.md)를 참고하세요.
