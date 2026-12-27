@@ -8,6 +8,7 @@ non-secret account identity fields documented by :class:`LoginManager`.
 import base64
 import hashlib
 import json
+import os
 import secrets
 import time
 import uuid
@@ -233,9 +234,8 @@ class LoginManager(LoopbackLoginLifecycle):
             redirect_uri = login["redirect_uri"]
 
         supplied_state = (query.get("state") or [""])[0]
-        if not secrets.compare_digest(supplied_state, expected_state):
-            self._finish(login_id, "error", error="OAuth state mismatch")
-            self._write_page(handler, 400, "Login failed")
+        if not supplied_state.isascii() or not secrets.compare_digest(supplied_state, expected_state):
+            self._write_page(handler, 400, "Invalid state")
             return
         if query.get("error"):
             self._finish(login_id, "error", error="authorization was denied")
@@ -247,18 +247,17 @@ class LoginManager(LoopbackLoginLifecycle):
             self._write_page(handler, 400, "Login failed")
             return
 
-        claim = None
+        # Claim the single-use code before making the request. Both loopback listeners
+        # share this lock, and a duplicate callback must never exchange it again.
+        with self._lock:
+            if (self._login is not login or login["state"] != "pending"
+                    or login.get("committing") is not None):
+                self._write_page(handler, 410, "Login no longer active")
+                return
+            claim = login["committing"] = object()
         try:
             tokens = self._exchange(code, verifier, redirect_uri)
             identity = _identity(tokens)
-            with self._lock:
-                if (self._login is not login or login["state"] != "pending"
-                        or login.get("committing") is not None):
-                    self._write_page(handler, 410, "Login no longer active")
-                    return
-                # Only this callback may finish once registration starts. Keep
-                # vendor requests and registration outside the manager lock.
-                claim = login["committing"] = object()
             callback_value = self.on_tokens(tokens) if self.on_tokens else identity
             account = _public_account(callback_value, identity)
         except _SafeExchangeError as exc:
@@ -287,7 +286,13 @@ class LoginManager(LoopbackLoginLifecycle):
         client = self.http
         owned = client is None
         if owned:
-            client = httpx.Client(timeout=30.0)
+            from claude.skills.dot.scripts import dot_refresh
+
+            if (dot_refresh.context_factory is not None or os.environ.get("SSL_CERT_FILE")
+                    or os.environ.get("SSL_CERT_DIR")):
+                client = httpx.Client(timeout=30.0, verify=dot_refresh.https_context())
+            else:
+                client = httpx.Client(timeout=30.0)
         try:
             try:
                 response = client.post(

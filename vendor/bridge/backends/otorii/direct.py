@@ -6,7 +6,10 @@ import json
 from urllib.parse import quote, urlencode
 import os
 from pathlib import Path
+import ssl
 import time
+
+from claude.skills.dot.scripts import dot_refresh
 
 from . import backend, fork, login
 
@@ -21,8 +24,10 @@ def _primary_access(authorize, deadline):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise backend.Unavailable('deadline')
-        conn = http.client.HTTPSConnection('chatgpt.com', timeout=min(15, remaining))
+        conn = None
         try:
+            conn = http.client.HTTPSConnection('chatgpt.com', timeout=min(15, remaining),
+                                               context=dot_refresh.https_context())
             conn.request('GET', '/backend-api/tbo/' + path, headers={
                 'Authorization': auth, 'chatgpt-account-id': fork._id(account),
                 'User-Agent': 'LocalWorkerClient/1.0', 'Accept': 'application/json'})
@@ -36,8 +41,11 @@ def _primary_access(authorize, deadline):
             if not isinstance(data, dict) or data.get('error'):
                 raise backend.Unavailable('invalid_primary_response')
             return data
+        except ssl.SSLCertVerificationError:
+            raise backend.Unavailable('dot_refresh_tls') from None
         finally:
-            conn.close()
+            if conn is not None:
+                conn.close()
 
     primary = get('primary')
     ids = {v for v in (primary.get('id'), primary.get('tbo_id'), (primary.get('profile') or {}).get('id'),

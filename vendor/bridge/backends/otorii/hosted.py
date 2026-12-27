@@ -14,9 +14,12 @@ import http.client
 import json
 import secrets
 import sqlite3
+import ssl
 import time
 import uuid
 from pathlib import Path
+
+from claude.skills.dot.scripts import dot_refresh
 
 from . import backend, direct, login
 
@@ -31,6 +34,14 @@ DEFAULT_MODEL, DEFAULT_EFFORT = 'astra', 'medium'
 RUNNING = ('TURN_STATUS_IN_PROGRESS', 'IN_PROGRESS', 'TURN_STATUS_QUEUED', 'QUEUED', None)
 STORE = login.profile().parent / 'hosted.sqlite'  # next to the dedicated login, outside the repo
 _MAX_BODY = 4 * 1024 * 1024
+_RETRYABLE = tuple(f'_http_{status}' for status in (401, 429, 500, 502, 503, 504, 529))
+
+
+def _remaining(deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise backend.Unavailable('turn_timeout')
+    return remaining
 
 
 class Client:
@@ -39,20 +50,26 @@ class Client:
         self.transport = transport or self._https
 
     def _https(self, body, headers, timeout):
-        conn = http.client.HTTPSConnection(HOST, timeout=timeout)
+        conn = None
         try:
+            conn = http.client.HTTPSConnection(HOST, timeout=timeout, context=dot_refresh.https_context())
             conn.request('POST', '/grpc', body, headers)
             response = conn.getresponse()
             return response.status, response.read(_MAX_BODY + 1)
+        except ssl.SSLCertVerificationError:
+            raise backend.Unavailable('dot_refresh_tls') from None
         finally:
-            conn.close()
+            if conn is not None:
+                conn.close()
 
     def rpc(self, method, request, timeout=60):
         auth, account = self.authorize()
         headers = dict(HEADERS, Authorization=auth, **{'ChatGPT-Account-Id': account})
         status, raw = self.transport(json.dumps({'method': PREFIX + method, 'request': request}).encode(),
                                      headers, timeout)
-        if status != 200 or len(raw) > _MAX_BODY:
+        if len(raw) > _MAX_BODY:
+            raise backend.Unavailable('dot_response_too_large')
+        if status != 200:
             raise backend.Unavailable(f'{method.lower()}_http_{status}')
         try:
             data = json.loads(raw)
@@ -60,18 +77,14 @@ class Client:
             raise backend.Unavailable(f'{method.lower()}_invalid_json') from None
         if not isinstance(data, dict) or 'error' in data:
             raise backend.Unavailable(f'{method.lower()}_rejected')
-        return data.get('response', data)
+        inner = data.get('response', data)
+        if isinstance(inner, dict) and inner.get('error'):
+            raise backend.Unavailable(f'{method.lower()}_rejected')
+        return inner
 
     def aeon_id(self):
-        _, get = direct._primary_access(self.authorize, time.monotonic() + 30)
-        primary = get('primary')
-        for path in (('selection', 'aeon_id'), ('profile', 'id'), ('id',)):
-            value = primary
-            for key in path:
-                value = value.get(key) if isinstance(value, dict) else None
-            if isinstance(value, str) and value.strip():
-                return value.strip()
-        raise backend.Unavailable('no_aeon_id')
+        primary, _ = direct._primary_access(self.authorize, time.monotonic() + 30)
+        return primary
 
     def create(self, model, developer=None):
         req = {'ephemeral': False, 'threadSource': 'aeon_child', 'model': model, 'deferredEnvironment': True,
@@ -84,30 +97,54 @@ class Client:
             req['developerInstructions'] = developer
         return _id(self.rpc('Prewarm', req), 'thread')
 
+    def _turn_rpc(self, method, request, deadline):
+        # Only reads are safe to repeat. Each attempt goes through rpc for fresh authorization.
+        retries = 5 if method in ('ListTurns', 'ListItems') else 0
+        for attempt in range(retries + 1):
+            timeout = max(1.0, min(60.0, _remaining(deadline)))
+            try:
+                reply = self.rpc(method, request, timeout=timeout)
+            except (OSError, http.client.HTTPException, backend.Unavailable) as exc:
+                remaining = _remaining(deadline)
+                if attempt == retries or (isinstance(exc, backend.Unavailable) and not str(exc).endswith(_RETRYABLE)):
+                    raise
+                time.sleep(min(attempt + 1.0, remaining))
+            else:
+                _remaining(deadline)
+                return reply
+
     def ask(self, thread, text, model, effort, timeout=900):
         """One user turn. Returns the final agent message text of that turn."""
-        started = time.monotonic()
-        self.rpc('Resume', {'threadId': thread, 'wait': True, 'sharedAccess': False})
-        added = self.rpc('AddUserMessage', {'threadId': thread, 'clientUserMessageId': str(uuid.uuid4()),
-                                            'model': model, 'effort': effort,
-                                            'input': {'values': [{'text': {'text': text}}]}})
+        deadline = time.monotonic() + timeout
+        self._turn_rpc('Resume', {'threadId': thread, 'wait': True, 'sharedAccess': False}, deadline)
+        added = self._turn_rpc('AddUserMessage', {'threadId': thread, 'clientUserMessageId': str(uuid.uuid4()),
+                                                 'model': model, 'effort': effort,
+                                                 'input': {'values': [{'text': {'text': text}}]}}, deadline)
         outcome = added.get('admissionOutcome')
         if outcome and not outcome.endswith(('_STARTED', '_QUEUED', '_STEERED')):
             raise backend.Unavailable('turn_refused')
         turn = _id(added, 'turn')
-        status = None
-        while time.monotonic() - started < timeout:
-            time.sleep(1.5)
-            rows = self.rpc('ListTurns', {'threadId': thread, 'limit': 100}).get('data', {}).get('values', [])
+        while True:
+            time.sleep(min(1.5, _remaining(deadline)))
+            page = self._turn_rpc('ListTurns', {'threadId': thread, 'limit': 100}, deadline)
+            rows = page.get('data', {}).get('values', [])
             mine = [r for r in rows if isinstance(r, dict) and r.get('id') == turn]
             status = mine[0].get('status') if mine else None
             if status not in RUNNING:
                 break
-        else:
-            raise backend.Unavailable('turn_timeout')
         if status not in ('TURN_STATUS_COMPLETED', 'COMPLETED'):
             raise backend.Unavailable('turn_' + str(status).lower().replace('turn_status_', ''))
-        items = self.rpc('ListItems', {'threadId': thread, 'turnId': turn, 'limit': 200}).get('data', {}).get('values', [])
+        items = []
+        request = {'threadId': thread, 'turnId': turn, 'limit': 200}
+        for _ in range(5):
+            data = self._turn_rpc('ListItems', request, deadline).get('data', {})
+            items.extend(data.get('values', []))
+            cursor = data.get('nextCursor')
+            if not isinstance(cursor, str) or not cursor:
+                break
+            request = dict(request, cursor=cursor)
+        else:
+            raise backend.Unavailable('incomplete_answer')
         texts = [e['agentMessage']['text'] for e in (i.get('item', i) for i in items if isinstance(i, dict))
                  if isinstance(e.get('agentMessage'), dict) and isinstance(e['agentMessage'].get('text'), str)
                  and e['agentMessage']['text'].strip()]
@@ -115,8 +152,8 @@ class Client:
             raise backend.Unavailable('empty_answer')
         return texts[-1]
 
-    def archive(self, thread):
-        self.rpc('ArchiveThread', {'threadId': thread})
+    def archive(self, thread, timeout=10):
+        self.rpc('ArchiveThread', {'threadId': thread}, timeout=timeout)
 
 
 def _id(reply, kind):

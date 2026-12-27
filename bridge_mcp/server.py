@@ -1,5 +1,6 @@
 """MCP tool surface. No remote credentials, arbitrary commands, paths, URLs or models."""
 import asyncio
+from contextlib import asynccontextmanager
 import os
 from typing import Annotated
 
@@ -8,6 +9,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field, StrictBool
 
+from . import runner
 from .auth import protect, SCOPE
 from .errors import LaneError
 from .effort import DEEPSEEK_DEFAULT, DOT_DEFAULT, DeepSeekEffort, DotEffort, choices
@@ -36,10 +38,29 @@ async def status():
     return dict(zip(LANES, await asyncio.gather(*(check(lane) for lane in LANES))))
 
 
+@asynccontextmanager
+async def _lifespan(server):
+    runner.accept_workers()
+    try:
+        yield
+    finally:
+        runner.terminate_all()
+
+
 def create_server(*, oauth=False):
     jobs = Jobs()
+    in_flight = None
+
+    async def check_status():
+        nonlocal in_flight
+        try:
+            return await status()
+        finally:
+            in_flight = None
+
     server = MCPServer(
         "codex-bridge-mcp", title="Codex Bridge", version="1.1.0", log_level="WARNING",
+        lifespan=_lifespan,
         instructions=(
             "Only submit text the user wants shared with the selected provider. "
             "Check bridge_status first. For DeepSeek use deepseek_auto by default. "
@@ -55,7 +76,11 @@ def create_server(*, oauth=False):
     @server.tool(annotations=READ, meta=meta, title="레인 상태 확인")
     async def bridge_status() -> dict:
         """Check local configuration for the three lanes. No sign-in, quota lookup or model calls."""
-        lanes = await status()
+        nonlocal in_flight
+        if in_flight is None:
+            in_flight = asyncio.create_task(check_status())
+        # Disconnecting one poller must not cancel the other pollers' probes.
+        lanes = await asyncio.shield(in_flight)
         return {"lanes": lanes, "effort": choices(), "deepseek_auto": {
                     "order": ["opencode_free", "opendesign_go"],
                     "fallback_enabled": lanes["opendesign_go"]["configured"]},

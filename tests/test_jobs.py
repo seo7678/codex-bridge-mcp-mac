@@ -1,15 +1,22 @@
 """Serial failover and bounded parallel work without a network or user state."""
 import asyncio
+import io
+import json
 from pathlib import Path
 import os
+import queue
+import stat
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
+from bridge_mcp import runner
 from bridge_mcp.errors import LaneError
 from bridge_mcp.jobs import Jobs, AUTO, FALLBACK, PAGE, TTL
 from bridge_mcp.runner import state_dir, worker_env, invoke
+from bridge_mcp.server import create_server
 
 
 class JobsTests(unittest.IsolatedAsyncioTestCase):
@@ -102,8 +109,173 @@ class JobsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.jobs.result(key, 0, 0))["code"], "unknown_job")
         self.assertEqual(len(self.calls), 1)
 
+    async def test_cancellation_before_and_after_start_releases_capacity(self):
+        for started in (False, True):
+            ready, release = threading.Event(), threading.Event()
+
+            def blocking(lane, action, *args):
+                if action == "generate":
+                    ready.set()
+                    release.wait(5)
+                return self.fake(lane, action, *args)
+
+            with self.subTest(started=started), patch("bridge_mcp.jobs.invoke", side_effect=blocking):
+                key = (await self.jobs.start(AUTO, ["one"]))["job_ids"][0]
+                task = self.jobs._jobs[key].task
+                try:
+                    if started:
+                        self.assertTrue(await asyncio.to_thread(ready.wait, 4))
+                    task.cancel()
+                    with self.assertRaises(asyncio.CancelledError):
+                        await task
+                    self.assertEqual(ready.is_set(), started)
+                    self.assertEqual(self.jobs.running, 0)
+                    self.assertIsNotNone(self.jobs._jobs[key].finished)
+                    self.assertEqual((await self.jobs.result(key, 0, 0))["code"], "cancelled")
+                finally:
+                    release.set()
+
+    async def test_status_coalesces_only_while_in_flight(self):
+        server = create_server()
+        ready, release = asyncio.Event(), asyncio.Event()
+
+        async def probe():
+            ready.set()
+            await release.wait()
+            return {lane: {"configured": False, "detail": "offline"} for lane in runner.LANES}
+
+        with patch("bridge_mcp.server.status", side_effect=probe) as check:
+            calls = [asyncio.create_task(server.call_tool("bridge_status", {})) for _ in range(4)]
+            await asyncio.wait_for(ready.wait(), 4)
+            calls[0].cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await calls[0]
+            release.set()
+            await asyncio.gather(*calls[1:])
+            self.assertEqual(check.await_count, 1)
+            await server.call_tool("bridge_status", {})
+            self.assertEqual(check.await_count, 2)
+
 
 class EnvironmentTests(unittest.TestCase):
+    def setUp(self):
+        runner.accept_workers()
+        self.addCleanup(runner.accept_workers)
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.home = self.base / "state"
+        self.enterContext(patch.dict(os.environ, {"BRIDGE_MCP_HOME": str(self.home)}))
+
+    def test_parent_alias_is_canonicalized_but_leaf_link_is_rejected(self):
+        alias = self.base / "alias"
+        real = self.base / "real"
+        real.mkdir()
+        try:
+            alias.symlink_to(real, target_is_directory=True)
+        except OSError:
+            # Windows can restrict link creation to accounts with special privileges.
+            resolve = Path.resolve
+            self.enterContext(patch.object(Path, "resolve", lambda p: real if p == alias else resolve(p)))
+            self.enterContext(patch.object(Path, "is_symlink", lambda p: p == alias))
+        with patch.dict(os.environ, {"BRIDGE_MCP_HOME": str(alias / "new")}):
+            self.assertEqual(state_dir(), real / "new")
+            self.assertFalse((real / "new").exists())
+        with patch.dict(os.environ, {"BRIDGE_MCP_HOME": str(alias)}), self.assertRaises(LaneError):
+            state_dir()
+
+    def test_protected_paths_and_samefile_aliases(self):
+        for value in ("relative", self.home / ".." / "escape", self.home / ".CoDeX" / "child",
+                      runner.ROOT.parent, Path.home(), runner.VENDOR / "child", self.home.anchor):
+            with self.subTest(path=value), patch.dict(os.environ, {"BRIDGE_MCP_HOME": str(value)}), \
+                    self.assertRaises(LaneError) as error:
+                state_dir()
+            self.assertEqual(error.exception.code, "configuration")
+        self.home.mkdir()
+        for protected, alias in ((Path.home().resolve(), self.home), (runner.ROOT, self.home),
+                                 (runner.ROOT.parent, self.home), (runner.VENDOR, self.base)):
+            with patch("os.path.samefile", side_effect=lambda a, b: a == alias and b == protected), \
+                    self.assertRaises(LaneError):
+                state_dir()
+        self.assertTrue(runner._same_or_alias(self.base / "CAFÉ", self.base / "cafe\u0301"))
+
+    def test_private_modes_and_ownership(self):
+        self.home.mkdir()
+        info = SimpleNamespace(st_uid=42, st_mode=stat.S_IFDIR | 0o777)
+        with patch.object(runner.os, "name", "posix"), patch.object(runner.os, "geteuid", create=True,
+                return_value=42), patch.object(Path, "lstat", return_value=info), patch("os.chmod") as chmod:
+            for mode, owner, auto in ((0o777, 42, True), (0o755, 42, False), (0o700, 7, True)):
+                info.st_mode, info.st_uid = stat.S_IFDIR | mode, owner
+                with self.assertRaises(LaneError) as error:
+                    runner.ensure_private_dir(self.home, auto_chmod=auto)
+                self.assertEqual(error.exception.code, "configuration")
+                if owner == 42:
+                    self.assertIn(f"chmod 700 {self.home}", error.exception.message)
+            chmod.assert_not_called()
+            info.st_mode, info.st_uid = stat.S_IFDIR | 0o755, 42
+            chmod.side_effect = lambda path, mode: setattr(info, "st_mode", stat.S_IFDIR | mode)
+            self.assertEqual(runner.ensure_private_dir(self.home, auto_chmod=True), self.home)
+            chmod.assert_called_once_with(self.home, 0o700)
+
+    def test_status_does_not_create_state_and_rejects_existing_non_directory(self):
+        self.assertFalse(invoke("dot_astra")["configured"])
+        self.assertFalse(self.home.exists())
+        self.home.touch()
+        with self.assertRaises(LaneError) as error:
+            invoke("dot_astra")
+        self.assertEqual(error.exception.code, "configuration")
+
+    def test_worker_reply_validation_and_active_cleanup(self):
+        with patch.object(runner.subprocess, "Popen") as spawn, patch.object(runner, "_kill_tree"):
+            proc = spawn.return_value
+            proc.wait.return_value = 0
+            for action, raw in (
+                ("status", b'[]'), ("status", b'{}'), ("status", b'{"error":1,"message":"x"}'),
+                ("status", b'{"error":"x","message":2}'), ("status", b'{"value":{"configured":true}}'),
+                ("status", b'{"value":{"configured":1,"detail":""}}'), ("status", b'\xff'),
+                ("doctor", b'{"value":{"ok":1}}'), ("generate", b'{"value":[] }'),
+                ("generate", b'{"value":"answer","extra":1}'), ("generate", b'[' * 2000 + b']' * 2000),
+                ("generate", b'{"value":"' + b'x' * (4 * 1024 * 1024) + b'"}'),
+            ):
+                proc.stdout = io.BytesIO(raw)
+                with self.subTest(action=action, data=raw[:40]), self.assertRaises(LaneError) as error:
+                    invoke("dot_astra", action)
+                self.assertEqual(error.exception.code, "worker_failed")
+                self.assertFalse(runner._ACTIVE)
+            proc.stdout = io.BytesIO(b'{"value":"answer"}')
+            self.assertEqual(invoke("dot_astra", "generate", "안녕", "low"), "answer")
+            payload = proc.stdin.write.call_args.args[0]
+            self.assertTrue(payload.isascii())
+            self.assertEqual(json.loads(payload), ["dot_astra", "generate", "안녕", "low",
+                             {"parent": os.getpid(), "reauth": False, "browser": True}])
+            self.assertTrue(proc.stdout.closed)
+
+    def test_worker_deadlines_kill_process_tree(self):
+        with patch.object(runner.subprocess, "Popen") as spawn, patch.object(runner, "_kill_tree") as kill, \
+                patch.object(runner.threading, "Thread"), patch.object(runner.queue, "SimpleQueue") as replies:
+            replies.return_value.get.side_effect = queue.Empty
+            for lane, action, seconds in (("opencode_free", "generate", 180), ("dot_astra", "generate", 1020),
+                    ("opendesign_go", "generate", 600), ("dot_astra", "login", 360),
+                    ("dot_astra", "doctor", 30), ("dot_astra", "status", 15)):
+                with self.assertRaises(LaneError) as error:
+                    runner.login() if action == "login" else invoke(lane, action)
+                self.assertEqual(error.exception.code, "timeout")
+                self.assertAlmostEqual(replies.return_value.get.call_args.kwargs["timeout"], seconds, delta=2)
+                kill.assert_called_once_with(spawn.return_value)
+                kill.reset_mock()
+                self.assertFalse(runner._ACTIVE)
+
+    def test_shutdown_rejects_new_workers_and_is_idempotent(self):
+        active = [MagicMock(), MagicMock()]
+        runner._ACTIVE.update(active)
+        with patch.object(runner, "_kill_tree") as kill, patch.object(runner.subprocess, "Popen") as spawn:
+            runner.terminate_all()
+            runner.terminate_all()
+            self.assertCountEqual([call.args[0] for call in kill.call_args_list], active)
+            for submit in (lambda: invoke("dot_astra"), runner.login):
+                with self.assertRaises(LaneError) as error:
+                    submit()
+                self.assertEqual(error.exception.code, "shutting_down")
+            spawn.assert_not_called()
+
     def test_private_environment(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp).resolve()

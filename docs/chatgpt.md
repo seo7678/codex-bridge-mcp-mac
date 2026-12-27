@@ -69,6 +69,15 @@ HTTPS 프록시에서 외부 Host를 그대로 보존하고 Authorization과 Ori
 
 ## 3. 등록 전 진단과 ChatGPT 연결
 
+서버를 실행한 창은 열어 둔다. 별도 터미널에서는 2단계에서 사용한 `BRIDGE_PUBLIC_URL`을 같은 값으로 다시 설정한다. Mac에서는 다음 두 명령을 실행한다.
+
+```bash
+/usr/bin/curl -q -i "$BRIDGE_PUBLIC_URL"
+/usr/bin/curl -q -i "${BRIDGE_PUBLIC_URL%/mcp}/.well-known/oauth-protected-resource/mcp"
+```
+
+Windows에서는 PowerShell을 사용한다.
+
 ```powershell
 curl.exe -i "$env:BRIDGE_PUBLIC_URL"
 curl.exe -i "$(([uri]$env:BRIDGE_PUBLIC_URL).GetLeftPart('Authority'))/.well-known/oauth-protected-resource/mcp"

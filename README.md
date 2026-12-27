@@ -4,19 +4,35 @@ ChatGPT가 텍스트 질문을 DeepSeek 또는 Dot GPT-6.2 Astra에 보낼 수 �
 
 ## MacBook Air M2에서 시작하기
 
-Apple Silicon용 Python 3.12와 Git이 필요합니다. Homebrew를 사용한다면 `brew install python@3.12`로 준비할 수 있습니다. 저장소를 복제한 뒤 각자 본인 계정으로 연결하세요.
+Git과 Apple Silicon 네이티브 Python 3.11~3.14가 필요합니다. macOS 15 이상에서는 Homebrew로 `brew install python@3.12`를 실행할 수 있습니다. macOS 14 Sonoma에서는 [python.org](https://www.python.org/downloads/macos/)의 Python 3.14를 설치한 뒤 `/Applications/Python 3.14/Install Certificates.command`를 실행하세요. 터미널에서 `uname -m`이 `arm64`인지 확인하세요.
+
+저장소와 상태 폴더는 `~/Documents`, `~/Desktop`, iCloud Drive 밖에 두세요. macOS 개인정보 보호 설정(TCC)이 GUI 클라이언트의 접근을 막거나 iCloud에 `auth.json`이 동기화될 수 있습니다. 아래 예시는 `~/Library/Application Support/Codex Bridge MCP`를 사용합니다.
 
 ```bash
 git clone https://github.com/seo7678/codex-bridge-mcp-mac.git
 cd codex-bridge-mcp-mac
+export BRIDGE_MCP_HOME="$(cd "$HOME/Library/Application Support" && pwd -P)/Codex Bridge MCP"
 bash scripts/setup-mac.sh
-bash scripts/bridge-mac.sh dot-login
-bash scripts/bridge-mac.sh http --with-go
+bash scripts/bridge-mac.sh doctor
+bash scripts/bridge-mac.sh http
 ```
 
-`dot-login`은 Dot 계정에 처음 연결할 때 실행합니다. `--with-go`는 유료 자동 전환을 허용하며 전용 키를 입력받습니다. 무료 DeepSeek만 쓰려면 설치 후 로그인 단계를 건너뛰고 `bash scripts/bridge-mac.sh http`로 실행하세요. 서버는 `127.0.0.1:8765`에서 대기합니다. ChatGPT에 등록하려면 [연결 절차](#chatgpt-연결)를 따르세요.
+새 터미널에서도 같은 `BRIDGE_MCP_HOME`을 지정하세요. 설치 시 기존 `.venv`를 먼저 확인합니다. 처음에 Python을 직접 선택하려면 `BRIDGE_PYTHON=/opt/homebrew/bin/python3.12 bash scripts/setup-mac.sh`처럼 절대 경로를 넘기세요. `doctor`는 상태 폴더, 워커, 모듈, CLI와 TLS를 검사합니다. Dot 로그인과 유료 Go 설정은 선택 사항입니다.
 
-설치 스크립트는 프로젝트 안에 가상환경을 만들고 [OpenCode 1.19.6](https://github.com/anomalyco/opencode/releases/tag/v1.19.6)의 macOS ARM64 배포 파일을 받습니다. ZIP의 SHA-256을 확인하고 Mach-O ARM64 파일과 버전을 검사합니다. 시스템의 OpenCode나 기존 계정 설정을 수정하지 않습니다. [Mac 실행과 문제 해결](docs/macos.md)
+무료 DeepSeek 서버는 `127.0.0.1:8765`에서 대기합니다. [Dot 로그인](docs/dot.md)은 `bash scripts/bridge-mac.sh dot-login [--reauth] [--no-browser]`으로 진행합니다. 대괄호 안은 선택 사항입니다. 유료 자동 전환을 허용하려면 `bash scripts/bridge-mac.sh http --with-go`로 시작해 전용 키를 입력하세요. 긴 `max`·`ultra` 작업 중 잠자기로 시간 제한 계산이 멈추지 않게 하려면 `caffeinate -i bash scripts/bridge-mac.sh http`를 사용하세요.
+
+### Mac 설치 문제 해결
+
+- 워커는 외부 서비스에 직접 HTTPS로 연결해야 합니다. 회사 프록시 환경변수는 자동으로 전달되지 않습니다. 사내 CA가 필요하면 `SSL_CERT_FILE` 또는 `SSL_CERT_DIR`을 설정하세요. Python 3.13 이상은 X.509 인증서 체인을 더 엄격하게 검사합니다.
+- [OpenCode 1.19.6](https://github.com/anomalyco/opencode/releases/tag/v1.19.6)은 ZIP 해시, Mach-O arm64 형식과 버전을 검사한 뒤 전용 폴더에 설치합니다. 다시 받으려면 `.venv/bin/python -I -X utf8 -B scripts/install_macos_cli.py --force`를 실행하세요. 다른 실행 파일은 덮어쓰지 않습니다. Mac에서 전용 CLI가 없을 때 신뢰하는 PATH를 검색하려면 `BRIDGE_MCP_ALLOW_PATH_OPENCODE=1`을 명시하세요.
+- Gatekeeper가 실행을 막으면 아래 명령으로 형식, 서명과 확장 속성을 확인하세요. `.venv`가 손상되거나 저장소를 옮겼다면 필요한 파일을 백업한 뒤 저장소 루트에서 `rm -rf .venv && bash scripts/setup-mac.sh`로 복구하세요. [Mac 진단 절차](docs/macos.md)
+
+```bash
+cli="${BRIDGE_MCP_HOME:-$PWD/.bridge-state}/bin/opencode"
+/usr/bin/file "$cli"
+/usr/bin/codesign --verify --strict --verbose=2 "$cli"
+/usr/bin/xattr -l "$cli"
+```
 
 ## 추론 수준 선택
 
@@ -78,6 +94,24 @@ python -m venv .venv
 - **공개 주소 없이 연결**하려면 [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)을 사용할 수 있습니다. 개인 전용 터널에 `tunnel-client`를 연결하고, 로컬 대상으로 위 HTTP 주소를 지정합니다. 터널 사용 권한이 있는 계정은 이 서버의 모델도 사용할 수 있으므로 공유 터널을 사용하지 마세요. ChatGPT에서 연결 방식으로 `Tunnel`을 선택합니다. 전용 터널과 런타임 자격 증명은 직접 준비해야 합니다.
 - **로컬 stdio 클라이언트**에서는 아래 예시의 절대 경로를 바꿉니다. 이 구성은 로컬에서 실행되는 클라이언트용입니다. ChatGPT의 서버 URL 칸에 붙여 넣지 마세요.
 
+Mac에서는 `bash scripts/bridge-mac.sh stdio`를 사용합니다. GUI 앱에는 저장소에서 `pwd -P`로 확인한 실제 경로와 설치 때의 `BRIDGE_MCP_HOME`을 입력하세요. JSON 안에서는 `~`와 `$HOME`을 직접 풀어 써야 합니다.
+
+```json
+{
+  "mcpServers": {
+    "codex-bridge": {
+      "command": "/bin/bash",
+      "args": ["/Users/yourname/codex-bridge-mcp-mac/scripts/bridge-mac.sh", "stdio"],
+      "env": {
+        "BRIDGE_MCP_HOME": "/Users/yourname/Library/Application Support/Codex Bridge MCP"
+      }
+    }
+  }
+}
+```
+
+Windows에서는 `.\.venv\Scripts\python.exe -B run_mcp.py stdio`를 사용합니다.
+
 ```json
 {
   "mcpServers": {
@@ -101,10 +135,18 @@ python -m venv .venv
 
 ## 검증과 출처
 
+Mac에서는 저장소 루트에서 다음 명령을 실행합니다.
+
+```bash
+.venv/bin/python -B -m unittest discover -s tests -v
+```
+
+Windows PowerShell에서도 같은 테스트를 실행할 수 있습니다.
+
 ```powershell
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
-테스트는 외부 계정 없이 로컬 stdio와 Streamable HTTP, OAuth 검증, 자동 전환, 병렬 처리, 제공자 응답 해석을 확인합니다. 실제 계정 권한과 서비스 가용성은 별도로 확인해야 합니다.
+테스트는 외부 계정 없이 로컬 stdio와 Streamable HTTP, OAuth 검증, 자동 전환, 병렬 처리, 제공자 응답 해석을 확인합니다. CI는 macOS 15에서 Python 3.11~3.14, macOS 26에서 3.12와 3.14를 검사합니다. macOS 14 호환성, 실제 계정 로그인과 원격 호출은 실물 Mac에서 별도로 확인해야 합니다.
 
 `vendor/bridge`는 원본 `85448d05` 당시 작업 트리에서 OpenDesign 구현을 포함해 필요한 파일 50개를 복사한 뒤 이 저장소에서 Dot 모델과 추론 수준 처리 부분을 수정한 것입니다. 원본 Git 이력, 연구 자료, 개인 터널 설정, 인증 저장소와 실행 기록은 배포하지 않습니다. [복사본의 제3자 고지](vendor/bridge/THIRD_PARTY_NOTICES.md)를 참고하세요.

@@ -19,7 +19,7 @@ def private_json_children(path):
                     if not try_private_acl(entry.path, False, repair_inherited=True):
                         return False
                 elif (entry.name.lower().endswith('-accounts') and entry.is_dir(follow_symlinks=False)
-                      and not (entry.stat(follow_symlinks=False).st_file_attributes
+                      and not (getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0)
                                & stat.FILE_ATTRIBUTE_REPARSE_POINT)):
                     if not private_json_children(entry.path):
                         return False

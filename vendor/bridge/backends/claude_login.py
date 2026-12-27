@@ -22,6 +22,7 @@ import os
 import secrets
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -69,7 +70,7 @@ def _mac_private_window_command(url):
         for app, flag in MAC_PRIVATE_BROWSERS:
             path = root / app
             if path.is_dir():
-                return ["open", "-na", str(path), "--args", flag, "--new-window", url]
+                return ["/usr/bin/open", "-na", str(path), "--args", flag, "--new-window", url]
     return None
 
 
@@ -137,13 +138,20 @@ def open_private_window(url):
     if argv is None:
         return False
     try:
-        subprocess.Popen(
+        proc = subprocess.Popen(
             argv,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
         )
+        if sys.platform == "darwin":
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                threading.Thread(target=proc.wait, daemon=True).start()
+                return True
+            return proc.returncode == 0
     except OSError:
         return False
     return True

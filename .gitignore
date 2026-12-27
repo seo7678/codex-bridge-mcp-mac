@@ -1,5 +1,5 @@
 .venv/
-.bridge-state/
+.bridge-state*/
 .env
 .env.*
 __pycache__/
@@ -7,11 +7,15 @@ __pycache__/
 *.egg-info/
 *.log
 *.sqlite*
+*.db
 .pytest_cache/
 .coverage
 *.key
 *.pem
 auth.json
+account.sha256
+refresh.failed
+opencode.manifest.json
 .codex-bridge/
 node_modules/
 *.zip

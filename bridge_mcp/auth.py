@@ -10,17 +10,21 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from . import tls
+
 
 SCOPE = "bridge:use"
 METADATA = "/.well-known/oauth-protected-resource"
 _ENV = ("BRIDGE_PUBLIC_URL", "BRIDGE_OAUTH_ISSUER", "BRIDGE_OAUTH_JWKS_URL",
         "BRIDGE_OAUTH_SUBJECT", "BRIDGE_OAUTH_CLIENT_ID")
-_LOCAL = re.compile(r"(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?")
+_LOCAL = re.compile(r"(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?")
+_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
 def _https(value: str) -> str:
     url = urlsplit(value)
-    if (url.scheme != "https" or not re.fullmatch(r"[a-z0-9.-]+", url.netloc)
+    if (url.scheme != "https" or len(url.netloc) > 253
+            or not all(_LABEL.fullmatch(label) for label in url.netloc.split("."))
             or not value.startswith("https://") or not value.isascii()
             or any(c in value for c in '?#"\\') or not value.isprintable()
             or " " in value):
@@ -40,7 +44,7 @@ class _OAuth:
             raise ValueError("BRIDGE_PUBLIC_URL must be https://host/mcp")
         _https(self.issuer)
         _https(jwks)
-        self.keys = jwt.PyJWKClient(jwks, timeout=5)
+        self.keys = jwt.PyJWKClient(jwks, timeout=5, ssl_context=tls.context())
         self.challenge = (
             f'Bearer resource_metadata="https://{self.host}{METADATA}/mcp", '
             f'scope="{SCOPE}"'
@@ -53,9 +57,11 @@ class _OAuth:
                 or header.get("typ") not in ("at+jwt", "application/at+jwt")):
             raise jwt.InvalidTokenError()
         key = self.keys.get_signing_key(kid)
+        if getattr(key, "algorithm_name", None) != "RS256":
+            raise jwt.InvalidTokenError()
         claims = jwt.decode(
-            token, key.key, algorithms=["RS256"], issuer=self.issuer,
-            audience=self.resource, subject=self.subject,
+            token, key, algorithms=["RS256"], issuer=self.issuer,
+            audience=self.resource, subject=self.subject, leeway=60,
             options={"require": ["exp", "iat", "sub", "client_id"]},
         )
         if claims["client_id"] != self.client:
@@ -112,7 +118,9 @@ def protect(app: ASGIApp) -> ASGIApp:
             allowed = (allowed and host == oauth.host
                        and origins in ([], ["https://chatgpt.com"], [f"https://{host}"]))
         else:
-            allowed = (allowed and _LOCAL.fullmatch(host) and not origins
+            local = _LOCAL.fullmatch(host)
+            allowed = (allowed and local and (local[1] is None or 1 <= int(local[1]) <= 65535)
+                       and not origins
                        and not any(h.startswith(("forwarded", "x-forwarded-", "sec-fetch-"))
                                    for h in headers))
         if not allowed:

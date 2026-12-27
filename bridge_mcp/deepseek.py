@@ -1,10 +1,18 @@
 """One text turn in the isolated worker. Never enter the bridge's Auto router."""
+from contextlib import suppress
+from importlib import import_module
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import signal
+import ssl
+import stat
+import subprocess
+import sys
 
+from . import tls
 from .errors import LaneError
 from .effort import normalize
 
@@ -12,22 +20,68 @@ from .effort import normalize
 _FREE_MODEL = "deepseek-v4.1-flash-free"
 _GO_MODEL = "deepseek-v4.1-flash-1214"
 _GO_URL = "https://amr-link.open-design.ai/v1"
+_MANAGED = "관리형 OpenCode 설정이 감지되어 무료 레인을 비활성화했습니다."
+_TIMEOUT = "DeepSeek 호출 대기 시간이 초과됐습니다."
+_INCOMPLETE = "DeepSeek 응답이 비어 있거나 중단되었습니다."
+_UPSTREAM = "DeepSeek 호출을 완료하지 못했습니다."
 
 
-def _cli_available():
-    # Match the copied CLI's lookup without importing the HTTP stack on status.
-    root = os.environ.get("BRIDGE_MCP_HOME")
-    if not root or os.environ.get("CODEX_BRIDGE_HOME") != root:
+def _managed_opencode_config() -> bool:
+    if sys.platform != "darwin":
         return False
+    support = Path("/Library/Application Support/opencode")
+    managed = Path("/Library/Managed Preferences")
+    plist = "ai.opencode.managed.plist"
+    files = [support / "opencode.json", support / "opencode.jsonc", managed / plist]
+    try:
+        import pwd
+
+        user = pwd.getpwuid(os.getuid()).pw_name
+    except (ImportError, AttributeError, KeyError, OSError):
+        user = os.environ.get("USER")
+    if user and user != "." and not any(c in user for c in ("/", "\\", "..", ":")):
+        files.append(managed / user / plist)
+    return any(path.is_file() or path.is_symlink() for path in files)
+
+
+def _resolve_cli() -> tuple[Path | None, bool, str]:
+    """Use the same executable checks for status, doctor and the actual invocation."""
+    missing = "독립 OpenCode CLI 설치 필요"
+    if sys.platform == "darwin":
+        missing += " (bash scripts/setup-mac.sh)"
+    unsafe = (None, False, "독립 OpenCode CLI 경로 또는 권한을 확인하세요.")
+    root = os.environ.get("BRIDGE_MCP_HOME")
+    if not root or os.environ.get("CODEX_BRIDGE_HOME") != root or not Path(root).is_absolute():
+        return unsafe
     name = "opencode.exe" if os.name == "nt" else "opencode"
     exe = Path(root) / "bin" / name
-    if not exe.is_file():
-        found = shutil.which(name)
-        if not found:
-            return False
-        exe = Path(found)
-    return (exe.is_absolute() and os.access(exe, os.X_OK)
-            and ".codex-bridge" not in exe.resolve().as_posix().lower().split("/"))
+    try:
+        if exe.is_symlink() or exe.parent.is_symlink():
+            return unsafe
+        via_path = not exe.exists()
+        if via_path:
+            if sys.platform == "darwin" and os.environ.get("BRIDGE_MCP_ALLOW_PATH_OPENCODE") != "1":
+                return None, False, missing
+            found = shutil.which("opencode" if sys.platform == "darwin" else name)
+            if not found:
+                return None, False, missing
+            exe = Path(found)
+        if (not exe.is_absolute() or not exe.is_file() or not os.access(exe, os.X_OK)
+                or any(p.casefold() == ".codex-bridge" for path in (exe, exe.resolve()) for p in path.parts)):
+            return unsafe
+        if not via_path and os.name == "posix":
+            geteuid = getattr(os, "geteuid", None)
+            if geteuid is None:
+                return unsafe
+            owner = geteuid()
+            file, folder = exe.lstat(), exe.parent.lstat()
+            if (not stat.S_ISREG(file.st_mode) or file.st_nlink != 1 or not stat.S_ISDIR(folder.st_mode)
+                    or any(st.st_mode & 0o022 or st.st_uid != owner for st in (file, folder))):
+                return unsafe
+    except (OSError, RuntimeError, ValueError):
+        return unsafe
+    detail = "미검증 PATH OpenCode 사용" if via_path and sys.platform == "darwin" else "OpenCode CLI 확인"
+    return exe, via_path, detail + " · 무료 모델 고정"
 
 
 def _key():
@@ -37,9 +91,10 @@ def _key():
 
 def status(lane: str) -> dict:
     if lane == "opencode_free":
-        if _cli_available():
-            return {"configured": True, "detail": "OpenCode CLI 확인 · 무료 모델 고정"}
-        return {"configured": False, "detail": "독립 OpenCode CLI 설치 필요"}
+        if _managed_opencode_config():
+            return {"configured": False, "detail": _MANAGED}
+        exe, _, detail = _resolve_cli()
+        return {"configured": exe is not None, "detail": detail}
     if lane == "opendesign_go":
         if os.environ.get("BRIDGE_MCP_ALLOW_OPENDESIGN_GO") != "1":
             return {"configured": False, "detail": "OpenDesign Go 유료 호출 비활성화"}
@@ -49,27 +104,48 @@ def status(lane: str) -> dict:
     raise LaneError("invalid_lane", "지원하지 않는 DeepSeek 경로입니다.")
 
 
+def doctor(lane: str) -> dict:
+    try:
+        config = status(lane)
+        if lane == "opencode_free" and not config["configured"]:
+            return {"ok": False, "detail": config["detail"]}
+        import_module("backends.opencode_cli" if lane == "opencode_free" else "backends.opendesign")
+        tls.context()
+        return {"ok": True, "detail": config["detail"]}
+    except LaneError as exc:
+        return {"ok": False, "detail": exc.message}
+    except Exception:
+        return {"ok": False, "detail": "DeepSeek 모듈 설치를 확인해 주세요."}
+
+
 class _GoAuth:
     def get(self):
         return {"api_key": _key()}
 
 
-class _CliPipe:
-    """Observe the copied _run's two stdout reads and its stderr iterator.
+_AUTH = re.compile(rb"\b(?:401|402|403)\b|unauthorized|forbidden|authentication|"
+                   rb"auth[ _-]?(?:fail|error)|invalid[ _-]?api[ _-]?key|access[ _-]?denied")
 
-    _run buffers text until validation, while its stderr watcher turns *any*
-    unknown stream error into 502. Neither a silent generator nor a generic
-    502 alone is sufficient evidence to replay on another provider.
-    """
+
+class _FreeOut:
+    """Track whether submitting the prompt again could duplicate a started turn."""
 
     def __init__(self, pipe):
         self.pipe = pipe
         self.events = []
-        self.reason = None
+        self.stdout_auth_error = False
+
+    @property
+    def pre_start(self):
+        return self.events in ([], ["error"])
+
+    @property
+    def started_only(self):
+        return self.events in (["step_start"], ["step_start", "error"])
 
     @property
     def no_output(self):
-        return self.events in ([], ["step_start"], ["error"], ["step_start", "error"])
+        return self.pre_start or self.started_only
 
     def close(self):
         self.pipe.close()
@@ -80,38 +156,61 @@ class _CliPipe:
                 kind = json.loads(line).get("type")
             except (ValueError, AttributeError, RecursionError):
                 kind = None
-            self.events.append(kind)
-            if not self.no_output:
-                break
+            if kind == "error" and _AUTH.search(line.lower()):
+                self.stdout_auth_error = True
+            if self.no_output:
+                self.events.append(kind)
         return data
 
-    def readline(self, size):
+    def readline(self, size=-1):
         return self._observe(self.pipe.readline(size))
 
-    def read(self, size):
+    def read(self, size=-1):
         return self._observe(self.pipe.read(size))
 
     def __iter__(self):
         for line in self.pipe:
+            yield self._observe(line)
+
+
+class _FreeErr:
+    """A generic 502 from the CLI watcher is insufficient evidence for replay."""
+
+    def __init__(self, pipe):
+        self.pipe = pipe
+        self.reason = None
+
+    def close(self):
+        self.pipe.close()
+
+    def __iter__(self):
+        seen = False
+        for line in self.pipe:
             if b'message="stream error"' in line:
-                self.reason = _refusal(line.lower())
+                reason = _refusal(line)
+                self.reason = reason if not seen or reason == self.reason else None
+                seen = True
             yield line
 
 
-def _refusal(line):
-    # Never keep upstream diagnostics or infer an outage from an arbitrary
-    # CLI exit code. Require an explicit refusal, not just the word "context".
-    codes = set(re.findall(
-        rb'\b(?:http(?:/\S+)? |status(?:code|_code)?"?\s*[:=]\s*"?)([45]\d\d)\b', line))
-    if len(codes) > 1 or re.search(
-            rb'\b(?:401|402|403|unauthorized|forbidden|authentication|invalid api key|access denied)\b', line):
+def _refusal(line: bytes) -> str | None:
+    line = line.lower().replace(b'\\"', b'"')
+    if _AUTH.search(line) or re.search(rb"timeout|timed out|abort|reset|socket|broken pipe", line):
         return None
+    codes = set(re.findall(
+        rb'\b(?:status(?:_?code)?|http(?:/[\d.]+)?|code)"?\s*[:=\s]\s*"?(\d{3})\b', line))
+    if len(codes) > 1:
+        return None
+    for field, value in re.findall(rb'''\b(provider|model)["']?\s*[:=]\s*["']?([^"'\s,}]+)''', line):
+        if field == b"provider" and value != b"opencode":
+            return None
+        if field == b"model" and _FREE_MODEL.encode() not in value:
+            return None
     if codes <= {b"429"} and (b"free usage limit" in line or b"freeusagelimiterror" in line):
         return "free_quota"
-    if codes <= {b"400", b"413"} and (
-            b"context_length_exceeded" in line or b"prompt is too long" in line
-            or re.search(rb'context length.{0,80}(?:exceeded|too long|is \d+ tokens)', line)
-            or re.search(rb'exceed\w* .{0,40}context length', line)):
+    if codes <= {b"400", b"413", b"422"} and re.search(
+            rb"context length.{0,80}(?:exceeded|too long)|maximum context length|"
+            rb"context_length_exceeded|prompt is too long", line):
         return "free_context"
     if codes & {b"500", b"502", b"503", b"504", b"529"} or (
             not codes and (b"service unavailable" in line or b"endpoint is unavailable" in line)):
@@ -119,52 +218,131 @@ def _refusal(line):
     return None
 
 
-def _free(payload):
+def _provider_error(exc: Exception) -> LaneError:
+    # Never relay stderr, an upstream error body or the request.
+    kind = getattr(exc, "kind", None)
+    if kind == "cli_timeout":
+        return LaneError("timeout", _TIMEOUT)
+    if kind == "incomplete":
+        return LaneError("invalid_response", _INCOMPLETE)
+    if kind == "cli_interrupted":
+        return LaneError("upstream_error", _UPSTREAM)
+    if isinstance(exc, ssl.SSLError):
+        return LaneError("tls_error", "TLS 인증서 검증에 실패했습니다.")
+    code = getattr(exc, "status", None)
+    if code == 429:
+        return LaneError("rate_limited", "DeepSeek 사용 한도에 도달했습니다.")
+    if code in (401, 403):
+        return LaneError("access_denied", "DeepSeek 요청이 거부되었습니다.")
+    return LaneError("upstream_error", _UPSTREAM)
+
+
+def _descendants(pid: int) -> list[int]:
+    snapshot = subprocess.run(["/bin/ps", "-axo", "pid=,ppid="], capture_output=True,
+                              text=True, timeout=2, check=True).stdout
+    children: dict[int, list[int]] = {}
+    for line in snapshot.splitlines():
+        try:
+            child, parent = map(int, line.split())
+        except ValueError:
+            continue
+        if child > 0:
+            children.setdefault(parent, []).append(child)
+
+    seen = {pid}
+    pending = [pid]
+    descendants = []
+    while pending:
+        for child in children.get(pending.pop(), ()):
+            if child not in seen:
+                seen.add(child)
+                descendants.append(child)
+                pending.append(child)
+    return descendants
+
+
+def _free(payload, exe: Path):
     from backends import opencode_cli, opencode_free
 
     if opencode_cli.MODEL != _FREE_MODEL:
         raise LaneError("model_mismatch", "무료 모델 설정이 변경되어 중단했습니다.")
 
     class Control(opencode_free._RelayControl):
+        out = None
+
         def attach(self, proc):
-            self.out = proc.stdout = _CliPipe(proc.stdout)
-            self.err = proc.stderr = _CliPipe(proc.stderr)
+            self.out = proc.stdout = _FreeOut(proc.stdout)
+            self.err = proc.stderr = _FreeErr(proc.stderr)
             super().attach(proc)
+
+        def _kill(self):
+            proc = self._proc
+            if os.name == "posix" and proc is not None and proc.poll() is None:
+                with suppress(OSError, ValueError, subprocess.SubprocessError):
+                    # Stop new forks before finding descendants that hold the CLI pipes open.
+                    sigstop = getattr(signal, "SIGSTOP", None)
+                    if sigstop is not None:
+                        proc.send_signal(sigstop)
+                    sigkill = getattr(signal, "SIGKILL", None)
+                    if sigkill is not None:
+                        for pid in _descendants(proc.pid):
+                            with suppress(ProcessLookupError, PermissionError, OSError):
+                                os.kill(pid, sigkill)
+            super()._kill()
+
+        def check_auth(self):
+            if self.out and self.out.stdout_auth_error:
+                raise LaneError("access_denied", "DeepSeek 요청이 거부되었습니다.") from None
 
     control = Control()
     try:
         # A single run, no replan or relay. _run checks final cost == 0,
         # rejects local actions and strips inherited credentials.
-        return _answer(opencode_cli._run(payload, control))
-    except opencode_cli.oc.OpencodeError as exc:
-        if exc.kind or not hasattr(control, "out") or not control.out.no_output:
+        events = opencode_cli._run(payload, control, exe=str(exe),
+                                   temp_root=os.environ.get("BRIDGE_MCP_CLI_TMP") or None)
+        answer = _answer(events)
+    except (opencode_cli.oc.OpencodeError, LaneError) as exc:
+        control.check_auth()
+        if isinstance(exc, LaneError):
             raise
-        # Match the exact classification from the copied watcher as well.
+        out = control.out
+        if getattr(exc, "kind", None) or not out or not (out.pre_start or out.started_only):
+            raise _provider_error(exc) from None
+        # Require agreement between the stream error and the CLI classification.
         reason = control.err.reason
         if reason == "free_quota" and exc.status == 429:
             raise LaneError(reason, "OpenCode 무료 사용 한도에 도달했습니다.") from None
-        if reason == "free_context" and exc.status == 400:
+        if reason == "free_context" and exc.status in (400, 413, 422):
             raise LaneError(reason, "OpenCode 무료 모델의 입력 한도를 초과했습니다.") from None
-        if reason == "free_outage" and exc.status == 502:
+        if reason == "free_outage" and exc.status in (500, 502, 503, 504, 529):
+            if not out.pre_start:
+                raise LaneError("upstream_error", _UPSTREAM) from None
             raise LaneError(reason, "OpenCode 무료 서비스가 일시 중단되었습니다.") from None
-        raise
+        raise _provider_error(exc) from None
+    control.check_auth()
+    return answer
 
 
 def _answer(events):
     chunks = []
     done = False
+    total = 0
     for kind, value in events:
         if done:
             raise LaneError("invalid_response", "종료 후 추가 응답을 받았습니다.")
         if kind == "text" and isinstance(value, str):
-            chunks.append(value)
+            total += len(value)
+            if total > 256000:
+                raise LaneError("answer_limit", "답변이 256,000자를 초과했습니다.")
+            if value:
+                chunks.append(value)
         elif kind == "done" and value.get("stop_reason") == "end_turn":
             done = True
         elif kind not in ("step_start", "ping", "thinking", "usage"):
             raise LaneError("invalid_response", "완전한 텍스트 응답만 지원합니다.")
     answer = "".join(chunks)
     if not done or not answer.strip():
-        raise LaneError("invalid_response", "DeepSeek 응답이 비어 있거나 중단되었습니다.")
+        raise LaneError("invalid_response", _INCOMPLETE)
     return answer
 
 
@@ -172,15 +350,20 @@ def generate(lane: str, prompt: str, effort: str | None = None) -> str:
     level = normalize(lane, effort)
     if not isinstance(prompt, str) or not prompt.strip():
         raise LaneError("invalid_prompt", "질문을 입력해 주세요.")
-    config = status(lane)
-    if not config["configured"]:
-        raise LaneError("not_configured", config["detail"])
     messages = [{"role": "user", "content": prompt}]
     try:
         if lane == "opencode_free":
+            if _managed_opencode_config():
+                raise LaneError("managed_config", _MANAGED)
+            exe, _, detail = _resolve_cli()
+            if exe is None:
+                raise LaneError("not_configured", detail)
             return _free({"messages": messages, "tools": [], "max_tokens": 32000,
-                          "reasoning_effort": level})
+                          "reasoning_effort": level}, exe)
 
+        config = status(lane)
+        if not config["configured"]:
+            raise LaneError("not_configured", config["detail"])
         from backends import opendesign
 
         if (opendesign.BASE_URL, opendesign.MODEL) != (_GO_URL, _GO_MODEL):
@@ -193,10 +376,4 @@ def generate(lane: str, prompt: str, effort: str | None = None) -> str:
     except ImportError:
         raise LaneError("dependency_missing", "DeepSeek 모듈 설치를 확인해 주세요.") from None
     except Exception as exc:
-        # Never relay stderr, a raw upstream error or a request body.
-        code = getattr(exc, "status", None)
-        if code == 429:
-            raise LaneError("rate_limited", "DeepSeek 사용 한도에 도달했습니다.") from None
-        if code in (401, 403):
-            raise LaneError("access_denied", "DeepSeek 요청이 거부되었습니다.") from None
-        raise LaneError("upstream_error", "DeepSeek 호출을 완료하지 못했습니다.") from None
+        raise _provider_error(exc) from None

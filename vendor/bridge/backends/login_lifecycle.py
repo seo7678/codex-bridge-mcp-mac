@@ -1,5 +1,7 @@
 """Shared loopback listener lifecycle, independent of OAuth provider protocols."""
 
+import errno
+import os
 import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -7,7 +9,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 class _CallbackServer(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = False
+    allow_reuse_address = (os.name != "nt")
+    allow_reuse_port = False
+    companion = None
+
+
+class _CallbackServerV6(_CallbackServer):
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        super().server_bind()
 
 
 class LoopbackLoginLifecycle:
@@ -26,7 +38,6 @@ class LoopbackLoginLifecycle:
         self._lock = threading.RLock()
         self._login = None
         self._server = None
-        self._thread = None
         self._timer = None
 
     def _log(self, message):
@@ -55,25 +66,38 @@ class LoopbackLoginLifecycle:
                 return
 
         try:
-            return _CallbackServer(("127.0.0.1", self.port), Handler)
+            server = _CallbackServer(("127.0.0.1", self.port), Handler)
         except OSError as exc:
-            if exc.errno in (getattr(socket, "EADDRINUSE", 98), 10048):
+            if exc.errno in (errno.EADDRINUSE, 10048):
                 raise self._login_error(port_in_use % self.port) from None
             raise self._login_error(
                 "could not bind the OAuth callback listener on port %d" % self.port
             ) from None
 
+        # Both localhost addresses must belong to this login when IPv6 is available.
+        port = server.server_address[1]
+        try:
+            server.companion = _CallbackServerV6(("::1", port), Handler)
+        except OSError as exc:
+            if exc.errno in (errno.EADDRINUSE, 10048):
+                server.server_close()
+                raise self._login_error(port_in_use % port) from None
+            # Loopback IPv6 can be disabled or unsupported on this host.
+            server.companion = None
+        return server
+
     def _start_callback(self, server, login_id, *, poll_interval=0.02):
         """Attach resources to the current login while the caller holds the lock."""
         self._server = server
-        self._thread = threading.Thread(
-            target=lambda: server.serve_forever(poll_interval=poll_interval),
-            name=self._login_kind + "-oauth-callback", daemon=True,
-        )
+        for listener in (server, server.companion):
+            if listener is not None:
+                threading.Thread(
+                    target=listener.serve_forever, kwargs={"poll_interval": poll_interval},
+                    name=self._login_kind + "-oauth-callback", daemon=True,
+                ).start()
         self._timer = threading.Timer(
             max(0.0, self.timeout), self._timeout_login, args=(login_id,))
         self._timer.daemon = True
-        self._thread.start()
         self._timer.start()
 
     def _open_login(self, login_id, auth_url):
@@ -145,8 +169,10 @@ class LoopbackLoginLifecycle:
             timer.cancel()
         if server is not None:
             def stop():
-                server.shutdown()
-                server.server_close()
+                for listener in (server, server.companion):
+                    if listener is not None:
+                        listener.shutdown()
+                        listener.server_close()
 
             if self._background_shutdown:
                 threading.Thread(target=stop, daemon=True).start()

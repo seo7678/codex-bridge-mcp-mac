@@ -11,6 +11,7 @@ from .runner import invoke, LANES
 PARALLEL = 4
 TTL = 1800
 KEEP = 64
+assert KEEP >= PARALLEL
 PAGE = 12000
 INPUT = 32000
 AUTO = "deepseek_auto"
@@ -50,6 +51,15 @@ class Jobs:
             if job.finished is not None and now - job.finished >= TTL:
                 del self._jobs[key]
 
+    def _finish(self, job: Job):
+        job.finished = time.monotonic()
+        asyncio.get_running_loop().call_later(TTL, self.prune)
+
+    def _cancelled_before_start(self, task: asyncio.Task, job: Job):
+        if task.cancelled() and job.finished is None:
+            job.failure = error("cancelled", "작업이 취소되었습니다.")
+            self._finish(job)
+
     async def _run(self, job: Job, prompt: str):
         try:
             job.via = "opencode_free" if job.lane == AUTO else job.lane
@@ -66,13 +76,15 @@ class Jobs:
                     raise LaneError("fallback_unavailable", f"{exc.message} {paid['detail']}") from None
                 job.via = "opendesign_go"
                 job.answer = await asyncio.to_thread(invoke, job.via, "generate", prompt, job.effort)
+        except asyncio.CancelledError:
+            job.failure = error("cancelled", "작업이 취소되었습니다.")
+            raise
         except LaneError as exc:
             job.failure = error(exc.code, exc.message)
         except Exception:
             job.failure = error("worker_failed", "레인 호출 중 오류가 발생했습니다.")
         finally:
-            job.finished = time.monotonic()
-            asyncio.get_running_loop().call_later(TTL, self.prune)
+            self._finish(job)
 
     async def start(self, lane: str, prompts: list[str], effort: str | list[str] | None = None) -> dict:
         if lane not in (*LANES, AUTO) or not 1 <= len(prompts) <= PARALLEL:
@@ -111,6 +123,7 @@ class Jobs:
             key = secrets.token_urlsafe(24)
             job = self._jobs[key] = Job(lane, level)
             job.task = asyncio.create_task(self._run(job, prompt))
+            job.task.add_done_callback(lambda task, j=job: self._cancelled_before_start(task, j))
             ids.append(key)
         return {"state": "running", "lane": lane, "job_ids": ids, "efforts": levels,
                 "next": "각 ID로 bridge_result를 호출하세요. 같은 질문을 다시 제출하지 마세요."}

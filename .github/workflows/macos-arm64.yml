@@ -1,5 +1,7 @@
 name: Mac ARM64 compatibility
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -7,8 +9,208 @@ permissions:
 
 jobs:
   apple-silicon:
-    runs-on: macos-26
-    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, python: '3.11'}
+          - {os: macos-15, python: '3.12'}
+          - {os: macos-15, python: '3.13'}
+          - {os: macos-15, python: '3.14'}
+          - {os: macos-26, python: '3.12'}
+          - {os: macos-26, python: '3.14'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: arm64
+      - name: Install twice with the matrix interpreter and check the cached CLI
+        run: |
+          set -euo pipefail
+          sw_vers
+          test "$(uname -m)" = arm64
+          /bin/bash -n scripts/setup-mac.sh
+          /bin/bash -n scripts/bridge-mac.sh
+          BRIDGE_PYTHON="$(which python3)" bash scripts/setup-mac.sh
+          .venv/bin/python -I -c 'import sys; assert "%d.%d" % sys.version_info[:2] == "${{ matrix.python }}"'
+          BRIDGE_PYTHON="$(which python3)" bash scripts/setup-mac.sh | tee "$RUNNER_TEMP/reinstall.log"
+          grep -Fx 'Verified OpenCode 1.19.6 (macOS arm64, cached)' "$RUNNER_TEMP/reinstall.log"
+          bash scripts/bridge-mac.sh doctor
+      - name: Run offline tests
+        run: .venv/bin/python -B -m unittest discover -s tests -v
+      - name: Exercise GUI launch, raw stdio and state directory guards
+        run: |
+          set -euo pipefail
+          umask 077
+          scratch=$(mktemp -d /tmp/bridge-mcp.XXXXXXXX)
+          trap 'rm -rf -- "$scratch"' EXIT
+          ln -s "$PWD" "$scratch/한글 테스트"
+          cd "$scratch/한글 테스트"
+          ln -s "$PWD/scripts/bridge-mac.sh" "$scratch/absolute"
+          ln -s absolute "$scratch/bridge"
+          export BRIDGE_MCP_HOME="$scratch/State"
+          mkdir -p "$BRIDGE_MCP_HOME/bin"
+          cp -p .bridge-state/bin/opencode .bridge-state/bin/opencode.manifest.json "$BRIDGE_MCP_HOME/bin/"
+          python="$PWD/.venv/bin/python"
+          launcher="$scratch/bridge"
+          cd /
+          export PATH=/usr/bin:/bin CDPATH=/ PYTHONSAFEPATH=1
+          "$launcher" doctor
+          "$python" -I -X utf8 -B - "$launcher" <<'PY'
+          import json
+          import signal
+          import subprocess
+          import sys
+
+          # Exchange one frame at a time. Do not trim even a single stdout byte.
+          def send(method, params, request_id=None):
+              message = {"jsonrpc": "2.0", "method": method, "params": params}
+              if request_id is not None:
+                  message["id"] = request_id
+              proc.stdin.write(json.dumps(message).encode() + b"\n")
+              proc.stdin.flush()
+              if request_id is not None:
+                  line = proc.stdout.readline()
+                  assert line[:1] == b"{", line[:100]
+                  reply = json.loads(line)
+                  assert reply["id"] == request_id and "result" in reply, reply
+                  return reply["result"]
+
+          signal.alarm(45)
+          proc = subprocess.Popen([sys.argv[1], "stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+          try:
+              send("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
+                                  "clientInfo": {"name": "mac-ci", "version": "1"}}, 1)
+              send("notifications/initialized", {})
+              tools = send("tools/list", {}, 2)["tools"]
+              assert "bridge_status" in {tool["name"] for tool in tools}
+              proc.stdin.close()
+              assert proc.wait(timeout=10) == 0
+              assert proc.stdout.read() == b""
+          finally:
+              if proc.poll() is None:
+                  proc.kill()
+                  proc.wait()
+          PY
+
+          reject_home() {
+            if BRIDGE_MCP_HOME="$1" "$launcher" doctor; then
+              echo "Unexpectedly accepted state directory $1" >&2
+              exit 1
+            fi
+          }
+          ln -s "$BRIDGE_MCP_HOME" "$scratch/linked"
+          reject_home "$scratch/linked"
+          if [[ "$scratch/state" -ef "$BRIDGE_MCP_HOME" ]]; then
+            # Use the otherwise healthy state as a disposable HOME on case-insensitive APFS.
+            HOME="$(cd "$BRIDGE_MCP_HOME" && pwd -P)" reject_home "$scratch/state"
+          fi
+          chmod 0777 "$BRIDGE_MCP_HOME"
+          reject_home "$BRIDGE_MCP_HOME"
+          chmod 0700 "$BRIDGE_MCP_HOME"
+          "$launcher" doctor
+      - name: Check grandchild cleanup after timeout, SIGTERM, SIGHUP and parent SIGKILL
+        run: |
+          .venv/bin/python -B - <<'PY'
+          import os
+          import shlex
+          import signal
+          import subprocess
+          import sys
+          import tempfile
+          import time
+          from pathlib import Path
+          from bridge_mcp.runner import worker_env
+
+          # Shorten the real CLI watchdog in a disposable worker. For signals,
+          # terminate the parent of the normal isolated runner and its worker.
+          timeout_case = """
+          import sys
+          from bridge_mcp import deepseek, runner
+          from bridge_mcp.errors import LaneError
+          sys.path.insert(0, str(runner.VENDOR))
+          from backends import opencode_cli
+          opencode_cli.TIMEOUT = 2
+          try:
+              deepseek.generate("opencode_free", "offline")
+          except LaneError:
+              pass
+          else:
+              raise AssertionError("timeout unexpectedly succeeded")
+          """
+          signal_case = """
+          from bridge_mcp.runner import invoke
+          invoke("opencode_free", "generate", "offline")
+          """
+
+          def alive(pid):
+              try:
+                  os.kill(pid, 0)
+                  return True
+              except ProcessLookupError:
+                  return False
+
+          def exercise(home, sig):
+              cli = home / "bin" / "opencode"
+              cli.parent.mkdir(mode=0o700)
+              marker = home / "pids"
+              cli.write_text(
+                  '#!/bin/sh\n'
+                  'if [ "$1" = --version ]; then echo 1.19.6; exit 0; fi\n'
+                  '/bin/sleep 60 &\n'
+                  'child=$!\n'
+                  f'echo "$$ $child" > {shlex.quote(str(marker))}\n'
+                  'wait "$child"\n', encoding="utf-8")
+              cli.chmod(0o700)
+              env = (worker_env("opencode_free", home) if sig is None
+                     else dict(os.environ, BRIDGE_MCP_HOME=str(home)))
+              code = timeout_case if sig is None else signal_case
+              pids = []
+              parent = subprocess.Popen([sys.executable, "-B", "-c", code], env=env)
+              try:
+                  deadline = time.monotonic() + 15
+                  while time.monotonic() < deadline and parent.poll() is None:
+                      if marker.exists() and marker.stat().st_size:
+                          pids = [int(pid) for pid in marker.read_text().split()]
+                          break
+                      time.sleep(0.05)
+                  assert len(pids) == 2 and all(map(alive, pids)), (sig, pids, parent.poll())
+                  if sig is not None:
+                      parent.send_signal(sig)
+                  result = parent.wait(timeout=15)
+                  if sig is None:
+                      assert result == 0, result
+                  deadline = time.monotonic() + 10
+                  while any(map(alive, pids)) and time.monotonic() < deadline:
+                      time.sleep(0.1)
+                  survivors = [pid for pid in pids if alive(pid)]
+                  assert not survivors, (sig, survivors)
+                  print(sig.name if sig else "timeout", "no surviving CLI or sleep PIDs")
+              finally:
+                  if parent.poll() is None:
+                      parent.kill()
+                      parent.wait()
+                  for pid in pids:
+                      try:
+                          os.kill(pid, signal.SIGKILL)
+                      except ProcessLookupError:
+                          pass
+
+          signal.signal(signal.SIGHUP, signal.SIG_DFL)
+          signal.signal(signal.SIGTERM, signal.SIG_DFL)
+          for sig in (None, signal.SIGTERM, signal.SIGHUP, signal.SIGKILL):
+              with tempfile.TemporaryDirectory() as tmp:
+                  exercise(Path(tmp).resolve(), sig)
+          PY
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -16,19 +218,5 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-          architecture: arm64
-      - name: Verify Apple Silicon environment
-        run: |
-          set -euo pipefail
-          sw_vers
-          uname -m
-          test "$(uname -m)" = arm64
-          python3.12 -c 'import platform; print(platform.machine()); assert platform.machine() == "arm64"'
-      - name: Install as a Mac user
-        run: |
-          bash scripts/setup-mac.sh
-          file .bridge-state/bin/opencode
-          file .bridge-state/bin/opencode | grep -q arm64
-          .venv/bin/python -B -m bridge_mcp status
-      - name: Exercise transports, routing, effort levels and four-way parallelism
-        run: .venv/bin/python -B -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements.txt
+      - run: python -B -m unittest discover -s tests -v

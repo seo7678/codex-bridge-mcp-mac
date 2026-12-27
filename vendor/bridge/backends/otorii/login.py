@@ -3,6 +3,7 @@ import contextlib
 import hashlib
 import json
 import math
+import os
 import re
 import stat
 import subprocess
@@ -78,28 +79,38 @@ class ExpiringLogin(backend.Unavailable):
         self.expiry = expiry if math.isfinite(expiry) else None
 
 
-def _credentials(home, *, bound=False, other=False, refresh=False):
+def _validate(data, *, refresh=False):
+    """Validate the grant itself, including browser candidates that have never been on disk."""
     from .. import codex_login
 
-    def validate(data):
-        if data.get('auth_mode', 'chatgpt') != 'chatgpt':
-            raise backend.Unavailable('chatgpt_login_required')
+    try:
         grant = data['tokens']
         account = fork._id(grant['account_id'])
         claims = codex_login._jwt_payload(grant['access_token'])
-        if (claims.get(codex_login.AUTH_CLAIM, {}).get('chatgpt_account_id') != account
-                or codex_login._identity(grant)['account_id'] != account):
-            raise backend.Unavailable('account_unconfirmed')
-        expiry = claims.get('exp', 0)
-        if not math.isfinite(expiry) or (expiry <= time.time() + dot_refresh.MARGIN
-                                         and not (refresh and grant.get('refresh_token'))):
-            raise ExpiringLogin(expiry)
+        expiry = claims['exp']
+        if (data.get('auth_mode', 'chatgpt') != 'chatgpt'
+                or claims.get(codex_login.AUTH_CLAIM, {}).get('chatgpt_account_id') != account
+                or codex_login._identity(grant)['account_id'] != account
+                or not math.isfinite(expiry)):
+            raise ValueError
+    except (backend.Unavailable, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        raise backend.Unavailable('dot_login_invalid') from None
+    if expiry <= time.time() + dot_refresh.MARGIN and not (refresh and grant.get('refresh_token')):
+        raise ExpiringLogin(expiry)
+    return account, expiry
+
+
+def _credentials(home, *, bound=False, other=False, refresh=False):
+    def validate(data):
+        nonlocal expiry
+        account, expiry = _validate(data, refresh=refresh)
         if (bound or refresh) and _bound(home) != _pin(account):
             raise backend.Unavailable('dot_account_changed')
         if other:
             _require_other(account)
         return expiry
 
+    expiry = None
     _check(home)
     try:
         if refresh:
@@ -108,9 +119,12 @@ def _credentials(home, *, bound=False, other=False, refresh=False):
             data = json.loads((home / 'auth.json').read_text(encoding='utf-8'))
             validate(data)
         grant = data['tokens']
-        return ('Bearer ' + grant['access_token'], grant['account_id']), codex_login._identity(grant)['email']
-    except dot_refresh.RefreshError:
-        raise backend.Unavailable('dot_login_expiring') from None
+        return ('Bearer ' + grant['access_token'], grant['account_id']), expiry
+    except dot_refresh.RefreshError as exc:
+        key = exc.cause if exc.reason == 'cooldown' and getattr(exc, 'cause', None) else exc.reason
+        reason = {'busy': 'dot_refresh_busy', 'network': 'dot_refresh_network',
+                  'tls': 'dot_refresh_tls', 'invalid': 'dot_login_invalid'}.get(key, 'dot_refresh_failed')
+        raise backend.Unavailable(reason) from None
     except FileNotFoundError:
         raise backend.Unavailable('dot_login_required') from None
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
@@ -127,6 +141,8 @@ def _bound(home):
         bound = (home / 'account.sha256').read_text(encoding='ascii')
     except FileNotFoundError:
         raise backend.Unavailable('dot_login_unbound') from None
+    except UnicodeError:
+        raise backend.Unavailable('invalid_dot_binding') from None
     if len(bound) != 64 or any(c not in '0123456789abcdef' for c in bound):
         raise backend.Unavailable('invalid_dot_binding')
     return bound
@@ -148,8 +164,15 @@ def _require_distinct(account, name):
 
 def authorize(*, other=False, name=None):
     home = profile(other=other, name=name)
-    credentials, _ = _credentials(home, bound=True, other=other, refresh=True)
-    return lambda: credentials
+    credentials, expiry = _credentials(home, bound=True, other=other, refresh=True)
+
+    def get_auth():
+        nonlocal credentials, expiry
+        if expiry <= time.time() + dot_refresh.MARGIN:
+            credentials, expiry = _credentials(home, bound=True, other=other, refresh=True)
+        return credentials
+
+    return get_auth
 
 
 def email(name):
@@ -168,11 +191,10 @@ def email(name):
 LOGIN_TIMEOUT_S = 300
 
 
-def _browser_login(home):
+def _browser_login(home, opener=None):
     """The Codex CLI's ChatGPT sign-in (same OAuth client, PKCE and localhost:1455 callback), opened in a
     private browser window like the dashboard's Codex/Claude account add: the browser's signed-in ChatGPT
-    session must not pick the account. The grant is stored in the CLI's auth.json shape, so the pinned
-    refresh (dot_refresh) and the account checks read it unchanged."""
+    session must not pick the account. Return an in-memory candidate in the CLI's auth.json shape."""
     from .. import claude_login, codex_login
 
     grant = {}
@@ -181,14 +203,15 @@ def _browser_login(home):
         grant.update(tokens)
         return codex_login._identity(tokens)
 
-    def opener(url):
+    def default_opener(url):
         if claude_login.open_private_window(url):
             return True
         import webbrowser   # no Chrome/Edge/Brave found: the default browser, as the CLI did
         return webbrowser.open(url)
 
     manager = codex_login.LoginManager(dot_refresh.CLIENT_ID, 'https://auth.openai.com/oauth/token',
-                                       opener=opener, on_tokens=on_tokens, timeout=LOGIN_TIMEOUT_S)
+                                       opener=opener if opener is not None else default_opener,
+                                       on_tokens=on_tokens, timeout=LOGIN_TIMEOUT_S)
     try:
         started = manager.begin()
     except codex_login.LoginError:
@@ -209,18 +232,16 @@ def _browser_login(home):
     tokens = {'id_token': grant.get('id_token'), 'access_token': grant['access_token'],
               'refresh_token': grant.get('refresh_token'),
               'account_id': codex_login._identity(grant)['account_id']}
-    path = home / 'auth.json'
-    if path.exists() and not (home / 'account.sha256').exists():
-        path.unlink()   # an unconfirmed earlier attempt
-    dot_refresh._save(path, {'auth_mode': 'chatgpt', 'OPENAI_API_KEY': None, 'tokens': tokens})
+    return {'auth_mode': 'chatgpt', 'OPENAI_API_KEY': None, 'tokens': tokens}
 
 
-def sign_in(*, other=False, name=None):
+def sign_in(*, other=False, name=None, reauth=False, opener=None):
     if other:
         _bound(profile())
     home = profile(other=other, name=name)
     _check(home)
-    home.mkdir(parents=True, mode=0o700, exist_ok=True)
+    home.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    home.mkdir(mode=0o700, exist_ok=True)
     lock = dot_refresh.locked(home, wait=False)
     try:
         lock.__enter__()
@@ -228,35 +249,39 @@ def sign_in(*, other=False, name=None):
         raise backend.Unavailable('dot_login_busy') from None
     with contextlib.ExitStack() as held:
         held.push(lock)
-        _sign_in(home, other)
+        _sign_in(home, other, reauth=reauth, opener=opener)
 
 
-def _sign_in(home, other):
-    try:
-        pin = home / 'account.sha256'
-        if pin.exists() and (home / 'auth.json').exists():
-            try:
-                _credentials(home, bound=True, other=other)
-            except backend.Unavailable as exc:
-                if str(exc) != 'dot_login_expiring':
-                    raise
-            else:
-                raise backend.Unavailable('dot_login_exists')
-        _browser_login(home)
-        (_, account), _ = _credentials(home)
-        if other:
-            _require_other(account)
-        elif _pool_name(home.name):
-            try:
-                _require_distinct(account, home.name)
-            except backend.Unavailable:
-                if not pin.exists():   # never keep a duplicate's grant in an unconfirmed profile
-                    (home / 'auth.json').unlink(missing_ok=True)
+def _sign_in(home, other, reauth=False, opener=None):
+    pin = home / 'account.sha256'
+    existing = _bound(home) if pin.exists() else None
+    if existing is not None and (home / 'auth.json').exists() and not reauth:
+        try:
+            _credentials(home, bound=True, other=other)
+        except backend.Unavailable as exc:
+            if str(exc) not in ('dot_login_expiring', 'dot_account_changed', 'dot_login_invalid', 'dot_login_required'):
                 raise
-        if not pin.exists():
-            # The owner picked this account in the private login window itself: no second "is this it?" dialog.
-            with pin.open('x', encoding='ascii') as stream:
-                stream.write(_pin(account))
-        _credentials(home, bound=True, other=other)
+        else:
+            raise backend.Unavailable('dot_login_exists')
+
+    try:
+        candidate = _browser_login(home, opener=opener)
     except subprocess.TimeoutExpired:
         raise backend.Unavailable('dot_login_timeout') from None
+    account, _ = _validate(candidate)
+    if existing is not None and _pin(account) != existing:
+        raise backend.Unavailable('dot_account_changed')
+    refresh_token = candidate['tokens'].get('refresh_token')
+    if not isinstance(refresh_token, str) or not refresh_token:
+        raise backend.Unavailable('dot_login_invalid')
+    if other:
+        _require_other(account)
+    elif _pool_name(home.name):
+        _require_distinct(account, home.name)
+
+    # Publish only an owner-confirmed grant. A new pin is the last step of first sign-in.
+    dot_refresh._save(home / 'auth.json', candidate)
+    (home / 'refresh.failed').unlink(missing_ok=True)
+    if existing is None:
+        dot_refresh._atomic_write(pin, _pin(account))
+    _credentials(home, bound=True, other=other)

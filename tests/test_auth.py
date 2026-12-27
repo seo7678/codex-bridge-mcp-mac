@@ -1,6 +1,7 @@
 """Offline tests. The key lookup is mocked, the JWT signatures are real."""
 
 import os
+import time
 import unittest
 from unittest.mock import patch
 
@@ -32,7 +33,9 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
 
     def setUp(self):
         self.lookup = self.enterContext(patch.object(jwt.PyJWKClient, "get_signing_key"))
-        self.lookup.return_value.key = self.key.public_key()
+        # A real RSA JWK with no alg defaults to RS256 in PyJWT.
+        self.jwk = jwt.algorithms.RSAAlgorithm.to_jwk(self.key.public_key(), as_dict=True)
+        self.lookup.return_value = jwt.PyJWK(self.jwk)
 
     def token(self, typ="at+jwt", **override):
         claims = dict(iss=PUBLIC["BRIDGE_OAUTH_ISSUER"], aud=PUBLIC["BRIDGE_PUBLIC_URL"],
@@ -52,6 +55,10 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_local_boundary(self):
         self.assertEqual((await self.request(local=True)).status_code, 200)
+        for host in ("[::1]:8765", "localhost:1", "127.0.0.1:65535"):
+            self.assertEqual((await self.request(headers={"Host": host}, local=True)).status_code, 200)
+        for host in ("localhost:0", "localhost:99999", "[::1]:65536", "localhost:"):
+            self.assertEqual((await self.request(headers={"Host": host}, local=True)).status_code, 403)
         for headers in ({"Host": "other"}, {"Origin": "http://localhost:8765"},
                         {"Forwarded": "for=other"}, {"X-Forwarded-For": "other"},
                         {"Sec-Fetch-Mode": "navigate"}):
@@ -64,6 +71,30 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
                     {**PUBLIC, "BRIDGE_PUBLIC_URL": "https://mcp.example.com/"}):
             with patch.dict(os.environ, bad, clear=True), self.assertRaises(ValueError):
                 protect(endpoint)
+
+    def test_dns_labels(self):
+        for host in ("-", "-id.example", "id-.example", ".id", "id.", "id..example",
+                     "a" * 64 + ".example", ".".join(["a" * 63] * 4)):
+            with self.subTest(host=host), patch.dict(os.environ, {
+                **PUBLIC, "BRIDGE_OAUTH_ISSUER": f"https://{host}"
+            }, clear=True), self.assertRaises(ValueError):
+                protect(endpoint)
+
+    def test_jwks_uses_shared_context(self):
+        with patch.dict(os.environ, PUBLIC, clear=True), patch("bridge_mcp.auth.tls.context") as tls, \
+                patch.object(jwt, "PyJWKClient") as client:
+            protect(endpoint)
+            client.assert_called_once_with(PUBLIC["BRIDGE_OAUTH_JWKS_URL"], timeout=5,
+                                           ssl_context=tls.return_value)
+
+    async def test_clock_skew_and_signing_key_algorithm(self):
+        now = int(time.time())
+        for seconds, expected in ((30, 200), (120, 401)):
+            response = await self.request(headers={"Authorization": self.token(iat=now + seconds)})
+            self.assertEqual(response.status_code, expected)
+        self.lookup.return_value = jwt.PyJWK({**self.jwk, "alg": "RS512"})
+        response = await self.request(headers={"Authorization": self.token()})
+        self.assertEqual(response.status_code, 401)
 
     async def test_discovery(self):
         response = await self.request()

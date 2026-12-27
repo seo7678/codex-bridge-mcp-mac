@@ -3446,6 +3446,7 @@ def parse_openai_events(lines, ctx):
       separate observed field and never merged with the token-cost estimate.
     * inline {"error": ...} chunks raise OpencodeError.
     """
+    design = ctx.get("base_url") == opendesign.BASE_URL
     pending_usage = None
     finish_reason = None
     tools = _ToolCallBuffer()
@@ -3532,6 +3533,27 @@ def parse_openai_events(lines, ctx):
             return _frame_cost()
         return None
 
+    def _check_design_choices(choices):
+        nonlocal finish_reason
+        # The renderer consumes choice zero, but no choice may contradict
+        # the single completion or add text after it.
+        for choice in choices:
+            if not isinstance(choice, dict):
+                continue
+            reason = choice.get("finish_reason")
+            if finish_reason is not None:
+                delta = choice.get("delta")
+                if not isinstance(delta, dict):
+                    delta = choice.get("message")
+                if reason is not None or (isinstance(delta, dict) and any(
+                        delta.get(k) for k in ("content", "reasoning_content", "reasoning", "tool_calls"))):
+                    raise OpencodeError(502, "Contradictory OpenDesign stream after completion",
+                                        kind="incomplete")
+            elif reason is not None:
+                if reason != "stop":
+                    raise OpencodeError(502, f"Incomplete OpenDesign response ({reason})", kind="incomplete")
+                finish_reason = reason
+
     def _flush(data):
         nonlocal pending_usage, finish_reason, next_ping
         if data == "[DONE]":
@@ -3552,7 +3574,7 @@ def parse_openai_events(lines, ctx):
             raise error_from_upstream(err, data,
                                       label=provider_label(ctx.get("base_url")))
 
-        if (ctx.get('base_url') == opendesign.BASE_URL and chunk.get('model')
+        if (design and chunk.get('model')
                 and str(chunk['model']).split('/')[-1] != opendesign.MODEL):
             raise OpencodeError(502, 'OpenDesign Go returned a different model')
         events = []
@@ -3567,11 +3589,13 @@ def parse_openai_events(lines, ctx):
         choices = chunk.get("choices")
         if not isinstance(choices, list) or not choices:
             return events or None
+        if design:
+            _check_design_choices(choices)
         choice = choices[0]
         if not isinstance(choice, dict):
             return events or None
         reason = choice.get("finish_reason")
-        if isinstance(reason, str) and reason:
+        if not design and isinstance(reason, str) and reason:
             finish_reason = reason
         delta = choice.get("delta")
         if not isinstance(delta, dict):
@@ -3641,6 +3665,9 @@ def parse_openai_events(lines, ctx):
                 # A new complete frame cannot continue the broken one. Stop
                 # before merging it or consuming the rest of the answer.
                 raise OpencodeError(502, "%s chat stream contains invalid JSON" % _LABEL)
+            if design and value == "[DONE]":
+                stopped = True
+                break
             data_size = _append_data(data_lines, value, data_size)
             if data_size is None:
                 raise OpencodeError(502, "%s chat stream contains invalid JSON" % _LABEL)
@@ -3656,6 +3683,8 @@ def parse_openai_events(lines, ctx):
 
     # EOF is not completion: do not turn truncated arguments into a runnable
     # tool call. A finish_reason alone is valid even without trailing [DONE].
+    if design and finish_reason != "stop":
+        raise OpencodeError(502, "OpenDesign stream ended without stop finish_reason", kind="incomplete")
     if not stopped and finish_reason is None:
         raise OpencodeError(
             502, "%s chat stream ended before a terminal event "
@@ -3671,7 +3700,7 @@ def parse_openai_events(lines, ctx):
             stop_reason = "tool_use"
             yield ("tool_call", call)
     done = {"stop_reason": stop_reason, "usage": pending_usage or dict(ZERO_USAGE)}
-    if stopped:
+    if stopped and not design:
         # [DONE] received: the gateway emits one more data frame carrying the
         # observed "cost". Drain it over the SAME (already partially consumed)
         # line iterator before yielding done; a heartbeat comment or stream end
@@ -3917,6 +3946,57 @@ def _retry_delay_s(attempt, headers=None):
     return exp * (0.8 + random.random() * 0.4)  # jitter
 
 
+def _error_body(resp):
+    limit = 65536
+    if not callable(getattr(resp, "iter_bytes", None)):
+        body = resp.read()[:limit]
+    else:
+        body = bytearray()
+        for chunk in resp.iter_bytes():
+            body.extend(chunk[:limit - len(body)])
+            if len(body) == limit:
+                break
+    return body.decode("utf-8", "replace")[:4000]
+
+
+def _design_byte_lines(chunks):
+    """Split bytes before decoding so Unicode line separators stay in JSON."""
+    pending = bytearray()
+    eol = re.compile(rb"\r\n?|\n")
+    after_cr = False
+
+    def append(chunk, start, end):
+        if len(pending) + end - start > 1024 * 1024:
+            raise OpencodeError(502, "Oversized OpenDesign stream line", kind="incomplete")
+        pending.extend(chunk[start:end])
+
+    for chunk in chunks:
+        if not chunk:
+            continue
+        # A CR ends the line immediately, even if the LF arrives later.
+        start = 1 if after_cr and chunk.startswith(b"\n") else 0
+        after_cr = chunk.endswith(b"\r")
+        for match in eol.finditer(chunk, start):
+            append(chunk, start, match.start())
+            yield pending.decode("utf-8", "replace")
+            pending.clear()
+            start = match.end()
+        append(chunk, start, len(chunk))
+    if pending:
+        yield pending.decode("utf-8", "replace")
+
+
+def _design_lines(resp):
+    lines = (_design_byte_lines(resp.iter_bytes()) if callable(getattr(resp, "iter_bytes", None))
+             else resp.iter_lines())
+    for line in lines:
+        yield line
+        # The heartbeat reader runs ahead of the parser. Do not issue
+        # another socket read after the terminal marker.
+        if line in ("data: [DONE]", "data:[DONE]"):
+            return
+
+
 def _attempt_stream(req, ctx):
     """One upstream attempt. Yields events on success. Raises _RetryableFailure
     for transient failures (network / retryable status before any substantive
@@ -3925,8 +4005,10 @@ def _attempt_stream(req, ctx):
     try:
         with client.stream("POST", req["url"], headers=req["headers"],
                            json=req["payload"]) as resp:
+            if design and resp.status_code != 200 and resp.status_code < 400:
+                raise OpencodeError(resp.status_code, "Unexpected OpenDesign HTTP status")
             if resp.status_code >= 400:
-                text = resp.read().decode("utf-8", "replace")[:4000]
+                text = _error_body(resp)
                 # OpenDesign's error body must never enter OpenCode gate state.
                 if not design and is_region_error(text):
                     _note_gate_from_traffic(
@@ -3974,8 +4056,8 @@ def _attempt_stream(req, ctx):
                       if ctx.get("wire") == "responses" else parse_openai_events)
             yielded_substantive = False
             try:
-                for ev in parser(_heartbeat_lines(resp.iter_lines(),
-                                                  on_cancel=lambda: _unblock_http_read(resp)), ctx):
+                lines = _design_lines(resp) if design else resp.iter_lines()
+                for ev in parser(_heartbeat_lines(lines, on_cancel=lambda: _unblock_http_read(resp)), ctx):
                     # Keepalive pings are forwarded immediately and duplicates
                     # are harmless, so a transport abort after pings only may
                     # still use the bounded retry path. Any substantive event

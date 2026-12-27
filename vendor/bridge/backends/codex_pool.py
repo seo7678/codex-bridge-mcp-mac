@@ -1579,7 +1579,9 @@ class CodexPool:
             last_refresh = token_payload.get("last_refresh")
         jwt_id, _email, _plan = _identity_from_tokens(tokens)
         account_id = str(tokens.get("account_id") or jwt_id or "")
-        if not account_id or jwt_id != account_id:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", account_id):
+            raise ValueError("invalid account_id")
+        if jwt_id != account_id:
             raise ValueError("token payload account identity mismatch")
         # An OAuth token response carries the account id only inside the JWT
         # claims; reload() requires it as an explicit tokens.account_id, so
