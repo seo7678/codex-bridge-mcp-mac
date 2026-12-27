@@ -328,8 +328,48 @@ class WorkerBoundaryTests(unittest.TestCase):
             self.assertEqual(sleep.call_args_list, [call(0.5), call(0.5)])
             self.assertEqual(posix.killpg.call_args_list, [call(202, 15), call(202, 9)])
 
+    def test_windows_shutdown_batches_only_live_owned_workers(self):
+        for outcome in (subprocess.CompletedProcess([], 1), OSError(), subprocess.TimeoutExpired('taskkill', 5)):
+            with self.subTest(outcome=outcome):
+                late, survivor, exited = Mock(pid=101), Mock(pid=202), Mock(pid=303)
+                late.poll.side_effect = [None, 0]
+                survivor.poll.return_value = None
+                exited.poll.return_value = 0
+                workers = {late, survivor, exited}
+                with (patch.object(runner, 'os', SimpleNamespace(name='nt')),
+                      patch.object(runner, '_ACTIVE', workers.copy()), patch.object(runner, '_SHUTTING_DOWN', False),
+                      patch.object(subprocess, 'run', side_effect=[outcome]) as run):
+                    runner.terminate_all()
+                    runner.terminate_all()
+                    self.assertFalse(runner._ACTIVE)
+                    run.assert_called_once()
+                    args = run.call_args.args[0]
+                    self.assertEqual(args[0], 'taskkill')
+                    self.assertCountEqual(args[2:5:2], ['101', '202'])
+                    self.assertEqual(args[1:5:2], ['/PID', '/PID'])
+                    self.assertEqual(args[5:], ['/T', '/F'])
+                    late.kill.assert_not_called()
+                    exited.kill.assert_not_called()
+                    survivor.kill.assert_called_once()
+                    for proc in workers:
+                        proc.wait.assert_called_once_with(timeout=2)
+                        for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                            pipe.close.assert_called_once()
+
+    def test_windows_shutdown_skips_exited_pids(self):
+        exited = Mock(pid=101)
+        exited.poll.return_value = 0
+        with (patch.object(runner, 'os', SimpleNamespace(name='nt')),
+              patch.object(subprocess, 'run') as run):
+            runner._kill_tree(exited)
+            run.assert_not_called()
+            exited.kill.assert_not_called()
+            exited.wait.assert_called_once_with(timeout=2)
+            exited.stdout.close.assert_called_once()
+
     def test_windows_tree_cleanup_survives_taskkill_failure(self):
         proc = Mock(pid=202)
+        proc.poll.return_value = None
         with patch.object(runner, "os", SimpleNamespace(name="nt")), \
                 patch.object(subprocess, "run", side_effect=OSError) as run:
             runner._kill_tree(proc)

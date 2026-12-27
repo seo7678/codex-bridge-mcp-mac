@@ -8,6 +8,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unicodedata
@@ -180,24 +181,55 @@ def _close_pipes(proc: subprocess.Popen) -> None:
                 pipe.close()
 
 
+def _kill_windows_trees(procs: tuple[subprocess.Popen, ...]) -> None:
+    # A venv launcher can have a child interpreter. Keep /T, but pay for one
+    # process scan per shutdown, not one per worker during the stdio EOF grace.
+    args = []
+    for proc in procs:
+        if proc.poll() is None:
+            args.extend(("/PID", str(proc.pid)))
+    if args:
+        with suppress(OSError, subprocess.SubprocessError):
+            subprocess.run(["taskkill", *args, "/T", "/F"], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=5,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    # The command can partially succeed. Recheck each owned handle, not a PID.
+    for proc in procs:
+        with suppress(OSError):
+            if proc.poll() is None:
+                proc.kill()
+    for proc in procs:
+        with suppress(OSError, subprocess.TimeoutExpired):
+            proc.wait(timeout=2)
+        _close_pipes(proc)
+
+
 def _kill_tree(proc: subprocess.Popen) -> None:
+    if os.name == "nt":
+        _kill_windows_trees((proc,))
+        return
     try:
         if os.name == "posix" and hasattr(os, "killpg"):
+            # A tool with its own session/pty is not in the Codex process group.
+            # Snapshot its ancestry before signalling the parent, not after reparenting.
+            if proc.poll() is None:
+                from .deepseek import _descendants
+                with suppress(OSError, ValueError, subprocess.SubprocessError):
+                    proc.send_signal(signal.SIGSTOP)
+                    for pid in reversed(_descendants(proc.pid)):
+                        with suppress(OSError):
+                            os.kill(pid, signal.SIGKILL)
             with suppress(OSError):
                 os.killpg(proc.pid, signal.SIGTERM)
+            if proc.poll() is None:
+                with suppress(OSError):
+                    proc.send_signal(signal.SIGCONT)
             with suppress(OSError, subprocess.TimeoutExpired):
                 proc.wait(timeout=1)
             # The group can still contain a CLI child after the worker exits.
             with suppress(OSError):
                 os.killpg(proc.pid, signal.SIGKILL)
         else:
-            if os.name == "nt":
-                with suppress(OSError, subprocess.SubprocessError):
-                    subprocess.run(
-                        ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
-                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                    )
             with suppress(OSError):
                 proc.kill()
         with suppress(OSError, subprocess.TimeoutExpired):
@@ -212,6 +244,9 @@ def terminate_all() -> None:
         _SHUTTING_DOWN = True
         active = tuple(_ACTIVE)
         _ACTIVE.clear()
+    if active and os.name == "nt":
+        _kill_windows_trees(active)
+        return
     for proc in active:
         _kill_tree(proc)
 
@@ -238,6 +273,24 @@ def _reply(data: dict, action: str):
                  and isinstance(value.get("detail"), str))
     elif action == "doctor":
         valid = isinstance(value, dict) and isinstance(value.get("ok"), bool)
+    elif action == "session":
+        valid = (isinstance(value, dict) and value.keys() == {"thread_id", "text"}
+                 and isinstance(value["thread_id"], str) and 0 < len(value["thread_id"]) <= 256
+                 and isinstance(value["text"], str) and 0 < len(value["text"].strip()) <= 256000)
+    elif action == "plan":
+        valid = (isinstance(value, dict) and value.keys() == {"text", "calls"}
+                 and isinstance(value["text"], str) and len(value["text"]) <= 256000
+                 and isinstance(value["calls"], list) and (value["text"].strip() or value["calls"])
+                 and all(isinstance(c, dict) and c.keys() == {"id", "name", "input"}
+                         and isinstance(c["id"], str) and isinstance(c["name"], str)
+                         and isinstance(c["input"], dict) for c in value["calls"]))
+    elif action == "archive":
+        valid = value is True
+    elif action == "convert":
+        valid = (isinstance(value, dict) and value.keys() == {"blocks", "mode"}
+                 and value["mode"] in ("image", "document", "text", "transcript", "sampled_frames", "sampled_frames+transcript")
+                 and isinstance(value["blocks"], list) and bool(value["blocks"])
+                 and all(isinstance(b, dict) and b.get("type") in ("text", "image") for b in value["blocks"]))
     else:
         valid = action in ("generate", "login") and isinstance(value, str)
     if not valid:
@@ -268,7 +321,7 @@ def _exchange(proc: subprocess.Popen, payload: bytes, action: str, browser: bool
     try:
         with proc.stdin:
             proc.stdin.write(payload)
-        remaining = _MAX_REPLY
+        remaining = 34 * 1024 * 1024 if action == "convert" else _MAX_REPLY
         read = proc.stdout.readline if action == "login" else proc.stdout.read
         while True:
             raw = read(remaining + 1)
@@ -288,8 +341,11 @@ def _exchange(proc: subprocess.Popen, payload: bytes, action: str, browser: bool
         replies.put(_failed())
 
 
-def _run(lane: str, action: str, prompt: str, effort: str | None, opts: dict, browser: bool):
-    if action == "status":
+def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, opts: dict,
+         browser: bool, *, scratch: Path | None = None, stop: threading.Event | None = None):
+    if scratch is not None:
+        home = scratch
+    elif action == "status":
         home = state_dir()
         try:
             _check_private(home)
@@ -299,15 +355,21 @@ def _run(lane: str, action: str, prompt: str, effort: str | None, opts: dict, br
             raise LaneError("configuration", _BAD_HOME) from None
     else:
         home = ensure_state_dir()
-    timeout = {"status": 15, "doctor": 30, "login": 360,
-               "generate": 1020 if lane == "dot_astra" else (600 if lane == "opendesign_go" else 180)}[action]
+    timeout = {"status": 15, "doctor": 30, "login": 360, "session": 1020, "archive": 20,
+               "convert": 180}.get(action, 1020 if lane == "dot_astra" else (600 if lane == "opendesign_go" else 180))
     proc = None
     finished = False
     try:
         payload = json.dumps([lane, action, prompt, effort, opts], ensure_ascii=True).encode("ascii")
         env = worker_env(lane, home)
+        if action == "convert":
+            env.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
+            if model := os.environ.get("BRIDGE_MCP_WHISPER_MODEL"):
+                env["BRIDGE_MCP_WHISPER_MODEL"] = model
         with _LOCK:
             _check_shutdown()
+            if stop is not None and stop.is_set():
+                raise LaneError("cancelled", "로컬 워커가 중단되었습니다.")
             proc = subprocess.Popen(
                 [sys.executable, "-I", "-B", "-X", "utf8", str(ROOT / "bridge_mcp" / "worker.py")],
                 cwd=home if home.is_dir() else ROOT, env=env, stdin=subprocess.PIPE,
@@ -319,7 +381,16 @@ def _run(lane: str, action: str, prompt: str, effort: str | None, opts: dict, br
         replies = queue.SimpleQueue()
         threading.Thread(target=_exchange, args=(proc, payload, action, browser, replies),
                          daemon=True).start()
-        data = replies.get(timeout=max(0, deadline - time.monotonic()))
+        while True:
+            remaining = deadline - time.monotonic()
+            if stop is not None and stop.is_set():
+                raise LaneError("cancelled", "로컬 워커가 중단되었습니다.")
+            try:
+                data = replies.get(timeout=max(0, remaining) if stop is None else max(0, min(.25, remaining)))
+                break
+            except queue.Empty:
+                if stop is None or time.monotonic() >= deadline:
+                    raise
         if isinstance(data, LaneError):
             raise data
         code = proc.wait(timeout=max(0, deadline - time.monotonic()))
@@ -343,12 +414,30 @@ def _run(lane: str, action: str, prompt: str, effort: str | None, opts: dict, br
                     _kill_tree(proc)
 
 
-def invoke(lane: str, action: str = "status", prompt: str = "", effort: str | None = None):
+def convert_attachment(item: dict) -> dict:
+    """Keep native decoders out of the server and of the authenticated provider process."""
+    try:
+        with tempfile.TemporaryDirectory(prefix="decode-", dir=ensure_state_dir()) as tmp:
+            return _run("media", "convert", item, None, {"parent": os.getpid()}, False, scratch=Path(tmp))
+    except LaneError as exc:
+        if exc.code not in ("worker_failed", "timeout"):
+            raise
+        raise LaneError("conversion_failed", "첨부 변환에 실패했습니다. 파일 형식과 크기를 확인하세요.") from None
+
+
+def plan(lane: str, request: dict, effort: str, stop: threading.Event) -> dict:
+    """Run exactly one planner step, with cancellation scoped to this turn."""
+    if lane not in LANES:
+        raise _failed()
+    return _run(lane, "plan", request, effort, {"parent": os.getpid()}, False, stop=stop)
+
+
+def invoke(lane: str, action: str = "status", prompt: str | list | dict = "", effort: str | None = None):
     with _LOCK:
         _check_shutdown()
-    if lane not in LANES or action not in ("status", "generate", "login", "doctor"):
+    if lane not in LANES or action not in ("status", "generate", "login", "doctor", "session", "archive"):
         raise LaneError("invalid_lane", "지원하지 않는 요청입니다.")
-    if action == "login" and lane != "dot_astra":
+    if action in ("login", "session", "archive") and lane != "dot_astra":
         raise LaneError("invalid_lane", "로그인 경로가 잘못되었습니다.")
     opts = {"parent": os.getpid(), "reauth": False, "browser": True}
     return _run(lane, action, prompt, effort, opts, True)

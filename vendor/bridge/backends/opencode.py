@@ -3550,7 +3550,7 @@ def parse_openai_events(lines, ctx):
                     raise OpencodeError(502, "Contradictory OpenDesign stream after completion",
                                         kind="incomplete")
             elif reason is not None:
-                if reason != "stop":
+                if reason not in ("stop", "tool_calls"):
                     raise OpencodeError(502, f"Incomplete OpenDesign response ({reason})", kind="incomplete")
                 finish_reason = reason
 
@@ -3683,8 +3683,10 @@ def parse_openai_events(lines, ctx):
 
     # EOF is not completion: do not turn truncated arguments into a runnable
     # tool call. A finish_reason alone is valid even without trailing [DONE].
-    if design and finish_reason != "stop":
-        raise OpencodeError(502, "OpenDesign stream ended without stop finish_reason", kind="incomplete")
+    # A tool-only step may terminate with tool_calls. The drain below still
+    # requires a nonempty batch of complete, parseable calls for that reason.
+    if design and finish_reason not in ("stop", "tool_calls"):
+        raise OpencodeError(502, "OpenDesign stream ended without terminal finish_reason", kind="incomplete")
     if not stopped and finish_reason is None:
         raise OpencodeError(
             502, "%s chat stream ended before a terminal event "

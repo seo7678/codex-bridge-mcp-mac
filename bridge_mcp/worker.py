@@ -1,4 +1,5 @@
 """Isolated lane entry point. Only login events and the final reply go to stdout."""
+import base64
 import contextlib
 import json
 import os
@@ -34,6 +35,24 @@ def _watch_parent(parent: int | None) -> None:
     threading.Thread(target=watch, daemon=True).start()
 
 
+def _convert(item):
+    from bridge_mcp import audiovisual, documents
+    from bridge_mcp.errors import LaneError
+    data = base64.b64decode(item["data"], validate=True)
+    mime, name = item["mime_type"], item["name"]
+    if audiovisual.is_media(mime, name):
+        blocks, mode = audiovisual.derive(data, mime, name)
+    else:
+        blocks = documents.convert(data, mime, name)
+        if data.startswith(b"%PDF-"):
+            mode = "document"
+        else:
+            mode = "image" if any(b["type"] == "image" for b in blocks) else "text"
+    if not blocks:
+        raise LaneError("invalid_file", "첨부에서 처리할 내용을 찾지 못했습니다.")
+    return {"blocks": blocks, "mode": mode}
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     sys.path[:0] = [str(root), str(root / "vendor" / "bridge")]
@@ -43,7 +62,7 @@ def main():
     real_stdout = sys.stdout
 
     def emit(message):
-        print(json.dumps(message, ensure_ascii=True), file=real_stdout, flush=True)
+        print(json.dumps(message, ensure_ascii=False, separators=(",", ":")), file=real_stdout, flush=True)
 
     with contextlib.redirect_stdout(sys.stderr):
         try:
@@ -55,9 +74,22 @@ def main():
             _watch_parent(opts.get("parent"))
             if lane == "dot_astra":
                 from bridge_mcp import dot as adapter
-            else:
+            elif lane != "media":
                 from bridge_mcp import deepseek as adapter
-            if action == "login" and lane == "dot_astra":
+            if action == "convert" and lane == "media":
+                result = _convert(prompt)
+            elif action == "plan" and lane in ("dot_astra", "opencode_free", "opendesign_go"):
+                if lane == "dot_astra":
+                    from bridge_mcp import dot_plan as adapter
+                result = adapter.plan(lane, prompt, effort=effort)
+            elif action == "session" and lane == "dot_astra":
+                result = adapter.generate_session(lane, prompt["content"], effort=effort,
+                                                  thread_id=prompt.get("thread_id"),
+                                                  image_tool=prompt.get("image_tool") is True)
+            elif action == "archive" and lane == "dot_astra":
+                adapter.close_session(prompt)
+                result = True
+            elif action == "login" and lane == "dot_astra":
                 def opener(url):
                     opened = False
                     if opts.get("browser", True) and browser.valid_login_url(url):
@@ -77,7 +109,10 @@ def main():
             elif action == "doctor":
                 result = adapter.doctor(lane)
             elif action == "generate":
-                result = adapter.generate(lane, prompt, effort=effort)
+                if lane == "dot_astra" and isinstance(prompt, dict) and prompt.get("image_tool") is True:
+                    result = adapter.generate(lane, prompt["content"], effort=effort, image_tool=True)
+                else:
+                    result = adapter.generate(lane, prompt, effort=effort)
                 if not isinstance(result, str) or not result.strip():
                     raise LaneError("empty_answer", "이 레인에서 완성된 답변을 받지 못했습니다.")
                 if len(result) > 256000:

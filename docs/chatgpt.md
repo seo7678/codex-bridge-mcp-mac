@@ -99,6 +99,10 @@ curl.exe -i "$(([uri]$env:BRIDGE_PUBLIC_URL).GetLeftPart('Authority'))/.well-kno
    새 대화에서 `@`로 선택해 먼저 읽기 전용 도구를 확인한다. 도구가 바뀌면
    관리 화면에서 Refresh 후 새 대화에서 다시 확인한다.
 
+## 첨부 확인
+
+5개 제출 도구의 최상위 `files`와 `_meta["openai/fileParams"]`를 확인한다. [OpenAI 파일 입력 규격](https://developers.openai.com/plugins/reference#define-file-inputs)에 따라 클라이언트가 첨부를 실제 인수로 전달해야 한다. 채팅에 올렸다는 사실만으로 MCP에 자동 전달되지는 않는다. 서명 URL을 대화에 붙이거나 프록시에서 요청 본문을 로깅하지 않는다. [배정 예시와 실사용 판정](multimodal.md)을 참고한다.
+
 **진단** — 401이 계속되면 발급자와 대상 URL, 소유자, 클라이언트 ID,
 토큰 프로필과 PC 시간을 확인한다. 403이면 Host·Origin과 `bridge:use` 권한을,
 503이면 PC에서 발급자의 공개 키 주소에 HTTPS로 접속 가능한지 확인한다.

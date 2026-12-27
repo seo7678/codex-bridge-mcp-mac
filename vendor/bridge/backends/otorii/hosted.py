@@ -5,10 +5,11 @@ account 2026-12-17: Prewarm -> READY, Fork, 2+2/3+3/4+4 with context, developer 
 Astra models, and a 5-minute idle follow-up with context intact. Codex quota was 0 during the run.
 
 A slot is a local handle for one hosted thread. A job without a slot creates a new worker; a job with a
-slot continues that worker's conversation. Text only: the worker has no local tools.
+slot continues that worker's conversation. Text and inline image input, text output; no tools by default.
 """
 from __future__ import annotations
 
+import base64
 from contextlib import closing
 import http.client
 import json
@@ -21,7 +22,7 @@ from pathlib import Path
 
 from claude.skills.dot.scripts import dot_refresh
 
-from . import backend, direct, login
+from . import backend, direct, fork, login
 
 HOST = 'codex-cloud-backend.chatgpt.com'
 PREFIX = '/oaiproto.codex_app_server_backend.ThreadService/'
@@ -44,10 +45,69 @@ def _remaining(deadline):
     return remaining
 
 
+def _image_value(source):
+    if (not isinstance(source, dict) or source.keys() != {'type', 'media_type', 'data'}
+            or source['type'] != 'base64' or source['media_type'] not in
+            ('image/png', 'image/jpeg', 'image/webp', 'image/gif')):
+        raise backend.Unavailable('invalid_prompt')
+    data = source['data']
+    if not isinstance(data, str) or not data:
+        raise backend.Unavailable('invalid_prompt')
+    try:
+        raw = base64.b64decode(data, validate=True)
+    except ValueError:
+        raise backend.Unavailable('invalid_prompt') from None
+    if base64.b64encode(raw).decode('ascii') != data:
+        raise backend.Unavailable('invalid_prompt')
+    url = 'data:%s;base64,%s' % (source['media_type'], data)
+    return {'image': {'image': {'url': url, 'detail': 'IMAGE_DETAIL_AUTO'}}}
+
+
+class UserInput:
+    """Prepare AddUserMessage once, before creating or resuming a remote thread."""
+    def __init__(self, prompt):
+        if isinstance(prompt, str):
+            self.values = [{'text': {'text': prompt}}]
+            return
+        if not isinstance(prompt, list):
+            raise backend.Unavailable('invalid_prompt')
+        self.values = []
+        texts = []
+
+        def flush():
+            if texts:
+                self.values.append({'text': {'text': '\n\n'.join(texts)}})
+                texts.clear()
+
+        for block in prompt:
+            if not isinstance(block, dict):
+                raise backend.Unavailable('invalid_prompt')
+            if block.keys() == {'type', 'text'} and block['type'] == 'text' and isinstance(block['text'], str):
+                if block['text']:
+                    texts.append(block['text'])
+            elif block.keys() == {'type', 'source'} and block['type'] == 'image':
+                flush()
+                self.values.append(_image_value(block['source']))
+            else:
+                raise backend.Unavailable('invalid_prompt')
+        flush()
+        if not self.values:
+            raise backend.Unavailable('invalid_prompt')
+
+
+def check_thread_id(thread):
+    # Same opaque ID grammar as the other ThreadService client, no network lookup.
+    try:
+        return fork._id(thread)
+    except backend.Unavailable:
+        raise backend.Unavailable('invalid_thread_id') from None
+
+
 class Client:
-    def __init__(self, authorize=None, transport=None):
+    def __init__(self, authorize=None, transport=None, *, image_tool=None):
         self.authorize = authorize or login.authorize()
         self.transport = transport or self._https
+        self.image_tool = image_tool
 
     def _https(self, body, headers, timeout):
         conn = None
@@ -62,9 +122,12 @@ class Client:
             if conn is not None:
                 conn.close()
 
-    def rpc(self, method, request, timeout=60):
+    def _headers(self):
         auth, account = self.authorize()
-        headers = dict(HEADERS, Authorization=auth, **{'ChatGPT-Account-Id': account})
+        return dict(HEADERS, Authorization=auth, **{'ChatGPT-Account-Id': account})
+
+    def rpc(self, method, request, timeout=60):
+        headers = self._headers()
         status, raw = self.transport(json.dumps({'method': PREFIX + method, 'request': request}).encode(),
                                      headers, timeout)
         if len(raw) > _MAX_BODY:
@@ -72,14 +135,27 @@ class Client:
         if status != 200:
             raise backend.Unavailable(f'{method.lower()}_http_{status}')
         try:
-            data = json.loads(raw)
-        except ValueError:
+            data = json.loads(raw) if self.image_tool is None else self.image_tool.decode(raw)
+        except (ValueError, RecursionError):
             raise backend.Unavailable(f'{method.lower()}_invalid_json') from None
         if not isinstance(data, dict) or 'error' in data:
             raise backend.Unavailable(f'{method.lower()}_rejected')
         inner = data.get('response', data)
-        if isinstance(inner, dict) and inner.get('error'):
+        if not isinstance(inner, dict) or inner.get('error') is not None:
             raise backend.Unavailable(f'{method.lower()}_rejected')
+        if self.image_tool is not None:
+            if any(obj.get('code') not in (None, 0, 'OK') or obj.get('success', True) is not True
+                   for obj in (data, inner)):
+                raise backend.Unavailable(f'{method.lower()}_rejected')
+            # An envelope must not introduce a second set of identities.
+            if inner is not data and data.keys() & {'thread', 'threadId', 'thread_id', 'turn', 'turnId', 'turn_id',
+                                                    'clientUserMessageId', 'client_user_message_id', 'requestId', 'request_id'}:
+                raise backend.Unavailable('identity_mismatch')
+        if 'threadId' in request:
+            thread = request['threadId']
+            fork._scope(inner, thread, request.get('turnId'), request.get('clientUserMessageId'))
+            if 'thread' in inner and _id(inner, 'thread') != thread:
+                raise backend.Unavailable('identity_mismatch')
         return inner
 
     def aeon_id(self):
@@ -95,6 +171,8 @@ class Client:
                'serviceName': 'orbit_cca_desktop', 'productMetadata': {'aeon': {'aeon_id': self.aeon_id()}}}
         if developer:
             req['developerInstructions'] = developer
+        if self.image_tool is not None:
+            req['dynamicTools'] = {'values': [self.image_tool.spec()]}
         return _id(self.rpc('Prewarm', req), 'thread')
 
     def _turn_rpc(self, method, request, deadline):
@@ -113,55 +191,100 @@ class Client:
                 _remaining(deadline)
                 return reply
 
+    def _submit(self, request, deadline):
+        added = self._turn_rpc('AddUserMessage', request, deadline)
+        outcome = added.get('admissionOutcome', '')
+        if not isinstance(outcome, str) or (outcome and not outcome.endswith(('_STARTED', '_QUEUED', '_STEERED'))):
+            raise backend.Unavailable('turn_refused')
+        turn = _id(added, 'turn')
+        thread, message_id = request['threadId'], request['clientUserMessageId']
+        fork._scope(added.get('turn', {}), thread, turn, message_id)
+        if self.image_tool is not None:
+            # A steer can target an older turn. Only bind the tool to a new, admitted turn.
+            if outcome != fork._STARTED:
+                raise backend.Unavailable('turn_refused')
+            fork._scope(added, thread, turn, message_id)
+            fork._scope(added.get('thread', {}), thread, turn, message_id)
+        return turn
+
     def ask(self, thread, text, model, effort, timeout=900):
         """One user turn. Returns the final agent message text of that turn."""
         deadline = time.monotonic() + timeout
+        check_thread_id(thread)
+        prepared = text if isinstance(text, UserInput) else UserInput(text)
         self._turn_rpc('Resume', {'threadId': thread, 'wait': True, 'sharedAccess': False}, deadline)
-        added = self._turn_rpc('AddUserMessage', {'threadId': thread, 'clientUserMessageId': str(uuid.uuid4()),
-                                                 'model': model, 'effort': effort,
-                                                 'input': {'values': [{'text': {'text': text}}]}}, deadline)
-        outcome = added.get('admissionOutcome')
-        if outcome and not outcome.endswith(('_STARTED', '_QUEUED', '_STEERED')):
-            raise backend.Unavailable('turn_refused')
-        turn = _id(added, 'turn')
+        message_id = str(uuid.uuid4())
+        request = {'threadId': thread, 'clientUserMessageId': message_id, 'model': model, 'effort': effort,
+                   'input': {'values': prepared.values}}
+        if self.image_tool is None:
+            turn = self._submit(request, deadline)
+        else:
+            turn = self.image_tool.run(self, request, deadline)
         while True:
             time.sleep(min(1.5, _remaining(deadline)))
             page = self._turn_rpc('ListTurns', {'threadId': thread, 'limit': 100}, deadline)
-            rows = page.get('data', {}).get('values', [])
-            mine = [r for r in rows if isinstance(r, dict) and r.get('id') == turn]
+            rows = _rows(page, thread)
+            mine = [r for r in rows if r.get('id') == turn]
+            if len(mine) > 1:
+                raise backend.Unavailable('incomplete_answer')
+            if mine:
+                fork._scope(mine[0], thread, turn, message_id)
             status = mine[0].get('status') if mine else None
             if status not in RUNNING:
                 break
         if status not in ('TURN_STATUS_COMPLETED', 'COMPLETED'):
             raise backend.Unavailable('turn_' + str(status).lower().replace('turn_status_', ''))
-        items = []
+        answer = None
         request = {'threadId': thread, 'turnId': turn, 'limit': 200}
         for _ in range(5):
-            data = self._turn_rpc('ListItems', request, deadline).get('data', {})
-            items.extend(data.get('values', []))
-            cursor = data.get('nextCursor')
-            if not isinstance(cursor, str) or not cursor:
+            page = self._turn_rpc('ListItems', request, deadline)
+            for row in _rows(page, thread, turn, message_id):
+                item = row.get('item', row)
+                if 'item' in row:
+                    fork._scope(item, thread, turn, message_id)
+                    if 'agentMessage' in row:
+                        raise backend.Unavailable('incomplete_answer')
+                if 'agentMessage' in item:
+                    if 'userMessage' in item or 'reasoning' in item:
+                        raise backend.Unavailable('incomplete_answer')
+                    message = item['agentMessage']
+                    fork._scope(message, thread, turn, message_id)
+                    # Keep the last agent text, never a draft in place of a malformed final message.
+                    answer = message.get('text')
+                    if not isinstance(answer, str) or not answer.strip():
+                        raise backend.Unavailable('empty_answer')
+            cursor = page['data'].get('nextCursor', '')
+            if not isinstance(cursor, str):
+                raise backend.Unavailable('incomplete_answer')
+            if not cursor:
                 break
             request = dict(request, cursor=cursor)
         else:
             raise backend.Unavailable('incomplete_answer')
-        texts = [e['agentMessage']['text'] for e in (i.get('item', i) for i in items if isinstance(i, dict))
-                 if isinstance(e.get('agentMessage'), dict) and isinstance(e['agentMessage'].get('text'), str)
-                 and e['agentMessage']['text'].strip()]
-        if not texts:
+        if answer is None:
             raise backend.Unavailable('empty_answer')
-        return texts[-1]
+        return answer
 
     def archive(self, thread, timeout=10):
-        self.rpc('ArchiveThread', {'threadId': thread}, timeout=timeout)
+        self.rpc('ArchiveThread', {'threadId': check_thread_id(thread)}, timeout=timeout)
+
+
+def _rows(page, thread, turn=None, message_id=None):
+    data = page.get('data')
+    fork._scope(data, thread, turn, message_id)
+    rows = data.get('values', [])
+    if not isinstance(rows, list):
+        raise backend.Unavailable('incomplete_answer')
+    for row in rows:
+        fork._scope(row, thread, turn, message_id)
+    return rows
 
 
 def _id(reply, kind):
-    nested = reply.get(kind) if isinstance(reply.get(kind), dict) else {}
-    values = {v for v in (nested.get('id'), reply.get(kind + 'Id'), reply.get(kind + '_id')) if isinstance(v, str) and v}
-    if len(values) != 1:
-        raise backend.Unavailable(f'no_{kind}_id')
-    return values.pop()
+    try:
+        return fork._identity(reply, kind)
+    except backend.Unavailable:
+        raise backend.Unavailable(f'no_{kind}_id') from None
 
 
 def _db(path):

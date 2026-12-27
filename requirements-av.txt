@@ -1,0 +1,7 @@
+# Optional local attachment worker. No speech model is installed by this file.
+av==18.1.0; python_version < "3.12"
+av==19.0.2; python_version >= "3.12"
+-r requirements.txt
+# Audio additionally requires BRIDGE_MCP_WHISPER_MODEL (absolute local model directory).
+numpy==2.3.5
+faster-whisper==1.2.1

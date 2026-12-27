@@ -43,6 +43,19 @@ jobs:
           bash scripts/bridge-mac.sh doctor
       - name: Run offline tests
         run: .venv/bin/python -B -m unittest discover -s tests -v
+      - name: Exercise real Codex sandbox, patch, tests, image and resume with offline planner
+        if: matrix.python == '3.12'
+        run: |
+          set -euo pipefail
+          umask 077
+          prefix="$RUNNER_TEMP/worker-cli"
+          npm install --prefix "$prefix" --no-save --ignore-scripts --no-audit --no-fund --package-lock=false @openai/codex@0.179.0
+          export BRIDGE_TEST_CODEX="$prefix/node_modules/.bin/codex"
+          test -x "$BRIDGE_TEST_CODEX"
+          "$BRIDGE_TEST_CODEX" --version
+          .venv/bin/python -B -X utf8 -m unittest discover -s tests -p test_codex_process.py -v 2>&1 | tee "$prefix/worker.log"
+          grep -F 'Real macOS Codex:' "$prefix/worker.log"
+          grep -F 'Real CLI: invalid planner JSON stopped without retry' "$prefix/worker.log"
       - name: Exercise GUI launch, raw stdio and state directory guards
         run: |
           set -euo pipefail

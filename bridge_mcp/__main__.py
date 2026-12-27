@@ -40,13 +40,26 @@ def _doctor():
 
 
 @contextmanager
-def _shutdown_signals(*names):
-    def shutdown(signum, frame):
-        signal.signal(signum, signal.SIG_DFL)
+def _shutdown_signals(*names, cleanup=None):
+    def terminate(signum):
         try:
             runner.terminate_all()
+            if cleanup is not None:
+                cleanup()
         finally:
+            signal.signal(signum, signal.SIG_DFL)
             signal.raise_signal(signum)
+
+    def shutdown(signum, frame):
+        # Python may interrupt Popen while the event loop holds runner._LOCK.
+        # Finish registration before taking the lock and signalling children.
+        signal.signal(signum, signal.SIG_IGN)
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            terminate(signum)
+        else:
+            loop.call_soon_threadsafe(terminate, signum)
 
     previous = {}
     try:
@@ -84,6 +97,10 @@ def main():
     parser = argparse.ArgumentParser(description="Run the standalone Codex Bridge MCP server")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("stdio", help="Serve a single trusted local MCP client")
+    local = sub.add_parser("codex-workers", help="Serve sandboxed project workers to local Codex over stdio")
+    local.add_argument("--workspace", required=True, help="Absolute path of the trusted project")
+    local.add_argument("--codex", required=True, help="Absolute path to the installed Codex CLI")
+    local.add_argument("--allow-write", action="store_true", help="Allow one project writer at a time")
     http = sub.add_parser("http", help="Serve Streamable HTTP on loopback")
     http.add_argument("--port", type=int, default=8765)
     http.add_argument("--with-go", action="store_true",
@@ -102,7 +119,12 @@ def main():
             return
         runner.state_dir()
         from .server import create_server, http_app, status
-        if args.command == "http":
+        if args.command == "codex-workers":
+            from .codex_workers import create_workers
+            app = create_workers(args.workspace, args.codex, args.allow_write)
+            with _shutdown_signals("SIGTERM", "SIGHUP", cleanup=app.workers.release_profiles):
+                app.run(transport="stdio")
+        elif args.command == "http":
             import uvicorn
             if not 1 <= args.port <= 65535:
                 parser.error("port must be between 1 and 65535")
@@ -118,7 +140,9 @@ def main():
                             access_log=False, log_level="warning")
         elif args.command == "stdio":
             with _shutdown_signals("SIGTERM", "SIGHUP"):
-                create_server().run(transport="stdio")
+                # MCP 2.3's stdio client gives us 2s from EOF to process termination.
+                # Leave time to reap archive workers and finish interpreter shutdown.
+                create_server(archive_grace=0.75).run(transport="stdio")
         else:
             from .effort import choices
             print(json.dumps({"lanes": asyncio.run(status()), "effort": choices()},

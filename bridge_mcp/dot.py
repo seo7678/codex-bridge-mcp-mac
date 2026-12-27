@@ -1,4 +1,4 @@
-"""One text turn on a new hosted Dot worker, in the isolated lane process."""
+"""One-shot and parent-managed hosted Dot turns in the isolated lane process."""
 from __future__ import annotations
 
 import os
@@ -30,6 +30,12 @@ _FAILURES = {
     "dot_login_timeout": ("timeout", "Dot 로그인 시간이 초과됐습니다."),
     "turn_timeout": _TIMEOUT,
     "deadline": _TIMEOUT,
+    "invalid_prompt": ("invalid_prompt", "Dot 입력 텍스트 또는 인라인 이미지 형식을 확인하세요."),
+    "invalid_thread_id": ("invalid_session", "Dot 세션을 확인하세요."),
+    "no_thread_id": _INCOMPLETE,
+    "no_turn_id": _INCOMPLETE,
+    "identity_mismatch": _INCOMPLETE,
+    "invalid_record": _INCOMPLETE,
     "empty_answer": _INCOMPLETE,
     "incomplete_answer": _INCOMPLETE,
     "dot_response_too_large": _INCOMPLETE,
@@ -150,22 +156,14 @@ def sign_in(*, reauth: bool = False, opener=None) -> str:
         raise LaneError("login_failed", "Dot 로그인을 완료하지 못했습니다.") from None
 
 
-def generate(lane: str, prompt: str, effort: str | None = None) -> str:
-    _check_lane(lane)
-    level = normalize(lane, effort)
+@contextmanager
+def _hosted():
     try:
         root = _root()
         if not _ready(root):
             raise LaneError("auth_required", _LOGIN)
         with _backend(root) as (hosted, _):
-            client = hosted.Client()
-            thread = client.create(MODEL)
-            try:
-                return client.ask(thread, prompt, MODEL, level)
-            finally:
-                # Archiving is best effort. Never repeat a submitted turn.
-                with suppress(Exception):
-                    client.archive(thread)
+            yield hosted
     except LaneError:
         raise
     except ssl.SSLError:
@@ -174,3 +172,57 @@ def generate(lane: str, prompt: str, effort: str | None = None) -> str:
         raise LaneError("timeout", "Dot 응답 대기 시간이 초과됐습니다.") from None
     except Exception:
         raise LaneError("upstream_error", "Dot 연결 또는 응답 처리에 실패했습니다.") from None
+
+
+def _turn(lane: str, prompt: str | list[dict], effort: str | None, *,
+          keep_open: bool, thread_id: str | None = None, image_tool: bool = False) -> dict:
+    _check_lane(lane)
+    if type(image_tool) is not bool:
+        raise LaneError("invalid_prompt", "이미지 도구 사용 여부를 확인하세요.")
+    level = normalize(lane, effort)
+    with _hosted() as hosted:
+        if thread_id is not None:
+            hosted.check_thread_id(thread_id)
+        # Reject malformed blocks before authorization, Prewarm or Resume.
+        prepared = prompt if isinstance(prompt, str) else hosted.UserInput(prompt)
+        if image_tool:
+            from .dot_images import ImageTool
+
+            client = hosted.Client(image_tool=ImageTool(hosted))
+        else:
+            client = hosted.Client()
+        created = thread_id is None
+        thread = client.create(MODEL) if created else thread_id
+        archive = created
+        try:
+            text = client.ask(thread, prepared, MODEL, level)
+            if not isinstance(text, str) or not text.strip():
+                raise LaneError(*_INCOMPLETE)
+            if len(text) > 256000:
+                raise LaneError("answer_limit", "답변이 256,000자를 초과했습니다.")
+            text.encode("utf-8")  # Never leave a new thread open with an undeliverable reply.
+            if keep_open:
+                archive = False
+            return {"text": text, "thread_id": thread}
+        finally:
+            # Only clean up threads created here. Never repeat a submitted turn.
+            if archive:
+                with suppress(Exception):
+                    client.archive(thread)
+
+
+def generate(lane: str, prompt: str | list[dict], effort: str | None = None, *,
+             image_tool: bool = False) -> str:
+    return _turn(lane, prompt, effort, keep_open=False, image_tool=image_tool)["text"]
+
+
+def generate_session(lane: str, prompt: str | list[dict], effort: str | None = None, *,
+                     thread_id: str | None = None, image_tool: bool = False) -> dict:
+    """The parent owns the hosted ID and keeps image_tool fixed for the session."""
+    return _turn(lane, prompt, effort, keep_open=True, thread_id=thread_id, image_tool=image_tool)
+
+
+def close_session(thread_id: str) -> None:
+    with _hosted() as hosted:
+        hosted.check_thread_id(thread_id)
+        hosted.Client().archive(thread_id)

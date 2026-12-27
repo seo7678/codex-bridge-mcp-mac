@@ -90,10 +90,11 @@ def _prompt(payload, root, retry=False):
             suffix = {f'data:image/{s};base64': s for s in ('png', 'jpeg', 'webp', 'gif')}.get(header)
             if not suffix:
                 raise oc.OpencodeError(400, 'Free client requires inline image data')
-            path = root / ('image-%d.%s' % (len(files), suffix))
+            path = root / ('image-%d.%s' % (len(files) // 2, suffix))
             path.write_bytes(base64.b64decode(data, validate=True))
             files.extend(['--file', str(path)])
-            parts[idx] = {'type': 'text', 'text': '[Attachment: %s]' % path.name}
+            # A text marker can be indistinguishable from a caller's attachment label.
+            parts[idx] = {'type': 'image', 'attachment': path.name}
     data = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
     if not payload['tools']:
         return files, data.encode()

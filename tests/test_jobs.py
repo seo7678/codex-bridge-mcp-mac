@@ -266,10 +266,17 @@ class EnvironmentTests(unittest.TestCase):
     def test_shutdown_rejects_new_workers_and_is_idempotent(self):
         active = [MagicMock(), MagicMock()]
         runner._ACTIVE.update(active)
-        with patch.object(runner, "_kill_tree") as kill, patch.object(runner.subprocess, "Popen") as spawn:
+        with (patch.object(runner, "_kill_tree") as kill, patch.object(runner, "_kill_windows_trees") as batch,
+              patch.object(runner.subprocess, "Popen") as spawn):
             runner.terminate_all()
             runner.terminate_all()
-            self.assertCountEqual([call.args[0] for call in kill.call_args_list], active)
+            if os.name == "nt":
+                batch.assert_called_once()
+                self.assertCountEqual(batch.call_args.args[0], active)
+                kill.assert_not_called()
+            else:
+                self.assertCountEqual([call.args[0] for call in kill.call_args_list], active)
+                batch.assert_not_called()
             for submit in (lambda: invoke("dot_astra"), runner.login):
                 with self.assertRaises(LaneError) as error:
                     submit()

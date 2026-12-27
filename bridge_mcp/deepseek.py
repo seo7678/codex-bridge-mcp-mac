@@ -1,4 +1,5 @@
-"""One text turn in the isolated worker. Never enter the bridge's Auto router."""
+"""One answer or tool plan in the isolated worker. Never enter the bridge's Auto router."""
+import base64
 from contextlib import suppress
 from importlib import import_module
 import json
@@ -261,7 +262,7 @@ def _descendants(pid: int) -> list[int]:
     return descendants
 
 
-def _free(payload, exe: Path):
+def _free(payload, exe: Path, *, allowed: set[str] | None = None):
     from backends import opencode_cli, opencode_free
 
     if opencode_cli.MODEL != _FREE_MODEL:
@@ -300,7 +301,7 @@ def _free(payload, exe: Path):
         # rejects local actions and strips inherited credentials.
         events = opencode_cli._run(payload, control, exe=str(exe),
                                    temp_root=os.environ.get("BRIDGE_MCP_CLI_TMP") or None)
-        answer = _answer(events)
+        answer = _answer(events, allowed=allowed)
     except (opencode_cli.oc.OpencodeError, LaneError) as exc:
         control.check_auth()
         if isinstance(exc, LaneError):
@@ -323,8 +324,14 @@ def _free(payload, exe: Path):
     return answer
 
 
-def _answer(events):
-    chunks = []
+def _nonblank(value) -> bool:
+    return isinstance(value, str) and bool(value.strip()) and not re.search(r"[\ud800-\udfff]", value)
+
+
+def _answer(events, *, allowed: set[str] | None = None):
+    # None is the text-only contract; an empty set is a plan with no tools.
+    chunks, calls = [], []
+    ids = set()
     done = False
     total = 0
     for kind, value in events:
@@ -336,30 +343,178 @@ def _answer(events):
                 raise LaneError("answer_limit", "답변이 256,000자를 초과했습니다.")
             if value:
                 chunks.append(value)
-        elif kind == "done" and value.get("stop_reason") == "end_turn":
+        elif kind == "tool_call" and allowed is not None:
+            if (not isinstance(value, dict) or not _nonblank(value.get("id")) or value["id"] in ids
+                    or not isinstance(value.get("name"), str) or value["name"] not in allowed
+                    or not isinstance(value.get("input"), dict)):
+                raise LaneError("invalid_response", "도구 호출 응답이 올바르지 않습니다.")
+            ids.add(value["id"])
+            calls.append({key: value[key] for key in ("id", "name", "input")})
+        elif (kind == "done" and isinstance(value, dict)
+              and value.get("stop_reason") == ("tool_use" if calls else "end_turn")):
             done = True
         elif kind not in ("step_start", "ping", "thinking", "usage"):
+            if allowed is not None:
+                raise LaneError("invalid_response", _INCOMPLETE)
             raise LaneError("invalid_response", "완전한 텍스트 응답만 지원합니다.")
     answer = "".join(chunks)
-    if not done or not answer.strip():
+    if not done or not (calls or answer.strip()):
         raise LaneError("invalid_response", _INCOMPLETE)
+    if allowed is not None:
+        return {"text": answer, "calls": calls}
     return answer
 
 
-def generate(lane: str, prompt: str, effort: str | None = None) -> str:
-    level = normalize(lane, effort)
-    if not isinstance(prompt, str) or not prompt.strip():
-        raise LaneError("invalid_prompt", "질문을 입력해 주세요.")
-    messages = [{"role": "user", "content": prompt}]
+def _valid_image(source) -> bool:
+    if (not isinstance(source, dict) or source.keys() != {"type", "media_type", "data"}
+            or source["type"] != "base64"
+            or source["media_type"] not in ("image/png", "image/jpeg", "image/gif", "image/webp")
+            or not isinstance(source["data"], str)):
+        return False
+
+    from backends import opencode
+    from . import documents
+
+    encoded = source["data"]
+    # Both wire builders otherwise replace unsupported images (e.g. tiny PNGs)
+    # with text. Their sniff only inspects the prefix, not the full input.
+    if not opencode._upstream_readable_image(encoded):
+        return False
     try:
+        raw = base64.b64decode(encoded, validate=True)
+        # Reuse the attachment decoder's MIME and integrity checks. Only an
+        # exact round trip is valid; send the original, never a replacement.
+        return documents.convert(raw, source["media_type"], "") == [{"type": "image", "source": source}]
+    except (LaneError, ValueError):
+        return False
+
+
+def _valid_content(role: str, content) -> bool:
+    if isinstance(content, str):
+        return bool(content.strip()) and not re.search(r"[\ud800-\udfff]", content)
+    if role != "user" or not isinstance(content, list):
+        return False
+    present = False
+    for block in content:
+        if not isinstance(block, dict):
+            return False
+        if block.get("type") == "text" and block.keys() == {"type", "text"}:
+            text = block["text"]
+            if not isinstance(text, str) or not text or re.search(r"[\ud800-\udfff]", text):
+                return False
+            present |= bool(text.strip())
+        elif block.get("type") == "image" and block.keys() == {"type", "source"}:
+            if not _valid_image(block["source"]):
+                return False
+            present = True
+        else:
+            return False
+    return present
+
+
+def _messages(prompt) -> list[dict]:
+    if isinstance(prompt, str) and not prompt.strip():
+        raise LaneError("invalid_prompt", "질문을 입력해 주세요.")
+    if isinstance(prompt, dict):
+        messages = prompt.get("messages") if prompt.keys() == {"messages"} else None
+    else:
+        messages = [{"role": "user", "content": prompt}]
+    invalid = LaneError("invalid_prompt", "질문 또는 이미지 형식이 올바르지 않습니다.")
+    if not isinstance(messages, list) or len(messages) % 2 != 1:
+        raise invalid
+    for index, message in enumerate(messages):
+        role = "assistant" if index % 2 else "user"
+        if (not isinstance(message, dict) or message.keys() != {"role", "content"}
+                or message["role"] != role or not _valid_content(role, message["content"])):
+            raise invalid
+    return messages
+
+
+def _plan_block(role, block) -> bool:
+    if not isinstance(block, dict):
+        return False
+    kind = block.get("type")
+    if kind == "text":
+        return (block.keys() == {"type", "text"} and isinstance(block["text"], str)
+                and (role == "result" or bool(block["text"])))
+    if kind == "image":
+        return role != "assistant" and block.keys() == {"type", "source"} and _valid_image(block["source"])
+    if kind == "tool_use" and role == "assistant":
+        return (block.keys() == {"type", "id", "name", "input"} and _nonblank(block["id"])
+                and _nonblank(block["name"]) and isinstance(block["input"], dict))
+    if kind == "tool_result" and role == "user":
+        if block.keys() != {"type", "tool_use_id", "content"} or not _nonblank(block["tool_use_id"]):
+            return False
+        result = block["content"]
+        return isinstance(result, str) or (isinstance(result, list) and all(_plan_block("result", b) for b in result))
+    return False
+
+
+def _plan_names(request) -> set[str]:
+    # Check each block, not turn alternation or call/result pairing: a partial
+    # history can begin with results or mention tools no longer on offer.
+    invalid = LaneError("invalid_prompt", "도구 요청 또는 대화 기록의 형식이 올바르지 않습니다.")
+    if (not isinstance(request, dict) or request.keys() != {"system", "messages", "tools"}
+            or not isinstance(request["system"], str) or not isinstance(request["tools"], list)
+            or not isinstance(request["messages"], list) or not request["messages"]):
+        raise invalid
+    names = set()
+    for tool in request["tools"]:
+        if (not isinstance(tool, dict) or tool.keys() != {"name", "description", "input_schema"}
+                or not _nonblank(tool["name"]) or tool["name"] in names
+                or not isinstance(tool["description"], str) or not isinstance(tool["input_schema"], dict)):
+            raise invalid
+        names.add(tool["name"])
+    for message in request["messages"]:
+        if (not isinstance(message, dict) or message.keys() != {"role", "content"}
+                or message["role"] not in ("user", "assistant")):
+            raise invalid
+        content = message["content"]
+        if _nonblank(content):
+            continue
+        if not isinstance(content, list) or not content or not all(_plan_block(message["role"], b) for b in content):
+            raise invalid
+    # The vendor otherwise silently substitutes {} for unserializable inputs.
+    try:
+        json.dumps(request, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError, RecursionError):
+        raise invalid from None
+    return names
+
+
+def generate(lane: str, prompt: str | list[dict] | dict, effort: str | None = None) -> str:
+    return _turn(lane, prompt, effort, planning=False)
+
+
+def plan(lane: str, request: dict, effort: str | None = None) -> dict:
+    """Collect one complete model turn. Only the caller may execute its calls."""
+    return _turn(lane, request, effort, planning=True)
+
+
+def _turn(lane, prompt, effort, *, planning):
+    level = normalize(lane, effort)
+    try:
+        allowed = _plan_names(prompt) if planning else None
+        messages = prompt["messages"] if planning else _messages(prompt)
         if lane == "opencode_free":
             if _managed_opencode_config():
                 raise LaneError("managed_config", _MANAGED)
             exe, _, detail = _resolve_cli()
             if exe is None:
                 raise LaneError("not_configured", detail)
-            return _free({"messages": messages, "tools": [], "max_tokens": 32000,
-                          "reasoning_effort": level}, exe)
+            from backends import opencode
+
+            # The CLI takes OpenAI parts; Go's build_request converts the original
+            # Anthropic messages itself with vision enabled for the pinned model.
+            wire = opencode.messages_to_openai(messages, vision=True)
+            tools = []
+            if planning:
+                system = opencode.build_system_message(prompt["system"])
+                if system:
+                    wire.insert(0, system)
+                tools = opencode.convert_tools(prompt["tools"])
+            return _free({"messages": wire, "tools": tools, "max_tokens": 32000,
+                          "reasoning_effort": level}, exe, allowed=allowed)
 
         config = status(lane)
         if not config["configured"]:
@@ -370,7 +525,9 @@ def generate(lane: str, prompt: str, effort: str | None = None) -> str:
             raise LaneError("model_mismatch", "OpenDesign 대상이 변경되어 중단했습니다.")
         body = {"messages": messages, "model": _GO_MODEL, "max_tokens": 32000,
                 "output_config": {"effort": level}}
-        return _answer(opendesign.events(body, _GoAuth()))
+        if planning:
+            body.update(system=prompt["system"], tools=prompt["tools"])
+        return _answer(opendesign.events(body, _GoAuth()), allowed=allowed)
     except LaneError:
         raise
     except ImportError:

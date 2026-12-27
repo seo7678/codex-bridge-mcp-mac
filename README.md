@@ -1,6 +1,9 @@
 # Codex Bridge MCP · Apple Silicon & Windows
 
-ChatGPT가 텍스트 질문을 DeepSeek 또는 Dot GPT-6.2 Astra에 보낼 수 있는 1인용 MCP 서버입니다. 복사한 브릿지 백엔드를 직접 호출합니다. Claude Code, 기존 프록시, 데스크톱 게이트웨이를 실행할 필요가 없습니다. 모델 선택기를 바꾸는 기능은 없습니다.
+Mac에서 Codex에 프로젝트 작업을 맡기거나 ChatGPT에서 자료 분석을 요청하는 1인용 MCP입니다. 두 실행 방식은 권한이 다릅니다. Claude Code나 기존 게이트웨이를 켜지 않아도 됩니다.
+
+- **[Mac Codex에서 코딩·생성 워커 사용](docs/codex-workers.md)** — `codex-workers` 전용 stdio로 Dot GPT-6.2 Astra 또는 DeepSeek에 일을 맡깁니다. 실제 Codex CLI가 지정한 프로젝트에서 명령·패치·이미지 확인을 담당합니다. 작업 진행, 변경 파일, diff, 명령 결과를 조회하고 같은 워커로 이어갑니다. 별도 Codex CLI가 필요합니다.
+- **[ChatGPT에서 멀티모달 위임](docs/multimodal.md)** — `http` 또는 기존 `stdio`로 첨부를 전송합니다. Dot 최대 네 명에게 공통·개별 자료를 나눠 주고 같은 작업자에게 수정본을 보낼 수 있습니다. 프로젝트 파일 접근·셸 실행 권한은 없습니다.
 
 ## MacBook Air M2에서 시작하기
 
@@ -54,14 +57,18 @@ ChatGPT에서 “딥시크 자동으로 high 수준에서 이 글을 요약해 �
 
 모두 같은 수준으로 실행할 때는 `"effort": "high"`처럼 값 하나만 지정하세요. 목록의 길이가 질문 수와 다르면 전체를 보내지 않습니다.
 
-## 도구
+## Mac Codex에서 프로젝트에 직접 작업하기
+
+위 설치 후 [워크스페이스 등록과 검증](docs/codex-workers.md)을 따르세요. `http`를 시작할 필요는 없습니다. **Codex에서 연 프로젝트**의 `.codex/config.toml`에 브릿지 실행기, 프로젝트, Codex CLI의 절대 경로를 등록합니다. `worker_status`로 폴더를 확인하고, 예를 들어 “Dot 워커로 실패 테스트를 재현하고 수정한 뒤 다시 실행해. 실제 diff와 실행 결과를 보여 줘”라고 요청합니다. 쓰기 권한은 서버의 `--allow-write`와 요청의 `write: true`가 모두 필요합니다.
+
+## ChatGPT·일반 stdio 도구
 
 | 도구 | 동작 |
 | --- | --- |
 | `deepseek_auto` | 기본 경로입니다. OpenCode Free를 먼저 시도하고, 전환 조건과 설정이 맞으면 OpenDesign Go로 같은 질문을 한 번 보냅니다. |
 | `deepseek_free` | 무료 레인만 씁니다. 실패하면 종료합니다. |
 | `opendesign_go` | OpenDesign Go에 직접 보냅니다. 유료 사용을 허용한 서버에서 `confirm_paid: true`가 필요합니다. |
-| `dot_astra` | 새 Dot 스레드에 한 건을 보냅니다. |
+| `dot_astra` | 새 스레드 또는 지정한 `session_id`의 Dot 작업자에게 한 건을 보냅니다. |
 | `dot_astra_parallel` | 서로 독립적인 질문 2~4개를 각기 다른 Dot 스레드에서 동시에 처리합니다. |
 | `bridge_status` | 로컬 설정, 자동 전환 활성화 여부, 현재 작업 수를 확인합니다. |
 | `bridge_result` | 작업 ID로 상태와 답변을 조회합니다. 모델을 다시 호출하지 않습니다. |
@@ -84,7 +91,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m bridge_mcp http --with-go
 ```
 
-`--with-go`는 OpenDesign Go 구독량이나 충전 잔액의 사용을 허용합니다. **자동 전환 시 원래 질문 전체가 OpenDesign에도 전송되며 매번 확인하지 않습니다.** 무료 사용만 원하면 관련 환경변수를 설정하지 않은 상태로 `http`만 실행합니다. 자세한 조건과 무인 실행 방법은 [DeepSeek 설정](docs/deepseek.md)에 있습니다.
+`--with-go`는 OpenDesign Go 구독량이나 충전 잔액의 사용을 허용합니다. **텍스트만 있는 새 요청은 자동 전환 시 매번 확인하지 않고 질문 전체를 OpenDesign에도 보냅니다.** 첨부나 첨부 이력을 유료로 보내려면 그 요청에 `allow_paid_files: true`가 필요합니다. 무료 사용만 원하면 관련 환경변수를 설정하지 않은 상태로 `http`만 실행합니다. 자세한 조건과 무인 실행 방법은 [DeepSeek 설정](docs/deepseek.md)에 있습니다.
 
 ## ChatGPT 연결
 
@@ -125,9 +132,9 @@ Windows에서는 `.\.venv\Scripts\python.exe -B run_mcp.py stdio`를 사용합�
 
 [공식 연결 가이드](https://developers.openai.com/plugins/deploy/connect-chatgpt)를 참고하세요. 등록 후 도구 7개가 표시되는지 확인하고 새 대화에서 먼저 “브릿지 상태만 확인해 줘”라고 요청합니다. 이후 “DeepSeek 자동으로 이 문장을 요약해 줘” 또는 “Dot Astra 4병렬로 이 제안을 비용, 일정, 품질, 운영 관점에서 각각 검토해 줘”처럼 요청합니다.
 
-## 호출 규칙
+## ChatGPT·일반 stdio 호출 규칙
 
-- 한 질문은 최대 32,000자입니다. 파일, 로컬 명령, 계정 변경, 과거 대화 열람 도구는 없습니다. 보낼 텍스트에 자격 증명이나 민감한 자료를 포함하지 마세요.
+- 한 질문은 최대 32,000자입니다. [첨부·후속 질문·파일 반환](docs/multimodal.md)은 기존 7개 도구의 선택 인수로 사용합니다. ChatGPT에서는 도구 목록을 새로 고치세요. 임의의 로컬 경로, 명령, 계정 변경이나 다른 대화 열람은 지원하지 않습니다. 질문과 첨부에 자격 증명을 포함하지 마세요.
 - 제출 결과의 `job_ids` 순서는 입력 순서와 같습니다. 각 ID를 `bridge_result`의 `job_id`로 전달합니다. `running`이면 같은 ID로 다시 조회합니다. 한 번에 0~15초 동안 기다릴 수 있습니다.
 - 완료 결과에서 `provider`로 실제 사용한 경로를, `fallback_reason`으로 전환 사유를 확인합니다. 12,000자보다 긴 답변은 `next_offset`이 `null`일 때까지 해당 값을 다음 요청의 `offset`에 넣습니다.
 - 한 프로세스가 동시에 최대 4건을 실행합니다. 한도를 넘으면 일괄 요청 전체를 거절합니다. 프로세스 메모리에 최대 64건을 보관하고 완료 후 30분이 지나거나 서버를 재시작하면 사라집니다. HTTP는 한 프로세스로 실행하세요. 원격 서비스의 보관 정책은 별도입니다.
@@ -147,6 +154,6 @@ Windows PowerShell에서도 같은 테스트를 실행할 수 있습니다.
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
-테스트는 외부 계정 없이 로컬 stdio와 Streamable HTTP, OAuth 검증, 자동 전환, 병렬 처리, 제공자 응답 해석을 확인합니다. CI는 macOS 15에서 Python 3.11~3.14, macOS 26에서 3.12와 3.14를 검사합니다. macOS 14 호환성, 실제 계정 로그인과 원격 호출은 실물 Mac에서 별도로 확인해야 합니다.
+테스트는 외부 계정 없이 로컬 stdio와 Streamable HTTP, OAuth 검증, 자동 전환, 병렬 처리, 제공자 응답 해석을 확인합니다. CI는 macOS 15에서 Python 3.11~3.14, macOS 26에서 3.12와 3.14를 검사합니다. 두 OS의 3.12 작업에는 [실제 Codex CLI 검사](docs/codex-workers.md)도 있습니다. 원격 모델의 응답만 고정하고 프로젝트 수정·명령·이미지·이어하기는 로컬에서 실행합니다. macOS 14 호환성, 실제 계정 로그인과 원격 호출은 실물 Mac에서 별도로 확인해야 합니다.
 
 `vendor/bridge`는 원본 `85448d05` 당시 작업 트리에서 OpenDesign 구현을 포함해 필요한 파일 50개를 복사한 뒤 이 저장소에서 Dot 모델과 추론 수준 처리 부분을 수정한 것입니다. 원본 Git 이력, 연구 자료, 개인 터널 설정, 인증 저장소와 실행 기록은 배포하지 않습니다. [복사본의 제3자 고지](vendor/bridge/THIRD_PARTY_NOTICES.md)를 참고하세요.
