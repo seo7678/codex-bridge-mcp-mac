@@ -209,9 +209,11 @@ def _browser_login(home, opener=None):
         import webbrowser   # no Chrome/Edge/Brave found: the default browser, as the CLI did
         return webbrowser.open(url)
 
+    # Check the bridge's CA before opening the browser. The callback hides exchange errors.
+    context = dot_refresh.https_context() if dot_refresh.context_factory is not None else None
     manager = codex_login.LoginManager(dot_refresh.CLIENT_ID, 'https://auth.openai.com/oauth/token',
                                        opener=opener if opener is not None else default_opener,
-                                       on_tokens=on_tokens, timeout=LOGIN_TIMEOUT_S)
+                                       on_tokens=on_tokens, timeout=LOGIN_TIMEOUT_S, tls_context=context)
     try:
         started = manager.begin()
     except codex_login.LoginError:
@@ -228,6 +230,8 @@ def _browser_login(home, opener=None):
     if state['state'] != 'done' or not grant.get('access_token'):
         if state.get('error') == 'login timed out':
             raise subprocess.TimeoutExpired('dot-login', LOGIN_TIMEOUT_S)
+        if state.get('error') == codex_login.TOKEN_CERTIFICATE_ERROR:
+            raise backend.Unavailable('dot_refresh_tls')
         raise backend.Unavailable('dot_login_failed')
     tokens = {'id_token': grant.get('id_token'), 'access_token': grant['access_token'],
               'refresh_token': grant.get('refresh_token'),

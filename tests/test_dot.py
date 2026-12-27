@@ -228,6 +228,92 @@ class LoginTests(VendorTest):
                 self.assertFalse((home / "auth.json").exists())
                 self.assertFalse((home / "account.sha256").exists())
 
+    def simulate_callback(self):
+        from backends import codex_login
+
+        def callback(manager, server, login_id):
+            state = manager._login["oauth_state"]
+            manager._handle_callback(login_id, Mock(path=f"/auth/callback?state={state}&code=dummy"))
+
+        bind = self.enterContext(patch.object(codex_login.LoginManager, "_bind_callback"))
+        bind.return_value.server_address = ("127.0.0.1", 3210)
+        self.enterContext(patch.object(codex_login.LoginManager, "_start_callback", autospec=True, side_effect=callback))
+        return bind
+
+    def test_sign_in_bad_ca_fails_before_browser_without_changing_credentials(self):
+        bind = self.simulate_callback()
+        opener = Mock()
+        malformed = self.home / "private.pem"
+        malformed.write_text("not a certificate", encoding="utf-8")
+        self.enterContext(patch.dict(os.environ))
+        os.environ.pop("SSL_CERT_FILE", None)
+        os.environ.pop("SSL_CERT_DIR", None)
+        for reauth in (False, True):
+            if reauth:
+                self.seed(ttl=3600)
+                before = self.auth.read_bytes(), self.pin.read_bytes()
+            for key, path in (("SSL_CERT_FILE", self.home / "missing.pem"), ("SSL_CERT_FILE", malformed),
+                              ("SSL_CERT_DIR", self.home / "missing-dir")):
+                with self.subTest(reauth=reauth, path=path.name), patch.dict(os.environ, {key: str(path)}):
+                    if reauth:
+                        with self.assertRaises(LaneError) as existing:
+                            dot.sign_in(opener=opener)
+                        self.assertEqual(existing.exception.code, "already_configured")
+                    with self.assertRaises(LaneError) as caught:
+                        dot.sign_in(reauth=reauth, opener=opener)
+                    self.assertEqual(caught.exception.code, "tls_error")
+                    self.assertIn(key, caught.exception.message)
+                    self.assertNotIn(str(path), caught.exception.message)
+                    if reauth:
+                        self.assertEqual((self.auth.read_bytes(), self.pin.read_bytes()), before)
+                    else:
+                        self.assertFalse(self.auth.exists() or self.pin.exists())
+        bind.assert_not_called()
+        opener.assert_not_called()
+
+    def test_sign_in_certificate_failure_during_token_exchange(self):
+        import httpcore
+        import httpx
+
+        self.simulate_callback()
+        self.enterContext(patch.object(dot.tls, "context", return_value=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)))
+        for reauth in (False, True):
+            if reauth:
+                self.seed(ttl=3600)
+                before = self.auth.read_bytes(), self.pin.read_bytes()
+            wrapped = httpx.ConnectError("private")
+            wrapped.__cause__ = httpcore.ConnectError("private")
+            wrapped.__cause__.__context__ = ssl.SSLCertVerificationError("private")
+            transient = httpx.ConnectError("CERTIFICATE_VERIFY_FAILED")
+            transient.__cause__ = ssl.SSLEOFError("private")
+            transient.__cause__.__context__ = transient  # malformed chain must terminate
+            for error, expected in ((ssl.SSLCertVerificationError("private"), "tls_error"),
+                                    (wrapped, "tls_error"), (transient, "auth_required")):
+                with self.subTest(reauth=reauth, error=error), patch("httpx.Client") as client:
+                    client.return_value.post.side_effect = error
+                    with self.assertRaises(LaneError) as caught:
+                        dot.sign_in(reauth=reauth, opener=Mock())
+                    self.assertEqual(caught.exception.code, expected)
+                    self.assertNotIn("private", caught.exception.message)
+                    client.return_value.post.assert_called_once()
+                    client.return_value.close.assert_called_once()
+                    if reauth:
+                        self.assertEqual((self.auth.read_bytes(), self.pin.read_bytes()), before)
+                    else:
+                        self.assertFalse(self.auth.exists() or self.pin.exists())
+
+    def test_sign_in_reuses_verified_context_for_callback_exchange(self):
+        self.simulate_callback()
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        with (patch.object(dot.tls, "context", return_value=context) as factory, patch("httpx.Client") as client):
+            response = client.return_value.post.return_value
+            response.status_code = 200
+            response.json.return_value = self.candidate()["tokens"]
+            dot.sign_in(opener=Mock())
+            factory.assert_called_once_with()
+            client.assert_called_once_with(timeout=30.0, verify=context)
+            client.return_value.close.assert_called_once_with()
+
     def test_browser_returns_candidate_in_memory_and_uses_opener(self):
         from backends import codex_login
 

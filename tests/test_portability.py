@@ -83,12 +83,29 @@ class DarwinTests(unittest.TestCase):
         }, clear=True))
         self.enterContext(patch.dict(sys.modules, {"pwd": None}))
 
+    def _cli_path(self):
+        # Hide only checkout markers above the fixture, never those created inside it.
+        markers = (parent / ".git" for parent in self.home.parents)
+        outer_git = {p for p in markers if p.exists() or p.is_symlink()}
+        if not outer_git:
+            return Path
+
+        class FixturePath(type(self.home)):
+            def exists(self, **kwargs):
+                return self not in outer_git and super().exists(**kwargs)
+
+            def is_symlink(self):
+                return self not in outer_git and super().is_symlink()
+
+        return FixturePath
+
     def test_minimal_worker_allowlist_and_temp_root(self):
         values = {"SSL_CERT_FILE": "custom.pem", "SSL_CERT_DIR": "roots", "LC_ALL": "ko_KR.UTF-8"}
         os.environ.update(values, BRIDGE_MCP_ALLOW_PATH_OPENCODE="1", BRIDGE_MCP_CLI_TMP="untrusted",
                           BRIDGE_MCP_ALLOW_OPENDESIGN_GO="1", BRIDGE_MCP_OPENDESIGN_KEY="paid",
                           WEB_CONCURRENCY="2", GITHUB_TOKEN="other")
-        with patch.object(os, "confstr", create=True, return_value=str(self.home)) as confstr:
+        with patch.object(runner, "Path", self._cli_path()), \
+                patch.object(os, "confstr", create=True, return_value=str(self.home)) as confstr:
             for lane in runner.LANES:
                 env = worker_env(lane, self.home)
                 for key, value in values.items():
@@ -108,7 +125,8 @@ class DarwinTests(unittest.TestCase):
         tmp, fallback = self.home / "source" / "tmp", self.home / "fallback"
         tmp.mkdir(parents=True)
         fallback.mkdir()
-        with patch.object(runner, "Path", side_effect=lambda p: fallback if p == "/private/tmp" else Path(p)):
+        path = self._cli_path()
+        with patch.object(runner, "Path", lambda p: path(fallback if p == "/private/tmp" else p)):
             with patch.object(os, "confstr", None, create=True):
                 self.assertEqual(runner.cli_temp_root(), fallback)
             with patch.object(os, "confstr", create=True, side_effect=ValueError):

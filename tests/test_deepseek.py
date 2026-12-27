@@ -51,6 +51,17 @@ class BackendTestCase(unittest.TestCase):
         self.design = opendesign
         self.http = self.enterContext(patch.object(opencode.client, "stream"))
         self.spawn = self.enterContext(patch.object(opencode_cli.subprocess, "Popen"))
+        # A checkout containing TMPDIR is not part of the fake CLI filesystem.
+        markers = (parent / ".git" for parent in root.parents)
+        outer_git = {p for p in markers if p.exists() or p.is_symlink()}
+        if outer_git:
+            class FixturePath(type(root)):
+                def lstat(self):
+                    if self in outer_git:
+                        raise FileNotFoundError(self)
+                    return super().lstat()
+
+            self.enterContext(patch.object(opencode_cli, "Path", FixturePath))
         self.exe = root / "bin" / ("opencode.exe" if os.name == "nt" else "opencode")
         self.exe.parent.mkdir()
         self.exe.touch(mode=0o700)
@@ -154,6 +165,11 @@ class VendorTests(BackendTestCase):
     def test_cli_refuses_git_ancestor_before_launch(self):
         nested = self.root / "nested"
         nested.mkdir()
+        # The same nested path must reach the mock before either marker is added.
+        self.fake_cli()
+        self.cli_events(exe=self.exe, temp_root=nested)
+        self.spawn.assert_called_once()
+        self.spawn.reset_mock()
         marker = self.root / ".git"
         marker.touch()
         with self.assertRaises(self.oc.OpencodeError):

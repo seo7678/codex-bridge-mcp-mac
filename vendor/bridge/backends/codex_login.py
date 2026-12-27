@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import secrets
+import ssl
 import time
 import uuid
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -23,6 +24,7 @@ AUTHORIZE_URL = "https://auth.openai.com/oauth/authorize"
 DEFAULT_PORT = 1455
 CALLBACK_PATH = "/auth/callback"
 AUTH_CLAIM = "https://api.openai.com/auth"
+TOKEN_CERTIFICATE_ERROR = "token exchange TLS certificate verification failed"
 
 
 class LoginError(Exception):
@@ -134,11 +136,13 @@ class LoginManager(LoopbackLoginLifecycle):
         opener=None,
         now=None,
         timeout=300.0,
+        tls_context=None,
     ):
         self.client_id = client_id
         self.token_url = token_url
         self.authorize_url = authorize_url
         self.http = http
+        self.tls_context = tls_context
         self.port = int(port)
         self.log_fn = log_fn
         self.on_tokens = on_tokens
@@ -288,9 +292,12 @@ class LoginManager(LoopbackLoginLifecycle):
         if owned:
             from claude.skills.dot.scripts import dot_refresh
 
-            if (dot_refresh.context_factory is not None or os.environ.get("SSL_CERT_FILE")
-                    or os.environ.get("SSL_CERT_DIR")):
-                client = httpx.Client(timeout=30.0, verify=dot_refresh.https_context())
+            context = self.tls_context
+            if context is None and (dot_refresh.context_factory is not None or os.environ.get("SSL_CERT_FILE")
+                                    or os.environ.get("SSL_CERT_DIR")):
+                context = dot_refresh.https_context()
+            if context is not None:
+                client = httpx.Client(timeout=30.0, verify=context)
             else:
                 client = httpx.Client(timeout=30.0)
         try:
@@ -305,7 +312,14 @@ class LoginManager(LoopbackLoginLifecycle):
                         "code_verifier": verifier,
                     },
                 )
-            except Exception:
+            except Exception as exc:
+                # httpx and httpcore wrap TLS failures. Bound the walk even for cyclic chains.
+                for _ in range(8):
+                    if isinstance(exc, ssl.SSLCertVerificationError):
+                        raise _SafeExchangeError(TOKEN_CERTIFICATE_ERROR) from None
+                    exc = exc.__cause__ or exc.__context__
+                    if exc is None:
+                        break
                 raise _SafeExchangeError("token exchange request failed") from None
             if response.status_code < 200 or response.status_code >= 300:
                 raise _SafeExchangeError(self._token_error(response, code, verifier))
