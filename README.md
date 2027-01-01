@@ -5,7 +5,15 @@ Mac에서 Codex에 프로젝트 작업을 맡기거나 ChatGPT에서 자료 분�
 - **[Mac Codex에서 코딩·생성 워커 사용](docs/codex-workers.md)** — `codex-workers` 전용 stdio로 Dot GPT-6.2 Astra 또는 DeepSeek에 일을 맡깁니다. 실제 Codex CLI가 지정한 프로젝트에서 명령·패치·이미지 확인을 담당합니다. 작업 진행, 변경 파일, diff, 명령 결과를 조회하고 같은 워커로 이어갑니다. 별도 Codex CLI가 필요합니다.
 - **[ChatGPT에서 멀티모달 위임](docs/multimodal.md)** — `http` 또는 기존 `stdio`로 첨부를 전송합니다. Dot 최대 네 명에게 공통·개별 자료를 나눠 주고 같은 작업자에게 수정본을 보낼 수 있습니다. 프로젝트 파일 접근·셸 실행 권한은 없습니다.
 
-## MacBook Air M2에서 시작하기
+## 맥의 ChatGPT 앱에 한 번에 연결하기
+
+Apple Silicon 맥에 **새 로컬 대화를 지원하는 ChatGPT**가 설치되어 있다면 [터미널 설치 코드](scripts/install-chatgpt-mac.sh) 전체를 복사해 터미널에 한 번 붙여 넣고 실행하세요. Git, Homebrew, 시스템 Python, 별도 Codex CLI나 관리자 암호가 필요하지 않습니다. ChatGPT 설정 화면을 열거나 HTTP 서버를 띄울 필요도 없습니다.
+
+설치기는 전용 Python과 고정 버전의 브릿지를 확인하고, 도구 7개를 찾고 `bridge_status` 응답을 받은 뒤 같은 Mac의 [로컬 MCP 설정](https://learn.chatgpt.com/docs/extend/mcp)에 `codex-bridge`를 등록합니다. [새 로컬 대화](https://learn.chatgpt.com/docs/reference/commands)에 확인 문장을 채웁니다. 문장은 자동 전송되지 않습니다. 실제 대화에서 확인하려면 전송하세요.
+
+이 설정은 로컬 Codex 호스트를 공유하는 클라이언트에 적용됩니다. 웹·클라우드 대화에 플러그인을 등록하지 않습니다. Dot 로그인과 유료 사용은 별도입니다. [설치 위치·설정 보존·문제 해결](docs/macos.md#chatgpt-앱-자동-등록)
+
+## MacBook Air M2에서 수동으로 시작하기
 
 Git과 Apple Silicon 네이티브 Python 3.11~3.14가 필요합니다. macOS 15 이상에서는 Homebrew로 `brew install python@3.12`를 실행할 수 있습니다. macOS 14 Sonoma에서는 [python.org](https://www.python.org/downloads/macos/)의 Python 3.14를 설치한 뒤 `/Applications/Python 3.14/Install Certificates.command`를 실행하세요. 터미널에서 `uname -m`이 `arm64`인지 확인하세요.
 
@@ -93,9 +101,9 @@ python -m venv .venv
 
 `--with-go`는 OpenDesign Go 구독량이나 충전 잔액의 사용을 허용합니다. **텍스트만 있는 새 요청은 자동 전환 시 매번 확인하지 않고 질문 전체를 OpenDesign에도 보냅니다.** 첨부나 첨부 이력을 유료로 보내려면 그 요청에 `allow_paid_files: true`가 필요합니다. 무료 사용만 원하면 관련 환경변수를 설정하지 않은 상태로 `http`만 실행합니다. 자세한 조건과 무인 실행 방법은 [DeepSeek 설정](docs/deepseek.md)에 있습니다.
 
-## ChatGPT 연결
+## 웹 ChatGPT 및 다른 클라이언트 연결
 
-기본 주소는 `http://127.0.0.1:8765/mcp`입니다. 이 주소는 PC 안에서만 열립니다. 신뢰하는 사용자 혼자 쓰는 컴퓨터에서 실행하세요. 기본 HTTP 모드는 로컬 프로그램을 인증하지 않으므로 다른 사용자와 공유하는 PC에서 유료 레인을 켜지 마세요.
+HTTP 모드의 기본 주소는 `http://127.0.0.1:8765/mcp`입니다. 이 주소는 PC 안에서만 열립니다. 신뢰하는 사용자 혼자 쓰는 컴퓨터에서 실행하세요. 기본 HTTP 모드는 로컬 프로그램을 인증하지 않으므로 다른 사용자와 공유하는 PC에서 유료 레인을 켜지 마세요.
 
 - **공개 HTTPS로 직접 연결**하려면 [OAuth와 HTTPS 설정](docs/chatgpt.md)을 따르세요. 단일 소유자와 지정 클라이언트만 허용합니다. 설정을 마친 뒤 [ChatGPT 플러그인](https://chatgpt.com/plugins)에서 `+ → Add custom MCP server`로 들어가 `https://내도메인/mcp`를 등록합니다. 로컬 무인증 주소를 인터넷으로 포워딩하면 안 됩니다.
 - **공개 주소 없이 연결**하려면 [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)을 사용할 수 있습니다. 개인 전용 터널에 `tunnel-client`를 연결하고, 로컬 대상으로 위 HTTP 주소를 지정합니다. 터널 사용 권한이 있는 계정은 이 서버의 모델도 사용할 수 있으므로 공유 터널을 사용하지 마세요. ChatGPT에서 연결 방식으로 `Tunnel`을 선택합니다. 전용 터널과 런타임 자격 증명은 직접 준비해야 합니다.
