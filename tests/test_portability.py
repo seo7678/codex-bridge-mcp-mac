@@ -328,6 +328,50 @@ class WorkerBoundaryTests(unittest.TestCase):
             self.assertEqual(sleep.call_args_list, [call(0.5), call(0.5)])
             self.assertEqual(posix.killpg.call_args_list, [call(202, 15), call(202, 9)])
 
+    @unittest.skipUnless(os.name == 'nt', 'Windows job objects')
+    def test_windows_archive_reaps_only_its_job_without_a_process_scan(self):
+        creation = dict(creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.PIPE,
+                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        python = [sys.executable, '-I', '-B', '-c']
+        child = 'import sys; sys.stdin.buffer.read()'
+        archive = 'import sys; sys.stdin.buffer.read(1); print("ready", flush=True); sys.stdin.buffer.read()'
+        with (subprocess.Popen([*python, child], **creation) as unrelated,
+              subprocess.Popen([*python, archive], **creation) as proc):
+            try:
+                runner._track_windows_archive(proc)
+                proc.stdin.write(b'x')
+                proc.stdin.flush()
+                self.assertEqual(proc.stdout.readline().strip(), b'ready')
+                with patch.object(subprocess, 'run') as scan:
+                    runner._kill_tree(proc)
+                    scan.assert_not_called()
+                self.assertIsNotNone(proc.poll())
+                self.assertFalse(runner._close_archive_job(proc))
+                self.assertIsNone(unrelated.poll())
+            finally:
+                runner._close_archive_job(proc)
+                for owned in (proc, unrelated):
+                    if owned.poll() is None:
+                        owned.kill()
+                    owned.wait(timeout=5)
+
+    def test_windows_uncovered_venv_keeps_launcher_until_tree_scan(self):
+        proc = Mock(pid=303)
+        proc.poll.side_effect = [None, 0]
+        handle = proc._bridge_archive_job = Mock()
+        api = Mock()
+        api.QueryInformationJobObject.return_value = {'ActiveProcesses': 1}
+        def scan(cmd, **kwargs):
+            handle.Close.assert_not_called()
+            self.assertEqual(cmd, ['taskkill', '/PID', '303', '/T', '/F'])
+        with (patch.dict(sys.modules, win32job=api, pywintypes=SimpleNamespace(error=OSError)),
+              patch.object(sys, '_base_executable', 'base-python', create=True),
+              patch.object(subprocess, 'run', side_effect=scan) as scanned):
+            runner._kill_windows_trees((proc,))
+        scanned.assert_called_once()
+        handle.Close.assert_called_once()
+        proc.kill.assert_not_called()
+
     def test_windows_shutdown_batches_only_live_owned_workers(self):
         for outcome in (subprocess.CompletedProcess([], 1), OSError(), subprocess.TimeoutExpired('taskkill', 5)):
             with self.subTest(outcome=outcome):

@@ -182,12 +182,56 @@ def _close_pipes(proc: subprocess.Popen) -> None:
                 pipe.close()
 
 
+def _track_windows_archive(proc: subprocess.Popen) -> None:
+    # The SDK's 2s EOF grace can't reliably accommodate a taskkill /T scan.
+    # Assign the owned interpreter before sending it any work on stdin.
+    try:
+        import pywintypes
+        import win32job  # Windows dependency of the pinned MCP SDK
+    except ImportError:
+        return
+    job = None
+    try:
+        job = win32job.CreateJobObject(None, "")
+        kind = win32job.JobObjectExtendedLimitInformation
+        info = win32job.QueryInformationJobObject(job, kind)
+        info["BasicLimitInformation"]["LimitFlags"] |= win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        win32job.SetInformationJobObject(job, kind, info)
+        win32job.AssignProcessToJobObject(job, int(proc._handle))
+    except (pywintypes.error, OSError, AttributeError, TypeError, ValueError):
+        if job is not None:
+            with suppress(pywintypes.error):
+                job.Close()
+        return
+    proc._bridge_archive_job = job
+
+
+def _close_archive_job(proc: subprocess.Popen, *, terminating: bool = False) -> bool:
+    # Only the caller that claimed this Popen from _ACTIVE can close its job.
+    job = vars(proc).get("_bridge_archive_job")
+    if job is None:
+        return False
+    import pywintypes
+    import win32job
+    try:
+        if terminating and sys.executable != getattr(sys, "_base_executable", None):
+            # The venv redirector may have spawned Python before assignment.
+            # Keep it alive for /T if the job contains only the launcher.
+            info = win32job.QueryInformationJobObject(job, win32job.JobObjectBasicAccountingInformation)
+            if info["ActiveProcesses"] < 2:
+                return False
+        job.Close()
+        del proc._bridge_archive_job
+        return True
+    except (pywintypes.error, OSError):
+        return False
+
+
 def _kill_windows_trees(procs: tuple[subprocess.Popen, ...]) -> None:
-    # A venv launcher can have a child interpreter. Keep /T, but pay for one
-    # process scan per shutdown, not one per worker during the stdio EOF grace.
+    # Batch the remaining trees into one scan, including failed assignments.
     args = []
     for proc in procs:
-        if proc.poll() is None:
+        if not _close_archive_job(proc, terminating=True) and proc.poll() is None:
             args.extend(("/PID", str(proc.pid)))
     if args:
         with suppress(OSError, subprocess.SubprocessError):
@@ -196,6 +240,7 @@ def _kill_windows_trees(procs: tuple[subprocess.Popen, ...]) -> None:
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     # The command can partially succeed. Recheck each owned handle, not a PID.
     for proc in procs:
+        _close_archive_job(proc)  # Release any launcher retained for /T.
         with suppress(OSError):
             if proc.poll() is None:
                 proc.kill()
@@ -393,6 +438,8 @@ def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, 
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             _ACTIVE.add(proc)
+            if os.name == "nt" and action == "archive":
+                _track_windows_archive(proc)
         deadline = time.monotonic() + timeout
         replies = queue.SimpleQueue()
         threading.Thread(target=_exchange, args=(proc, payload, action, browser, replies),
@@ -425,6 +472,8 @@ def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, 
                 _ACTIVE.discard(proc)
             if owned:
                 if finished:
+                    if os.name == "nt" and action == "archive":
+                        _close_archive_job(proc)
                     _close_pipes(proc)
                 else:
                     _kill_tree(proc)
