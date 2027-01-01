@@ -34,6 +34,8 @@ BRIDGE_MCP_HOME = "/Users/me/Library/Application Support/Codex Bridge MCP"
 
 > project_workers의 worker_status로 폴더와 레인을 확인해. 일치하면 Dot 워커에 실패 테스트 재현, 최소 수정, 테스트 재실행을 맡겨. 끝나면 작업자가 말한 결론과 실제 명령 종료 코드, 변경 파일, diff를 대조해 줘.
 
+[OpenDesign Go 한도 조회](deepseek.md#opendesign-go-한도-조회)를 연결했다면 `worker_status`에 `{"include_quota":true}`를 전달해 `lanes.opendesign_go.billing`에서 5시간·7일 잔여량과 초기화 시각을 확인할 수 있습니다. 인수 없이 실행하면 로컬 상태만 확인합니다.
+
 ## 3. 작업 예시
 
 상위 Codex가 호출할 MCP 인수입니다. `paths`는 등록한 프로젝트 기준 파일 이름으로, 존재하는 자료만 넣습니다. 경로를 프롬프트에 적는 것과 달리 첨부 변환 결과를 첫 모델 입력부터 제공합니다.

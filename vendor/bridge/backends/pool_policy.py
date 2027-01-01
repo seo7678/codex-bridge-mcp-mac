@@ -38,6 +38,9 @@ class Candidate:
     # Per-machine preference; lower is chosen first, 0 is unset. Two machines
     # sharing one pool set opposite preferences so each drives its own account.
     priority: int = 0
+    # Opt-in by provider. A reserve yields to every usable ordinary account,
+    # even across tiers or inside the urgent-reset bucket.
+    last_resort: bool = False
 
     @property
     def effective_tier(self) -> str:
@@ -442,6 +445,8 @@ def selection_order(candidates: Iterable[Any], now: float, table: Any,
     """
     eligible = [item for item in candidates if _base_eligible(item)]
     pinned_id = _pin(pin, now)
+    regular_live = any(not _field(item, 'last_resort', False) and not is_drained(item, '', now)
+                       for item in eligible)
 
     def display_key(item):
         empty = is_drained(item, "", now)
@@ -454,7 +459,9 @@ def selection_order(candidates: Iterable[Any], now: float, table: Any,
             # A new binding prefers a target it can stay on; drain mode
             # instead spends any remaining allowance down to the wall.
             defer = not drain and not _has_headroom(item, "", now, hard)
-        return empty, defer, rank_key(item, now, table)
+        reserve = _field(item, 'last_resort', False) and _account_id(item) != pinned_id
+        # With every account drained we still try the ordinary accounts first.
+        return reserve and (regular_live or empty), empty, defer, rank_key(item, now, table)
 
     eligible.sort(key=display_key)
     return {_account_id(item): index + 1 for index, item in enumerate(eligible)}
@@ -521,7 +528,11 @@ def _prefer_holdable(items: tuple, holds) -> tuple:
 def _with_allowance(eligible: tuple, family: str, now: float) -> tuple:
     # A known wall loses even to an account past HARD. Only when every
     # eligible account is empty do we let the upstream refusal decide.
-    return tuple(item for item in eligible if not is_drained(item, family, now)) or eligible
+    available = tuple(item for item in eligible if not is_drained(item, family, now)) or eligible
+    # Apply this before urgent salvage, tier and soft headroom preferences.
+    # Removing the reserve from the working set also moves an existing binding
+    # off it on the next turn when a regular account becomes available again.
+    return tuple(item for item in available if not _field(item, 'last_resort', False)) or available
 
 
 def _held(binding: Binding, reason: str = "threshold") -> Decision:
@@ -782,7 +793,8 @@ def next_candidate(
     fresh = tuple(item for item in available if not _spent(item)) or available
     pinned_id = _pin(pin, now)
     # In the all-empty fallback an empty pin has no special priority.
-    pinned = _active(available, pinned_id) if pinned_id else None
+    # A deliberately pinned reserve still wins while eligible and unspent.
+    pinned = _active(eligible, pinned_id) if pinned_id else None
     if pinned is not None and is_drained(pinned, family, now):
         pinned = None
     if not pinned_id and not drain:

@@ -74,9 +74,20 @@ def main():
             _watch_parent(opts.get("parent"))
             if lane == "dot_astra":
                 from bridge_mcp import dot as adapter
+            elif lane == "opendesign_quota":
+                from bridge_mcp import quota as adapter
             elif lane != "media":
                 from bridge_mcp import deepseek as adapter
-            if action == "convert" and lane == "media":
+            if lane == "opendesign_quota":
+                if action == "quota":
+                    result = adapter.lookup()
+                elif action == "quota-login":
+                    result = adapter.pair(emit)
+                elif action == "quota-disconnect":
+                    result = adapter.disconnect()
+                else:
+                    raise LaneError("invalid_action", "지원하지 않는 작업입니다.")
+            elif action == "convert" and lane == "media":
                 result = _convert(prompt)
             elif action == "plan" and lane in ("dot_astra", "opencode_free", "opendesign_go"):
                 if lane == "dot_astra":

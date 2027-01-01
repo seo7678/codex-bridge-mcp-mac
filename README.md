@@ -70,7 +70,7 @@ ChatGPT에서 “딥시크 자동으로 high 수준에서 이 글을 요약해 �
 | `opendesign_go` | OpenDesign Go에 직접 보냅니다. 유료 사용을 허용한 서버에서 `confirm_paid: true`가 필요합니다. |
 | `dot_astra` | 새 스레드 또는 지정한 `session_id`의 Dot 작업자에게 한 건을 보냅니다. |
 | `dot_astra_parallel` | 서로 독립적인 질문 2~4개를 각기 다른 Dot 스레드에서 동시에 처리합니다. |
-| `bridge_status` | 로컬 설정, 자동 전환 활성화 여부, 현재 작업 수를 확인합니다. |
+| `bridge_status` | 로컬 설정, 자동 전환 여부, 현재 작업 수를 확인합니다. `include_quota: true`로 [OpenDesign Go의 5시간·7일 사용량과 잔여 한도](docs/deepseek.md#opendesign-go-한도-조회)를 함께 조회합니다. |
 | `bridge_result` | 작업 ID로 상태와 답변을 조회합니다. 모델을 다시 호출하지 않습니다. |
 
 ## Windows에서 시작하기
@@ -156,4 +156,4 @@ Windows PowerShell에서도 같은 테스트를 실행할 수 있습니다.
 
 테스트는 외부 계정 없이 로컬 stdio와 Streamable HTTP, OAuth 검증, 자동 전환, 병렬 처리, 제공자 응답 해석을 확인합니다. CI는 macOS 15에서 Python 3.11~3.14, macOS 26에서 3.12와 3.14를 검사합니다. 두 OS의 3.12 작업에는 [실제 Codex CLI 검사](docs/codex-workers.md)도 있습니다. 원격 모델의 응답만 고정하고 프로젝트 수정·명령·이미지·이어하기는 로컬에서 실행합니다. macOS 14 호환성, 실제 계정 로그인과 원격 호출은 실물 Mac에서 별도로 확인해야 합니다.
 
-`vendor/bridge`는 원본 `85448d05` 당시 작업 트리에서 OpenDesign 구현을 포함해 필요한 파일 50개를 복사한 뒤 이 저장소에서 Dot 모델과 추론 수준 처리 부분을 수정한 것입니다. 원본 Git 이력, 연구 자료, 개인 터널 설정, 인증 저장소와 실행 기록은 배포하지 않습니다. [복사본의 제3자 고지](vendor/bridge/THIRD_PARTY_NOTICES.md)를 참고하세요.
+`vendor/bridge`는 원본 `85448d05` 당시 작업 트리에서 OpenDesign 구현을 포함해 필요한 파일 50개를 복사한 뒤 이 저장소에서 Dot 모델과 추론 수준 처리 부분을 수정한 것입니다. 이후 번들 Codex 계정 풀에 우선순위 `99`를 최후순위로 처리하는 규칙을 반영했습니다. `codex-workers`는 이 풀에 개인 계정을 등록하거나 자동으로 가져오지 않습니다. 원본 Git 이력, 연구 자료, 개인 터널 설정, 인증 저장소와 실행 기록은 배포하지 않습니다. [복사본의 제3자 고지](vendor/bridge/THIRD_PARTY_NOTICES.md)를 참고하세요.

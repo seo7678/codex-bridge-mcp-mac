@@ -105,7 +105,10 @@ def main():
     http.add_argument("--port", type=int, default=8765)
     http.add_argument("--with-go", action="store_true",
                       help="Enable paid OpenDesign Go for automatic failover during this run")
-    sub.add_parser("status", help="Check local configuration only")
+    state = sub.add_parser("status", help="Check local configuration (offline by default)")
+    state.add_argument("--quota", action="store_true", help="Also read approved OpenDesign workspace credits")
+    sub.add_parser("quota-login", help="Link a separate OpenDesign workspace for quota lookup in a terminal")
+    sub.add_parser("quota-disconnect", help="Remove only this MCP's local OpenDesign quota credential")
     sub.add_parser("doctor", help="Check state, TLS and provider dependencies offline")
     login = sub.add_parser("dot-login", help="Open interactive sign-in for this MCP's separate Dot profile")
     login.add_argument("--reauth", action="store_true", help="Sign in to the same Dot account again")
@@ -116,6 +119,10 @@ def main():
             return _doctor()
         if args.command == "dot-login":
             print(runner.login(reauth=args.reauth, browser=not args.no_browser))
+            return
+        if args.command in ("quota-login", "quota-disconnect"):
+            runner.quota(args.command)
+            print("한도 조회를 연결했습니다." if args.command == "quota-login" else "이 MCP에서 한도 조회 연결을 해제했습니다.")
             return
         runner.state_dir()
         from .server import create_server, http_app, status
@@ -145,7 +152,7 @@ def main():
                 create_server(archive_grace=0.75).run(transport="stdio")
         else:
             from .effort import choices
-            print(json.dumps({"lanes": asyncio.run(status()), "effort": choices()},
+            print(json.dumps({"lanes": asyncio.run(status(include_quota=args.quota)), "effort": choices()},
                              ensure_ascii=False, indent=2))
     except (LaneError, ValueError) as exc:
         print(str(exc), file=sys.stderr)

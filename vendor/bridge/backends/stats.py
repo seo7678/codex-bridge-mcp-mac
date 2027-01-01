@@ -16,7 +16,7 @@ import weakref
 from .request_purpose import PURPOSE_LABELS
 
 
-_BACKENDS = ("codex", "antigravity", "opencode", "claude", "commandcode", "opencode-free", "dot")
+_BACKENDS = ("codex", "antigravity", "opencode", "claude", "commandcode", "opencode-free", "opendesign", "dot")
 _OUTCOMES = ("done", "error", "disconnect")
 FAILURE_CATEGORIES = (
     "한도 초과",

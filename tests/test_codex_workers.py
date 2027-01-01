@@ -66,6 +66,22 @@ class LocalTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(LaneError):
                 codex_workers.Workers(path, sys.executable, True)
 
+    async def test_worker_quota_is_opt_in_and_cannot_enable_go(self):
+        local = codex_workers.create_workers(*self.args)
+        with patch.object(server, 'invoke', return_value={'configured': False, 'detail': 'offline'}), \
+                patch.object(runner, 'quota', return_value={'state': 'unlinked'}) as lookup:
+            self.assertTrue((await local.call_tool('worker_status', {'include_quota': 'true'})).is_error)
+            ordinary = await local.call_tool('worker_status', {})
+            self.assertFalse(ordinary.is_error)
+            self.assertNotIn('billing', json.loads(ordinary.content[0].text)['lanes']['opendesign_go'])
+            lookup.assert_not_called()
+            result = await local.call_tool('worker_status', {'include_quota': True})
+            self.assertFalse(result.is_error)
+            lane = json.loads(result.content[0].text)['lanes']['opendesign_go']
+            self.assertEqual(lane['billing'], {'state': 'unlinked'})
+            self.assertFalse(lane['configured'])
+            lookup.assert_called_once_with()
+
     async def test_no_implicit_write_or_paid(self):
         w = codex_workers.Workers(*self.args, False)
         self.assertEqual(w.start('go', [], [], False, lane='dot_astra', write=True)['code'], 'read_only')

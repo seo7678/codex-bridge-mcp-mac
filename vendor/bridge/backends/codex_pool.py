@@ -777,6 +777,8 @@ class CodexPool:
                 tier_manual=record.tier_manual, tier_detected=record.tier_detected,
                 eligible=self._eligible(record, now, readable), model_blocks=record.model_blocks,
                 ineligible_reason=reason, priority=record.priority,
+                # The end of the Codex priority scale is the explicit reserve.
+                last_resort=record.priority == 99,
             ))
         return tuple(result)
 

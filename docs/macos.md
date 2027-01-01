@@ -30,6 +30,9 @@ BRIDGE_PYTHON=/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 
 | --- | --- |
 | 설치 상태 진단 | `bash scripts/bridge-mac.sh doctor` |
 | 계정 및 추론 설정 확인 | `bash scripts/bridge-mac.sh status` |
+| [OpenDesign 한도 연결](deepseek.md#opendesign-go-한도-조회) | `bash scripts/bridge-mac.sh quota-login` |
+| 사용량·잔여 한도·초기화·만료 확인 | `bash scripts/bridge-mac.sh status --quota` |
+| 이 MCP의 한도 조회 연결 해제 | `bash scripts/bridge-mac.sh quota-disconnect` |
 | [Dot 로그인](dot.md)과 선택 옵션 | `bash scripts/bridge-mac.sh dot-login [--reauth] [--no-browser]` |
 | 로컬 HTTP 실행 | `bash scripts/bridge-mac.sh http` |
 | OpenDesign 유료 자동 전환 포함 | `bash scripts/bridge-mac.sh http --with-go` |

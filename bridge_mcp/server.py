@@ -29,6 +29,8 @@ Handle = Annotated[str, Field(min_length=32, max_length=32, pattern=HANDLE_RE)]
 
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False,
                        idempotentHint=True)
+STATUS = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True,
+                         idempotentHint=True)
 SEND = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True,
                        idempotentHint=False)
 
@@ -40,7 +42,7 @@ class BridgeServer(MCPServer):
         tool = next((t for t in await self.list_tools() if t.name == name), None)
         # SDK pre_parse_json can turn a string "null" into an omitted assignment.
         lists = ("files", "inline_files", "file_indices", "session_ids", "paths")
-        flags = ("confirm_paid", "allow_paid_files", "keep_session", "end_session", "image_tool", "write")
+        flags = ("confirm_paid", "allow_paid_files", "keep_session", "end_session", "image_tool", "write", "include_quota")
         if not tool or not isinstance(arguments, dict):
             return self._bad_arguments()
         handle = arguments.get("session_id")
@@ -69,13 +71,21 @@ async def check(lane):
         return {"configured": False, "detail": exc.message}
 
 
-async def status():
-    return dict(zip(LANES, await asyncio.gather(*(check(lane) for lane in LANES))))
+async def status(*, include_quota=False):
+    lanes = dict(zip(LANES, await asyncio.gather(*(check(lane) for lane in LANES))))
+    if include_quota:
+        # Quota authorization is independent of paid inference permission.
+        try:
+            billing = await asyncio.to_thread(runner.quota)
+        except LaneError:
+            billing = {"state": "error"}
+        lanes["opendesign_go"] = {**lanes["opendesign_go"], "billing": billing}
+    return lanes
 
 
 def create_server(*, oauth=False, archive_grace: float = 2.0):
     jobs = Jobs()
-    in_flight = None
+    in_flight = {}
 
     @asynccontextmanager
     async def lifespan(server):
@@ -88,12 +98,11 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
             finally:
                 runner.terminate_all()
 
-    async def check_status():
-        nonlocal in_flight
+    async def check_status(include_quota):
         try:
-            return await status()
+            return await status(include_quota=include_quota)
         finally:
-            in_flight = None
+            in_flight.pop(include_quota, None)
 
     server = BridgeServer(
         "codex-bridge-mcp", title="Codex Bridge", version="1.2.0", log_level="WARNING",
@@ -115,13 +124,14 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
     meta = {"securitySchemes": [{"type": "oauth2", "scopes": [SCOPE]}]} if oauth else None
     submit_meta = {**(meta or {}), "openai/fileParams": ["files"]}
 
-    @server.tool(annotations=READ, meta=meta, title="레인 상태 확인")
-    async def bridge_status() -> dict:
-        """Check local configuration. No sign-in, quota lookup or model calls."""
-        nonlocal in_flight
-        if in_flight is None:
-            in_flight = asyncio.create_task(check_status())
-        lanes = await asyncio.shield(in_flight)
+    @server.tool(annotations=STATUS, meta=meta, title="레인 상태 확인")
+    async def bridge_status(include_quota: StrictBool = False) -> dict:
+        """Check local configuration. Set include_quota only for requested OpenDesign workspace
+        usage, remaining credits, limits, resets and expiry (UTC). No sign-in or model calls."""
+        # Never share a billing response with a concurrent default/offline request.
+        if include_quota not in in_flight:
+            in_flight[include_quota] = asyncio.create_task(check_status(include_quota))
+        lanes = await asyncio.shield(in_flight[include_quota])
         return {"lanes": lanes, "effort": choices(), "deepseek_auto": {
                     "order": ["opencode_free", "opendesign_go"],
                     "fallback_enabled": lanes["opendesign_go"]["configured"]},

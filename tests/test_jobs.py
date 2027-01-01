@@ -139,7 +139,8 @@ class JobsTests(unittest.IsolatedAsyncioTestCase):
         server = create_server()
         ready, release = asyncio.Event(), asyncio.Event()
 
-        async def probe():
+        async def probe(*, include_quota):
+            self.assertIs(include_quota, False)
             ready.set()
             await release.wait()
             return {lane: {"configured": False, "detail": "offline"} for lane in runner.LANES}

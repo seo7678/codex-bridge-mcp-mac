@@ -14,7 +14,7 @@
 
 `bridge_result`에서 `provider`가 `opencode_free` 또는 `opendesign_go`인지 확인한다. 유료 설정이 없을 때 무료 한도를 넘으면 `fallback_unavailable`로 끝난다. 중단 직전까지의 실제 요청 대상과 실패 사유를 표시한다. 다음 질문은 다시 무료 경로에서 시작한다.
 
-`step_start` 이후 발생한 장애는 답변 텍스트가 아직 없어도 유료 경로로 재전송하지 않는다. 일부 내용이 생성된 경우, 로컬 도구 요청, 로그인 오류, CLI 미설치, 시간 초과, 원인이 불명확한 오류도 재전송하지 않는다. CLI 버전에 따라 오류 문구가 바뀌면 자동 전환이 제한될 수 있다. 전송 전 MCP가 거절한 32,000자 초과 입력은 두 서비스 모두에 보내지 않는다. [첨부와 대화 이어가기](multimodal.md)를 지원한다. Free는 이미지별 임시 파일을 CLI에, Go는 `image_url` 블록을 요청 본문에 전달한다. 이미지를 지원하지 않는 응답은 텍스트 전용으로 다시 보내지 않는다. `keep_session`으로 시작한 대화는 서버 메모리에 이전 질문·첨부·답변을 보관해 **같은 제공자에게만** 다시 보낸다. 상태 조회는 로컬 설정만 확인한다.
+`step_start` 이후 발생한 장애는 답변 텍스트가 아직 없어도 유료 경로로 재전송하지 않는다. 일부 내용이 생성된 경우, 로컬 도구 요청, 로그인 오류, CLI 미설치, 시간 초과, 원인이 불명확한 오류도 재전송하지 않는다. CLI 버전에 따라 오류 문구가 바뀌면 자동 전환이 제한될 수 있다. 전송 전 MCP가 거절한 32,000자 초과 입력은 두 서비스 모두에 보내지 않는다. [첨부와 대화 이어가기](multimodal.md)를 지원한다. Free는 이미지별 임시 파일을 CLI에, Go는 `image_url` 블록을 요청 본문에 전달한다. 이미지를 지원하지 않는 응답은 텍스트 전용으로 다시 보내지 않는다. `keep_session`으로 시작한 대화는 서버 메모리에 이전 질문·첨부·답변을 보관해 **같은 제공자에게만** 다시 보낸다. 기본 상태 조회는 로컬 설정만 확인한다. 별도로 연결한 OpenDesign 한도는 `include_quota: true`를 지정할 때만 조회한다.
 
 ## OpenCode Free
 
@@ -35,7 +35,26 @@ CLI의 완료 사유가 `stop`이고 보고 비용이 0일 때만 답변을 반�
 | `BRIDGE_MCP_ALLOW_OPENDESIGN_GO` | 정확히 `1`을 지정한다. 다른 값이거나 생략하면 비활성화된다. |
 | `BRIDGE_MCP_OPENDESIGN_KEY` | OpenDesign Go 전용 키를 비밀 관리 도구로 전달한다. |
 
-키를 채팅, 코드, 공유 설정 파일에 기록하지 않는다. 설정을 바꾼 뒤 MCP 서버를 재시작한다. 기존 브리지의 키 저장소를 열거나 새 키를 디스크에 저장하지 않는다. 복사한 `backends/opendesign.py`가 `https://amr-link.open-design.ai/v1/chat/completions`에 `deepseek-v4.1-flash-1214` 모델로 한 번만 요청한다. 실패 시 재시도하지 않는다.
+키를 채팅, 코드, 공유 설정 파일에 기록하지 않는다. 설정을 바꾼 뒤 MCP 서버를 재시작한다. 기존 브리지의 키 저장소를 열거나 새 모델 호출 키를 디스크에 저장하지 않는다. 복사한 `backends/opendesign.py`가 `https://amr-link.open-design.ai/v1/chat/completions`에 `deepseek-v4.1-flash-1214` 모델로 한 번만 요청한다. 실패 시 재시도하지 않는다.
+
+## OpenDesign Go 한도 조회
+
+모델 호출용 키와 한도 조회용 인증은 별개다. 아래 명령은 유료 호출을 켜지 않는다. MCP를 실행할 때와 같은 `BRIDGE_MCP_HOME`을 사용한다.
+
+```bash
+bash scripts/bridge-mac.sh quota-login
+bash scripts/bridge-mac.sh status --quota
+```
+
+첫 명령이 대화형 터미널에 표시하는 OpenDesign 주소를 열고 **사용량을 볼 워크스페이스**에서 승인한다. 제어 키는 이 MCP의 전용 상태 폴더에 저장한다. Windows에서는 `python -m bridge_mcp quota-login`, `python -m bridge_mcp status --quota`를 사용한다. 다른 PC의 브릿지 인증을 가져오지 않는다.
+
+ChatGPT에서는 도구 목록을 새로 고친 뒤 `bridge_status`에 `{"include_quota":true}`를 전달한다. `lanes.opendesign_go.billing`은 승인한 워크스페이스의 정보다. 모델 호출 키를 교체해도 조회 대상은 바뀌지 않는다. 서버에 접근할 수 있는 클라이언트는 이 정보를 조회할 수 있지만 연결·해제는 할 수 없다.
+
+- `state: ok`일 때 `windows`의 `session`(5시간), `weekly`(7일)마다 사용량 `used_credits`, 잔여량 `remaining_credits`, 한도 `limit_credits`, 초기화 `reset_at`을 확인한다. `eligible: false`는 활성 구독이 없는 상태다.
+- `period_end_at`은 구독 기간 종료, `balance_usd`는 지갑 잔액, `balance_expires_at`은 잔액 만료다. 시각은 UTC(`Z`)로 표시하고 제공되지 않은 값은 추정하지 않는다. 지갑 잔액은 구독 크레딧과 합산하지 않는다.
+- `unlinked`는 미연결, `auth`는 재승인 필요, `expired`는 초기화 이후 갱신 대기, `error`는 조회 실패다. 한도 조회 실패는 유료 호출 설정이나 자동 전환 순서를 바꾸지 않는다.
+
+`bash scripts/bridge-mac.sh quota-disconnect`로 이 MCP의 조회용 인증만 지운다. 워크스페이스를 바꾸려면 해제 후 다시 연결한다. 원격 권한을 철회하려면 OpenDesign에서 별도로 관리한다. 기본 `status`, 인수 없는 `bridge_status`와 `doctor`는 결제 API를 호출하지 않는다.
 
 ## 오프라인 검사
 

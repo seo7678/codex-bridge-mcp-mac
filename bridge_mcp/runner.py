@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import signal
 import stat
 import subprocess
@@ -284,7 +285,11 @@ def _reply(data: dict, action: str):
                  and all(isinstance(c, dict) and c.keys() == {"id", "name", "input"}
                          and isinstance(c["id"], str) and isinstance(c["name"], str)
                          and isinstance(c["input"], dict) for c in value["calls"]))
-    elif action == "archive":
+    elif action == "quota":
+        valid = (isinstance(value, dict) and value.get("state") in ("ok", "unlinked", "error", "auth", "expired")
+                 and not value.keys() - {"state", "http_status", "tier", "balance_usd", "eligible", "windows",
+                                         "checked_at", "balance_expires_at", "period_end_at"})
+    elif action in ("archive", "quota-login", "quota-disconnect"):
         valid = value is True
     elif action == "convert":
         valid = (isinstance(value, dict) and value.keys() == {"blocks", "mode"}
@@ -322,7 +327,7 @@ def _exchange(proc: subprocess.Popen, payload: bytes, action: str, browser: bool
         with proc.stdin:
             proc.stdin.write(payload)
         remaining = 34 * 1024 * 1024 if action == "convert" else _MAX_REPLY
-        read = proc.stdout.readline if action == "login" else proc.stdout.read
+        read = proc.stdout.readline if action in ("login", "quota-login") else proc.stdout.read
         while True:
             raw = read(remaining + 1)
             if not raw or len(raw) > remaining:
@@ -331,6 +336,16 @@ def _exchange(proc: subprocess.Popen, payload: bytes, action: str, browser: bool
             data = json.loads(raw)
             if action == "login" and isinstance(data, dict) and data.get("event") == "auth_url":
                 _auth_url(data, browser)
+                continue
+            if action == "quota-login" and isinstance(data, dict) and data.get("event") == "quota_code":
+                device, code = data.get("device"), data.get("code")
+                if (not isinstance(device, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", device)
+                        or not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9]{4,16}", code)
+                        or not sys.stderr or not sys.stderr.isatty()):
+                    raise _failed()
+                print("한도를 조회할 OpenDesign 워크스페이스에서 승인하세요. 코드:", code,
+                      f"\nhttps://open-design.ai/cloud/cli/activate?deviceId={device}&userCode={code}",
+                      file=sys.stderr, flush=True)
                 continue
             replies.put(data)
             return
@@ -345,7 +360,7 @@ def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, 
          browser: bool, *, scratch: Path | None = None, stop: threading.Event | None = None):
     if scratch is not None:
         home = scratch
-    elif action == "status":
+    elif action in ("status", "quota", "quota-disconnect"):
         home = state_dir()
         try:
             _check_private(home)
@@ -356,6 +371,7 @@ def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, 
     else:
         home = ensure_state_dir()
     timeout = {"status": 15, "doctor": 30, "login": 360, "session": 1020, "archive": 20,
+               "quota": 25, "quota-login": 945, "quota-disconnect": 15,
                "convert": 180}.get(action, 1020 if lane == "dot_astra" else (600 if lane == "opendesign_go" else 180))
     proc = None
     finished = False
@@ -441,6 +457,15 @@ def invoke(lane: str, action: str = "status", prompt: str | list | dict = "", ef
         raise LaneError("invalid_lane", "로그인 경로가 잘못되었습니다.")
     opts = {"parent": os.getpid(), "reauth": False, "browser": True}
     return _run(lane, action, prompt, effort, opts, True)
+
+
+def quota(action: str = "quota"):
+    # A separate lane means no inference key/permission enters the billing process.
+    if action not in ("quota", "quota-login", "quota-disconnect"):
+        raise _failed()
+    if action == "quota-login" and (not sys.stderr or not sys.stderr.isatty()):
+        raise LaneError("terminal_required", "한도 조회 연결은 대화형 터미널에서 실행하세요.")
+    return _run("opendesign_quota", action, "", None, {"parent": os.getpid()}, False)
 
 
 def login(*, reauth: bool = False, browser: bool = True) -> str:

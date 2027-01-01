@@ -333,7 +333,8 @@ class PackagingTests(unittest.TestCase):
 
     def test_private_state_ignored(self):
         paths = [".bridge-state-custom/dot/login/auth.json", ".bridge-state-custom/unknown",
-                 "account.sha256", "refresh.failed", "opencode.manifest.json", "cache.db"]
+                 "account.sha256", "refresh.failed", "opencode.manifest.json", "cache.db",
+                 "custom-state/opendesign-quota/od-quota.json"]
         result = subprocess.run(["git", "check-ignore", "--no-index", "--", *paths], cwd=ROOT,
                                 capture_output=True, text=True, check=True)
         self.assertEqual(result.stdout.splitlines(), paths)

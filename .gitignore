@@ -13,6 +13,7 @@ __pycache__/
 *.key
 *.pem
 auth.json
+opendesign-quota/
 account.sha256
 refresh.failed
 opencode.manifest.json

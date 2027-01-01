@@ -198,6 +198,13 @@ class MCPTests(unittest.IsolatedAsyncioTestCase):
                 prop = tools[name].input_schema["properties"]["effort"]
                 self.assertEqual(prop["default"], "middle" if name.startswith("dot_") else "max")
             self.assertFalse(status["deepseek_auto"]["fallback_enabled"])
+            self.assertNotIn("billing", status["lanes"]["opendesign_go"])
+            self.assertTrue(tools["bridge_status"].annotations.open_world_hint)
+            quota = data(await client.call_tool("bridge_status", {"include_quota": True}))
+            self.assertEqual(quota["lanes"]["opendesign_go"]["billing"], {"state": "unlinked"})
+            self.assertFalse(quota["deepseek_auto"]["fallback_enabled"])
+            for bad in ("true", 1, None):
+                self.assertTrue((await client.call_tool("bridge_status", {"include_quota": bad})).is_error)
             self.assertEqual(status["max_parallel"], 4)
             paid = data(await client.call_tool("opendesign_go", {"prompt": "x", "confirm_paid": False}))
             self.assertEqual(paid["code"], "confirmation_required")
