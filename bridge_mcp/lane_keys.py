@@ -103,8 +103,13 @@ def _windows_acl(path, *, directory, create=False, seal=False):
 
         security = sec.GetFileSecurity(
             str(path), sec.OWNER_SECURITY_INFORMATION | sec.DACL_SECURITY_INFORMATION)
+        owner = security.GetSecurityDescriptorOwner()
+        own_sid = sec.ConvertSidToStringSid(user)
+        owner_sid = sec.ConvertSidToStringSid(owner)
+        admin_sid = "S-1-5-32-544"
         acl = security.GetSecurityDescriptorDacl()
-        if security.GetSecurityDescriptorOwner() != user or acl is None or acl.GetAceCount() != 1:
+        if ((owner_sid != own_sid and not (owner_sid == admin_sid and sec.CheckTokenMembership(None, owner)))
+                or acl is None or acl.GetAceCount() != 1):
             raise _unsafe()
         (kind, flags), mask, trustee = acl.GetAce(0)
         protected = bool(security.GetSecurityDescriptorControl()[0] & sec.SE_DACL_PROTECTED)
