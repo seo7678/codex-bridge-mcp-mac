@@ -1,6 +1,6 @@
 """One answer or tool plan in the isolated worker. Never enter the bridge's Auto router."""
 import base64
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from importlib import import_module
 import json
 import os
@@ -12,19 +12,29 @@ import ssl
 import stat
 import subprocess
 import sys
+import threading
 
-from . import tls
+from . import lane_keys, tls
 from .errors import LaneError
 from .effort import normalize
 
 
 _FREE_MODEL = "deepseek-v4.1-flash-free"
-_GO_MODEL = "deepseek-v4.1-flash-1214"
+_OPENCODE_GO_MODEL = "deepseek-v4.1-flash"
+_OPENCODE_GO_URL = "https://opencode.ai/zen/go/v1"
+_GO_MODEL = "deepseek-v4.1-flash-eco-1214"
+_GO_MEDIA_MODEL = "deepseek-v4.1-flash-1214"
+_GO_MODELS = (_GO_MODEL, _GO_MEDIA_MODEL)
 _GO_URL = "https://amr-link.open-design.ai/v1"
 _MANAGED = "관리형 OpenCode 설정이 감지되어 무료 레인을 비활성화했습니다."
 _TIMEOUT = "DeepSeek 호출 대기 시간이 초과됐습니다."
 _INCOMPLETE = "DeepSeek 응답이 비어 있거나 중단되었습니다."
 _UPSTREAM = "DeepSeek 호출을 완료하지 못했습니다."
+_LABELS = {"opendesign_go": "OpenDesign Go", "opencode_go": "OpenCode Go"}
+_PROBE_MODELS = {"opencode_free": _FREE_MODEL, "opencode_go": _OPENCODE_GO_MODEL,
+                 "opendesign_go": _GO_MODEL}
+_PROBE_PROMPT = "What does this Python code print? print(6 * 7)\nReply with the number only."
+_GO_WIRE_LOCK = threading.RLock()
 
 
 def _managed_opencode_config() -> bool:
@@ -85,9 +95,19 @@ def _resolve_cli() -> tuple[Path | None, bool, str]:
     return exe, via_path, detail + " · 무료 모델 고정"
 
 
-def _key():
-    key = os.environ.get("BRIDGE_MCP_OPENDESIGN_KEY", "")
-    return key if key.isascii() and key.isprintable() and not any(c.isspace() for c in key) else ""
+def _home():
+    raw = os.environ.get("BRIDGE_MCP_HOME")
+    return Path(raw) if raw is not None else None
+
+
+def _paid_detail(lane, allowed):
+    label = _LABELS[lane]
+    if allowed:
+        return f"{label} 유료 호출 허용 · 키 설정됨"
+    flag, _ = lane_keys.env_names(lane)
+    if os.environ.get(flag) == "1":
+        return f"{label} 전용 키 필요"
+    return f"{label} 유료 호출 비활성화"
 
 
 def status(lane: str) -> dict:
@@ -96,12 +116,9 @@ def status(lane: str) -> dict:
             return {"configured": False, "detail": _MANAGED}
         exe, _, detail = _resolve_cli()
         return {"configured": exe is not None, "detail": detail}
-    if lane == "opendesign_go":
-        if os.environ.get("BRIDGE_MCP_ALLOW_OPENDESIGN_GO") != "1":
-            return {"configured": False, "detail": "OpenDesign Go 유료 호출 비활성화"}
-        if not _key():
-            return {"configured": False, "detail": "OpenDesign Go 전용 키 필요"}
-        return {"configured": True, "detail": "OpenDesign Go 유료 호출 허용 · 키 설정됨"}
+    if lane in _LABELS:
+        _, allowed, _ = lane_keys.resolve_key(lane, _home())
+        return {"configured": allowed, "detail": _paid_detail(lane, allowed)}
     raise LaneError("invalid_lane", "지원하지 않는 DeepSeek 경로입니다.")
 
 
@@ -110,7 +127,9 @@ def doctor(lane: str) -> dict:
         config = status(lane)
         if lane == "opencode_free" and not config["configured"]:
             return {"ok": False, "detail": config["detail"]}
-        import_module("backends.opencode_cli" if lane == "opencode_free" else "backends.opendesign")
+        module = {"opencode_free": "opencode_cli", "opencode_go": "opencode",
+                  "opendesign_go": "opendesign"}[lane]
+        import_module("backends." + module)
         tls.context()
         return {"ok": True, "detail": config["detail"]}
     except LaneError as exc:
@@ -120,8 +139,23 @@ def doctor(lane: str) -> dict:
 
 
 class _GoAuth:
+    def __init__(self, key):
+        self._key = key
+
     def get(self):
-        return {"api_key": _key()}
+        return {"api_key": self._key}
+
+
+def _authorize(lane, candidate, home):
+    flag, _ = lane_keys.env_names(lane)
+    if candidate is not None:
+        if os.environ.get(flag, "") not in ("", "1"):
+            raise LaneError("not_configured", _paid_detail(lane, False))
+        return lane_keys.validate_key(candidate), "candidate"
+    key, allowed, source = lane_keys.resolve_key(lane, home)
+    if not allowed:
+        raise LaneError("not_configured", _paid_detail(lane, False))
+    return key, source
 
 
 _AUTH = re.compile(rb"\b(?:401|402|403)\b|unauthorized|forbidden|authentication|"
@@ -249,7 +283,6 @@ def _descendants(pid: int) -> list[int]:
             continue
         if child > 0:
             children.setdefault(parent, []).append(child)
-
     seen = {pid}
     pending = [pid]
     descendants = []
@@ -482,6 +515,74 @@ def _plan_names(request) -> set[str]:
     return names
 
 
+class _GoWire:
+    """Bind the explicit Go wire ID to MCP's image and effort contract for one turn."""
+
+    def __init__(self, adapter, client, body):
+        self.adapter = adapter
+        self.client = client
+        self.body = body
+        self.thread = threading.get_ident()
+
+    def __getattr__(self, name):
+        return getattr(self.client, name)
+
+    @contextmanager
+    def stream(self, method, url, **options):
+        if threading.get_ident() != self.thread:
+            with self.client.stream(method, url, **options) as response:
+                yield response
+            return
+
+        payload = options.get("json")
+        if (method != "POST" or url != _OPENCODE_GO_URL + "/chat/completions"
+                or not isinstance(payload, dict) or payload.get("model") != _OPENCODE_GO_MODEL):
+            raise LaneError("model_mismatch", "OpenCode Go 대상이 변경되어 중단했습니다.")
+
+        # The vendor registry enables vision for the internal alias deepseek-flash.
+        # This lane passes the literal wire ID. Preserve images, historical tool
+        # results and the original first user message (including any marker text).
+        messages = self.adapter.messages_to_openai(self.body["messages"], vision=True)
+        system = self.adapter.build_system_message(self.body.get("system"))
+        if system:
+            messages.insert(0, system)
+        level = self.body["output_config"]["effort"]
+        options["json"] = dict(payload, messages=messages, reasoning_effort=level,
+                               thinking={"type": "disabled" if level == "low" else "enabled"})
+
+        with self.client.stream(method, url, **options) as response:
+            status_code = response.status_code
+            if status_code == 200:
+                yield response
+                return
+            # These codes are eligible only at the HTTP boundary. No parser
+            # exception, socket abort or error in a 200 stream gets this code.
+            if status_code in (401, 403):
+                raise LaneError("go_access_denied", "OpenCode Go에서 전용 키를 거절했습니다.")
+            if status_code == 402:
+                raise LaneError("go_payment_required", "OpenCode Go 결제 상태를 확인하세요.")
+            if status_code == 429:
+                raise LaneError("go_quota", "OpenCode Go 사용 한도에 도달했습니다.")
+            if status_code in (500, 502, 503, 504, 529):
+                raise LaneError("go_outage", "OpenCode Go 서비스를 일시적으로 사용할 수 없습니다.")
+            raise LaneError("upstream_error", _UPSTREAM)
+
+
+def _opencode_go(body, auth, allowed):
+    from backends import opencode
+
+    # A worker owns one turn. Also restore the binding for direct library callers.
+    with _GO_WIRE_LOCK:
+        client = opencode.client
+        opencode.client = _GoWire(opencode, client, body)
+        try:
+            events = opencode.iter_events(body, auth, attempts=1, base_url=_OPENCODE_GO_URL,
+                                          wire_model=_OPENCODE_GO_MODEL)
+            return _answer(events, allowed=allowed)
+        finally:
+            opencode.client = client
+
+
 def generate(lane: str, prompt: str | list[dict] | dict, effort: str | None = None) -> str:
     return _turn(lane, prompt, effort, planning=False)
 
@@ -491,8 +592,11 @@ def plan(lane: str, request: dict, effort: str | None = None) -> dict:
     return _turn(lane, request, effort, planning=True)
 
 
-def _turn(lane, prompt, effort, *, planning):
+def _turn(lane, prompt, effort, *, planning, auth=None, checking=False):
+    if lane not in _PROBE_MODELS:
+        raise LaneError("invalid_lane", "지원하지 않는 DeepSeek 경로입니다.")
     level = normalize(lane, effort)
+    max_tokens = 256 if checking else 32000
     try:
         allowed = _plan_names(prompt) if planning else None
         messages = prompt["messages"] if planning else _messages(prompt)
@@ -504,8 +608,6 @@ def _turn(lane, prompt, effort, *, planning):
                 raise LaneError("not_configured", detail)
             from backends import opencode
 
-            # The CLI takes OpenAI parts; Go's build_request converts the original
-            # Anthropic messages itself with vision enabled for the pinned model.
             wire = opencode.messages_to_openai(messages, vision=True)
             tools = []
             if planning:
@@ -513,24 +615,96 @@ def _turn(lane, prompt, effort, *, planning):
                 if system:
                     wire.insert(0, system)
                 tools = opencode.convert_tools(prompt["tools"])
-            return _free({"messages": wire, "tools": tools, "max_tokens": 32000,
+            return _free({"messages": wire, "tools": tools, "max_tokens": max_tokens,
                           "reasoning_effort": level}, exe, allowed=allowed)
 
-        config = status(lane)
-        if not config["configured"]:
-            raise LaneError("not_configured", config["detail"])
-        from backends import opendesign
-
-        if (opendesign.BASE_URL, opendesign.MODEL) != (_GO_URL, _GO_MODEL):
-            raise LaneError("model_mismatch", "OpenDesign 대상이 변경되어 중단했습니다.")
-        body = {"messages": messages, "model": _GO_MODEL, "max_tokens": 32000,
+        if auth is None:
+            key, _ = _authorize(lane, None, _home())
+            auth = _GoAuth(key)
+        body = {"messages": messages, "model": _PROBE_MODELS[lane], "max_tokens": max_tokens,
                 "output_config": {"effort": level}}
         if planning:
             body.update(system=prompt["system"], tools=prompt["tools"])
-        return _answer(opendesign.events(body, _GoAuth()), allowed=allowed)
+        if lane == "opencode_go":
+            return _opencode_go(body, auth, allowed)
+
+        from backends import opendesign
+
+        if (opendesign.BASE_URL, opendesign.MODEL, getattr(opendesign, "MEDIA_MODEL", None)) != (
+                _GO_URL, _GO_MODEL, _GO_MEDIA_MODEL):
+            raise LaneError("model_mismatch", "OpenDesign 대상이 변경되어 중단했습니다.")
+        target = opendesign.model_for_body(body)
+        if target not in _GO_MODELS or (checking and target != _GO_MODEL):
+            raise LaneError("model_mismatch", "OpenDesign 모델 선택을 확인하세요.")
+        body["model"] = target
+        return _answer(opendesign.events(body, auth, wire_model=target), allowed=allowed)
     except LaneError:
         raise
     except ImportError:
         raise LaneError("dependency_missing", "DeepSeek 모듈 설치를 확인해 주세요.") from None
     except Exception as exc:
         raise _provider_error(exc) from None
+
+
+_PROBE_DETAILS = {
+    None: "검증 응답 42를 확인했습니다.",
+    "invalid_lane": "지원하지 않는 DeepSeek 경로입니다.",
+    "invalid_key": "전용 키 형식을 확인하세요.",
+    "not_configured": "레인 활성화 상태와 전용 설정을 확인하세요.",
+    "configuration": "MCP 전용 상태 디렉터리를 확인하세요.",
+    "managed_config": _MANAGED,
+    "model_mismatch": "레인 모델 또는 대상 주소를 확인하세요.",
+    "invalid_response": "완전한 검증 응답 42를 받지 못했습니다.",
+    "answer_limit": "검증 응답 크기를 초과했습니다.",
+    "timeout": _TIMEOUT,
+    "tls_error": "TLS 인증서 검증에 실패했습니다.",
+    "dependency_missing": "DeepSeek 모듈 설치를 확인해 주세요.",
+    "access_denied": "DeepSeek 요청이 거부되었습니다.",
+    "rate_limited": "DeepSeek 사용 한도에 도달했습니다.",
+    "go_access_denied": "OpenCode Go에서 전용 키를 거절했습니다.",
+    "go_payment_required": "OpenCode Go 결제 상태를 확인하세요.",
+    "go_quota": "OpenCode Go 사용 한도에 도달했습니다.",
+    "go_outage": "OpenCode Go 서비스를 일시적으로 사용할 수 없습니다.",
+    "free_quota": "OpenCode 무료 사용 한도에 도달했습니다.",
+    "free_context": "OpenCode 무료 모델의 입력 한도를 초과했습니다.",
+    "free_outage": "OpenCode 무료 서비스를 일시적으로 사용할 수 없습니다.",
+    "upstream_error": _UPSTREAM,
+    "worker_failed": "독립 실행 환경 및 패키지 설치를 확인하세요.",
+    "shutting_down": "서버가 종료 중입니다.",
+    "probe_failed": "레인 검증을 완료하지 못했습니다.",
+}
+
+
+def _probe_result(lane, code):
+    if not isinstance(lane, str) or lane not in _PROBE_MODELS:
+        lane, code = "", "invalid_lane"
+    if code is not None and (not isinstance(code, str) or code not in _PROBE_DETAILS):
+        code = "probe_failed"
+    return {"ok": code is None, "lane": lane, "model": _PROBE_MODELS.get(lane, ""),
+            "error_code": code, "detail": _PROBE_DETAILS[code]}
+
+
+def probe(lane: str, api_key: str | None = None) -> dict:
+    if not isinstance(lane, str) or lane not in _PROBE_MODELS:
+        return _probe_result("", "invalid_lane")
+    home = _home()
+    key, source = "", ""
+    try:
+        auth = None
+        if lane != "opencode_free":
+            key, source = _authorize(lane, api_key, home)
+            auth = _GoAuth(key)
+        elif api_key is not None:
+            return _probe_result(lane, "invalid_key")
+        answer = _turn(lane, _PROBE_PROMPT, "low", planning=False, auth=auth, checking=True)
+        result = _probe_result(lane, None if answer.strip() == "42" else "invalid_response")
+    except LaneError as exc:
+        result = _probe_result(lane, exc.code)
+    except Exception:
+        result = _probe_result(lane, "probe_failed")
+    if source == "store":
+        try:
+            lane_keys._record_check(lane, key, result, home)
+        except LaneError:
+            return _probe_result(lane, "configuration")
+    return result

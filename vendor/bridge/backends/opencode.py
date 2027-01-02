@@ -2602,7 +2602,7 @@ def build_request(body, auth_info, session_id=None, base_url=None,
         raise ValueError("request body must be a JSON object")
     # MCP owns the explicit effort field. Do not let a legacy prompt marker
     # change the tier or remove a line of user text on the OpenDesign route.
-    design = base_url == opendesign.BASE_URL and wire_model == opendesign.MODEL
+    design = base_url == opendesign.BASE_URL and wire_model in opendesign.MODELS
     body, think = (body, None) if design else strip_think_marker(body)
     oc = body.get("output_config") if isinstance(body.get("output_config"), dict) else {}
     if wire_model is None:
@@ -2622,7 +2622,8 @@ def build_request(body, auth_info, session_id=None, base_url=None,
     if system_message:
         messages.append(system_message)
     messages.extend(messages_to_openai(
-        body.get("messages"), vision=design or wire_model in VISION_MODELS))
+        body.get("messages"),
+        vision=(design and wire_model == opendesign.MEDIA_MODEL) or wire_model in VISION_MODELS))
 
     payload = {
         "model": wire_model if design else upstream_model_id(wire_model),
@@ -3574,9 +3575,10 @@ def parse_openai_events(lines, ctx):
             raise error_from_upstream(err, data,
                                       label=provider_label(ctx.get("base_url")))
 
-        if (design and chunk.get('model')
-                and str(chunk['model']).split('/')[-1] != opendesign.MODEL):
-            raise OpencodeError(502, 'OpenDesign Go returned a different model')
+        expected_design_model = ctx.get('wire_model') or opendesign.MODEL
+        if design and 'model' in chunk and chunk['model'] is not None:
+            if not isinstance(chunk['model'], str) or chunk['model'].split('/')[-1] != expected_design_model:
+                raise OpencodeError(502, 'OpenDesign Go returned a different model')
         events = []
         usage = chunk.get("usage")
         if isinstance(usage, dict):

@@ -1,0 +1,145 @@
+/* 같은 창·필터·서랍을 사용한다. 레인 제목과 한도 열은 한 줄을 공유한다. */
+.ov-sys-sec {display:contents}
+html[data-deck] {
+  --deck-detail:block;
+  --deck-side:clamp(316px,27%,430px);
+  --deck-row:34px;
+  --deck-radius:10px;
+  --deck-ink:var(--ink);
+  --deck-label-weight:820;
+  --deck-label-style:normal;
+}
+html[data-skin=arcade] {--deck-label-style:italic;--deck-label-weight:900}
+html[data-deck] #panel-overview:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:var(--deck-gap);
+}
+@media(min-width:1120px) {
+  html[data-deck] #panel-overview:not([hidden]):has(.nb.is-plain) {
+    grid-template-columns:minmax(0,1fr) var(--deck-side);
+  }
+}
+html[data-deck] #nb {
+  display:flex;flex-flow:column;min-width:0;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent;
+}
+html[data-deck] .nb .nb-bar {
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px;padding:0 3px 6px;background:none;border:0;
+}
+html[data-deck] .nb-bar h2 {margin:0 auto 0 0;font:770 15px/1.2 var(--num-font);color:var(--deck-ink)}
+html[data-deck] .nb .nb-seg {gap:1px;margin:0;padding:2px;border-radius:var(--deck-radius);background:var(--surface-raised);border:1px solid var(--hairline)}
+html[data-deck] .nb .nb-seg button {height:22px;padding:0 9px;border-radius:calc(var(--deck-radius) * .7)}
+html[data-deck] .nb #nb-graph {margin:0;background:var(--surface-raised);height:28px;border-radius:var(--deck-radius)}
+html[data-deck] .nb .nb-seg button[aria-pressed=true],html[data-deck] .nb #nb-graph[aria-pressed=true],
+html[data-deck] .nb-row .nb-tog[aria-pressed=true] {
+  color:var(--key-ink,#fff);background:var(--arc-pink-fill);border-color:var(--arc-pink-fill);box-shadow:none;font-weight:750;
+}
+html[data-deck] .nb-board {display:grid;flex:1;grid-template-columns:minmax(0,1fr);align-content:space-between;gap:8px}
+html[data-deck] .nb-lane {
+  --rim:color-mix(in srgb,var(--ink) 12%,var(--surface-raised));
+  --pad:13px;--gap:10px;--action:96px;--who:clamp(138px,17cqw,210px);
+  --columns:var(--who) 68px minmax(0,1fr) var(--action);
+  grid-template-columns:var(--columns);column-gap:var(--gap);align-items:stretch;min-width:0;
+  position:relative;isolation:isolate;padding-inline:var(--pad);border:1px solid var(--rim);border-radius:var(--deck-radius);
+  background:var(--surface-raised);box-shadow:var(--panel-shadow);
+}
+html[data-deck] .nb-lane::before {
+  content:'';grid-area:1/1/2/-1;z-index:-1;margin-inline:calc(-1 * var(--pad));pointer-events:none;
+  background:color-mix(in srgb,var(--lane-color) 5%,var(--surface-raised));border-bottom:1px solid var(--hairline);border-radius:var(--deck-radius) var(--deck-radius) 0 0;
+}
+html[data-deck] .nb-lane[data-tone=bad] {border-color:var(--danger)}
+html[data-deck] #nb .nb-head {
+  grid-area:1/1/2/3;display:flex;flex-flow:row wrap;gap:4px 8px;align-items:center;justify-content:start;
+  padding:3px 0;min-height:calc(var(--deck-row) - 1px);background:none;border:0;box-shadow:none;transform:none;
+}
+html[data-deck] #nb .nb-head:hover .nb-lane-t {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+html[data-deck] #nb .nb-lane:not(:has(.nb-cols)) .nb-head {grid-column:1/-1}
+html[data-deck] .nb .nb-name {gap:5px 9px}
+html[data-deck] .nb .nb-lane-t {font:var(--deck-label-style) var(--deck-label-weight) 17px/1.2 var(--deck-type);color:var(--ink);padding-right:3px}
+html[data-deck] .nb .nb-verdict {font:620 12px/1.2 var(--num-font);margin:0}
+html[data-deck] .nb .nb-lane .nb-rows {display:contents}
+html[data-deck] .nb .nb-cols {
+  grid-area:1/3/2/-1;display:grid;grid-template-columns:subgrid;align-items:center;
+  padding:3px 0;height:auto;min-height:0;column-gap:var(--gap);color:var(--ink-muted);font-size:12px;font-weight:630;
+}
+html[data-deck] .nb .nb-cols>span:nth-child(-n+2),html[data-deck] .nb .nb-k {display:none}
+html[data-deck] .nb .nb-cols .nb-c {white-space:normal;word-break:keep-all;line-height:1.18}
+html[data-deck] .deck-cap {justify-self:end;font-size:12px;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+html[data-deck] .nb .nb-row {
+  grid-column:1/-1;grid-template-columns:subgrid;column-gap:var(--gap);padding:0;min-height:var(--deck-row);min-width:0;
+}
+html[data-deck] .nb-row+.nb-row {border-top:1px solid var(--hairline)}
+html[data-deck] .nb .nb-acct {align-items:center;padding:0;min-height:26px;gap:6px;line-height:1.25;font-weight:700}
+html[data-deck] .nb .nb-acct:hover .nb-n {text-decoration:underline;text-underline-offset:3px}
+html[data-deck] .nb .nb-plan {display:inline;min-width:0;max-width:48%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:12px}
+html[data-deck] .nb .nb-role {display:flex;color:var(--ink-muted);font-size:12px;font-weight:550}
+html[data-deck] .nb-next {display:flex;align-items:center;gap:5px;color:var(--normal);font-size:12px;font-weight:730;background:none;padding:0}
+html[data-deck] .nb-next::before {content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+html[data-deck] .nb .nb-row .nb-n,html[data-deck] .nb .nb-row .nb-v {color:var(--ink);font-weight:720}
+html[data-deck] .nb .nb-row .nb-w.is-low .nb-v {color:var(--warning)}
+html[data-deck] .nb .nb-row .nb-w.is-out .nb-v {color:var(--danger)}
+html[data-deck] .nb .nb-row.is-off .nb-n {color:var(--ink-muted)}
+html[data-deck] .nb .nb-ws {display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:10px}
+html[data-deck] .nb .nb-w {grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 5px}
+html[data-deck] .nb .nb-v {font-size:14px;white-space:nowrap}
+html[data-deck] .nb .nb-ws .nb-r {display:block;color:var(--ink-muted);text-align:left;font-size:11.5px}
+html[data-deck] .nb .nb-rw {display:none}
+html[data-deck] .nb .nb-meter {height:5px}
+html[data-deck] .nb .nb-row .nb-fill {opacity:1}
+html[data-deck] .nb .nb-act {display:flex;gap:5px;grid-column:-2;grid-row:1}
+html[data-deck] .nb .nb-tog {min-width:38px;height:27px;padding:0 8px;border:1px solid var(--hairline);border-radius:min(6px,var(--deck-radius));font-weight:670;color:var(--ink-muted);font-size:12px}
+html[data-deck] .nb-row .nb-tog:hover {color:var(--accent);border-color:var(--accent);background:var(--surface-hover)}
+html[data-deck] .nb.is-plain .nb-note {grid-column:3/-1;padding:0 0 4px;font-size:11.5px;line-height:1.2}
+html[data-deck] .nb .nb-note:empty {display:none}
+html[data-deck] .nb .nb-note>span {white-space:normal;word-break:keep-all}
+html[data-deck] #mx-note:not(:empty),html[data-deck] .nb-board>.empty {padding:12px;border-radius:var(--deck-radius);background:var(--surface-raised)}
+
+/* 7일 축과 각 계정 그래프는 같은 열을 쓴다. */
+html[data-deck] .nb:not(.is-plain) :is(.nb-lane,.nb-bar-row) {
+  --columns:clamp(118px,13cqw,180px) 67px minmax(280px,30%) minmax(0,1fr) 96px;
+  grid-template-columns:var(--columns);
+}
+html[data-deck] .nb:not(.is-plain) .nb-bar-row {display:grid;flex:1 0 100%;height:22px;padding:0 11px;column-gap:10px;color:var(--deck-ink)}
+html[data-deck] #nb-axis {grid-column:4}
+html[data-deck] .nb .nb-band {grid-column:2}
+html[data-deck] .nb .nb-band>span {left:0!important;bottom:50%;transform:translateY(50%);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html[data-deck] .nb .nb-plot {grid-column:4;grid-row:1;margin:0}
+html[data-deck] .nb:not(.is-plain) .nb-row {min-height:43px}
+html[data-deck] .nb:not(.is-plain) .nb-head {padding-block:6px}
+html[data-deck] .nb:not(.is-plain) .nb-sub {white-space:normal}
+@container nb (min-width:860px) {
+  html[data-deck] .is-plain .nb-w:has(.nb-meter) {grid-template-columns:auto minmax(24px,1fr) auto;gap:5px}
+  html[data-deck] .is-plain .nb-w:has(.nb-meter) .nb-meter {grid-area:1/2}
+  html[data-deck] .is-plain .nb-w:has(.nb-meter) .nb-r {grid-area:1/3}
+}
+@container nb (min-width:760px) and (max-width:1199px) {
+  html[data-deck] .nb:not(.is-plain) .nb-ws:has(.nb-w:nth-child(4)) .nb-r {display:none}
+  html[data-deck] .nb:not(.is-plain) .nb-ws {gap:6px}
+}
+@container nb (max-width:819px) {
+  html[data-deck] .nb .nb-lane {--pad:10px;--gap:7px;--who:125px}
+  html[data-deck] .nb .nb-lane .nb-ws {gap:7px}
+  html[data-deck] .nb .nb-lane .nb-ws .nb-v {font-size:13px}
+}
+/* 좁은 화면에서는 한도 이름과 날짜를 각 수치에 붙인다. */
+@container nb (max-width:759px) {
+  html[data-deck] #nb .nb-lane {grid-template-columns:minmax(0,1fr) auto}
+  html[data-deck] #nb .nb-lane .nb-head {grid-column:1/-1;justify-content:space-between;min-height:36px}
+  html[data-deck] .nb .nb-cols,html[data-deck] .nb:not(.is-plain) .nb-bar-row {display:none}
+  html[data-deck] .nb .nb-row {grid-template-columns:minmax(0,1fr) auto auto;gap:5px 8px;padding-block:7px}
+  html[data-deck] .nb .nb-acct {align-items:center}
+  html[data-deck] .nb .nb-row .nb-ws {margin:0;grid-column:1/-1;grid-template-columns:repeat(min(4,var(--w)),minmax(0,1fr));gap:7px 14px}
+  html[data-deck] .nb .nb-row .nb-w[data-k]::before,html[data-deck] .nb .nb-row .nb-k {
+    content:attr(data-k);display:block;grid-column:1/-1;white-space:normal;line-height:1.2;color:var(--ink-muted);font-size:11px;word-break:keep-all;
+  }
+  html[data-deck] .nb .nb-row .nb-ws .nb-r {display:block;text-align:right}
+  html[data-deck] .nb .nb-row .nb-plot {grid-column:1/-1;grid-row:auto;height:32px}
+  html[data-deck] .nb.is-plain .nb-row .nb-note {grid-column:1/-1;margin:0;padding:1px 0;line-height:1.3}
+  html[data-deck] .nb .nb-row .nb-tog {min-width:40px;height:32px;padding:0 8px}
+  html[data-deck] .nb .nb-role {justify-self:end}
+  html[data-deck] .nb .nb-row .nb-act:empty {display:none}
+}
+@container nb (max-width:490px) {
+  html[data-deck] .nb .nb-bar h2 {display:none}
+  html[data-deck] .nb .nb-bar {justify-content:space-between;padding-inline:0}
+  html[data-deck] .nb .nb-row .nb-ws {grid-template-columns:repeat(min(2,var(--w)),minmax(0,1fr))}
+  html[data-deck] .nb .nb-row .nb-plan {display:none}
+}

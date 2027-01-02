@@ -116,7 +116,8 @@ class DotTests(OfflineDotTest):
     def test_dot_levels_and_62_only(self):
         self.configure()
         with dot._backend(self.home / "dot") as (hosted, _), patch.object(hosted, "Client") as factory:
-            self.assertEqual(set(hosted.MODELS.values()), {"gpt-6.2-astra"})
+            self.assertEqual(set(hosted.MODELS.values()),
+                             {"gpt-6.3-astra", "gpt-6.2-astra", "gpt-6-astra", "gpt-6.2-sol"})
             client = factory.return_value
             client.create.return_value = "thread"
             client.ask.return_value = "ok"
@@ -126,9 +127,16 @@ class DotTests(OfflineDotTest):
                     client.create.assert_called_with("gpt-6.2-astra")
                     client.ask.assert_called_with("thread", "prompt", "gpt-6.2-astra",
                                                   "medium" if level == "middle" else level)
+            for model in ("gpt-6.3-astra", "gpt-6-astra", "gpt-6.2-sol"):
+                with self.subTest(model=model):
+                    self.assertEqual(dot.generate("dot_astra", "prompt", "high", model=model), "ok")
+                    client.create.assert_called_with(model)
+                    client.ask.assert_called_with("thread", "prompt", model, "high")
             with self.assertRaises(LaneError):
                 dot.generate("dot_astra", "prompt", "persistent")
-            self.assertEqual(client.create.call_count, 7)
+            with self.assertRaises(LaneError):
+                dot.generate("dot_astra", "prompt", "high", model="gpt-9-unknown")
+            self.assertEqual(client.create.call_count, 10)
 
 
 class VendorTest(OfflineDotTest):

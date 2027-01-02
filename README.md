@@ -5,13 +5,16 @@ Mac에서 Codex에 프로젝트 작업을 맡기거나 ChatGPT에서 자료 분�
 - **[Mac Codex에서 코딩·생성 워커 사용](docs/codex-workers.md)** — `codex-workers` 전용 stdio로 Dot GPT-6.2 Astra 또는 DeepSeek에 일을 맡깁니다. 실제 Codex CLI가 지정한 프로젝트에서 명령·패치·이미지 확인을 담당합니다. 작업 진행, 변경 파일, diff, 명령 결과를 조회하고 같은 워커로 이어갑니다. 별도 Codex CLI가 필요합니다.
 - **[ChatGPT에서 멀티모달 위임](docs/multimodal.md)** — `http` 또는 기존 `stdio`로 첨부를 전송합니다. Dot 최대 네 명에게 공통·개별 자료를 나눠 주고 같은 작업자에게 수정본을 보낼 수 있습니다. 프로젝트 파일 접근·셸 실행 권한은 없습니다.
 
-## 맥의 ChatGPT 앱에 한 번에 연결하기
+## 맥의 ChatGPT 앱에 한 번에 연결하기 (세션 모델 + MCP + 로컬 대시보드)
 
-Apple Silicon 맥에 **새 로컬 대화를 지원하는 ChatGPT**가 설치되어 있다면 [터미널 설치 코드](scripts/install-chatgpt-mac.sh) 전체를 복사해 터미널에 한 번 붙여 넣고 실행하세요. Git, Homebrew, 시스템 Python, 별도 Codex CLI나 관리자 암호가 필요하지 않습니다. ChatGPT 설정 화면을 열거나 HTTP 서버를 띄울 필요도 없습니다.
+Apple Silicon 맥에 **새 로컬 대화를 지원하는 ChatGPT**가 설치되어 있다면 [터미널 설치 코드](scripts/install-chatgpt-mac.sh) 전체를 복사해 터미널에 한 번 붙여 넣고 실행하세요. Git, Homebrew, 시스템 Python, 별도 Codex CLI나 관리자 암호가 필요하지 않습니다. 구버전(`0800b1c`)에서 실행하면 기존 로그인과 상태 폴더를 보존한 채 바로 패치됩니다.
 
-설치기는 전용 Python과 고정 버전의 브릿지를 확인하고, 도구 7개를 찾고 `bridge_status` 응답을 받은 뒤 같은 Mac의 [로컬 MCP 설정](https://learn.chatgpt.com/docs/extend/mcp)에 `codex-bridge`를 등록합니다. [새 로컬 대화](https://learn.chatgpt.com/docs/reference/commands)에 확인 문장을 채웁니다. 문장은 자동 전송되지 않습니다. 실제 대화에서 확인하려면 전송하세요.
+설치기는 전용 Python과 고정 버전의 브릿지를 확인하고, MCP 도구 7개·세션 모델 공급자(`127.0.0.1:8766`)·8개 모델 카탈로그·7개 테마 로컬 대시보드를 모두 검증한 뒤 같은 Mac의 [로컬 MCP·공급자 설정](https://learn.chatgpt.com/docs/extend/mcp)에 `codex-bridge`를 등록하고 LaunchAgent를 활성화합니다.
 
-이 설정은 로컬 Codex 호스트를 공유하는 클라이언트에 적용됩니다. 웹·클라우드 대화에 플러그인을 등록하지 않습니다. Dot 로그인과 유료 사용은 별도입니다. [설치 위치·설정 보존·문제 해결](docs/macos.md#chatgpt-앱-자동-등록)
+- **ChatGPT 맥 앱에서 세션 모델로 선택하기**: 앱의 **Settings → Model Providers → Codex Bridge**로 전환한 뒤 새 로컬 대화를 열면 모델 선택기에서 **Dot(GPT-6.3/6.2/6 Astra, GPT-6.2 Sol)** 4종과 **DeepSeek(Auto·Free·OpenDesign Go·OpenCode Go)** 4종을 세션 모델과 추론 수준별로 바로 고를 수 있습니다. 기본 OpenAI 공급자도 그대로 유지되어 언제든 돌아갈 수 있습니다.
+- **로컬 대시보드 (`http://127.0.0.1:8766/`)**: 설치 후 브라우저로 자동 열리며, 7개 스킨(`아케이드 · 핑크`, `메탈 · 다이얼`, `패널 · 옐로`, `펄 · 프리즘`, `모던 · 뉴트럴`, `모던 · 오로라`, `클래식`)과 밝음/어두움 모드를 그대로 지원합니다. 대시보드에서 OpenDesign Go·OpenCode Go 키 연결과 실응답 검증, 5시간·7일 크레딧 한도 페어링, Dot 로그인, 실시간 요청 활동을 바로 관리할 수 있습니다.
+
+이 설정은 로컬 Codex 호스트를 공유하는 클라이언트에 적용됩니다. 웹·클라우드 대화에 플러그인을 등록하지 않습니다. 유료 키 연결과 Dot 로그인은 선택 사항입니다. [설치 위치·설정 보존·문제 해결](docs/macos.md#chatgpt-앱-자동-등록)
 
 ## MacBook Air M2에서 수동으로 시작하기
 
@@ -49,8 +52,8 @@ cli="${BRIDGE_MCP_HOME:-$PWD/.bridge-state}/bin/opencode"
 
 | 대상 | `effort` 기본값 | 선택값 |
 | --- | --- | --- |
-| DeepSeek 자동·무료·OpenDesign Go | `max` | `low`, `high`, `max` |
-| Dot GPT-6.2 Astra 단일·병렬 | `middle` | `low`, `middle` 또는 `medium`, `high`, `xhigh`, `max`, `ultra` |
+| DeepSeek 자동·무료·OpenCode Go·OpenDesign Go | `max` | `low`, `high`, `max` |
+| Dot(GPT-6.3/6.2/6 Astra · GPT-6.2 Sol) 세션·MCP | `middle` | `low`, `middle` 또는 `medium`, `high`, `xhigh`, `max`, `ultra` |
 
 Dot의 `middle`은 요청할 때 `medium`으로 바뀝니다. DeepSeek는 자동 전환 후에도 같은 수준을 사용합니다. `bridge_result`의 `effort`는 서버가 요청한 값입니다. 제공자가 내부적으로 사용한 연산량을 측정하지는 않습니다.
 

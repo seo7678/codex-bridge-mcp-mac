@@ -17,8 +17,9 @@ from . import runner
 from .attachments import Files, InlineFiles, Indices, MAX_BYTES, MAX_FILES
 from .auth import protect, SCOPE
 from .errors import LaneError
-from .effort import DEEPSEEK_DEFAULT, DOT_DEFAULT, DeepSeekEffort, DotEffort, choices
+from .effort import DEEPSEEK_DEFAULT, DOT_DEFAULT, DeepSeekEffort, DotEffort, DotModel, choices
 from .jobs import AUTO, Jobs, INPUT, PARALLEL, TTL, error
+from .lane_keys import PAID_LANES
 from .runner import LANES, invoke
 
 Prompt = Annotated[str, Field(min_length=1, max_length=INPUT)]
@@ -37,10 +38,7 @@ SEND = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=
 
 class BridgeServer(MCPServer):
     async def call_tool(self, name, arguments, context=None):
-        # SDK 2.3 otherwise ignores undeclared arguments, e.g. a misspelled file_indices
-        # would share every private attachment with the entire batch.
         tool = next((t for t in await self.list_tools() if t.name == name), None)
-        # SDK pre_parse_json can turn a string "null" into an omitted assignment.
         lists = ("files", "inline_files", "file_indices", "session_ids", "paths")
         flags = ("confirm_paid", "allow_paid_files", "keep_session", "end_session", "image_tool", "write", "include_quota")
         if not tool or not isinstance(arguments, dict):
@@ -51,11 +49,15 @@ class BridgeServer(MCPServer):
                 or any(k in arguments and type(arguments[k]) is not bool for k in flags)
                 or "session_id" in arguments and not (isinstance(handle, str) and re.fullmatch(HANDLE_RE, handle))):
             return self._bad_arguments()
+        # Validate literal model IDs before SDK JSON pre-parsing can turn a
+        # string such as "null" into the omitted/default model.
+        if "model" in arguments and arguments["model"] is not None:
+            from .effort import DOT_MODELS
+            if arguments["model"] not in DOT_MODELS:
+                return self._bad_arguments()
         try:
             return await super().call_tool(name, arguments, context)
         except ToolError:
-            # The SDK's generated outer argument model includes raw input in validation
-            # errors, even when nested models hide it. Never echo a signed URL or data.
             return self._bad_arguments()
 
     @staticmethod
@@ -74,7 +76,6 @@ async def check(lane):
 async def status(*, include_quota=False):
     lanes = dict(zip(LANES, await asyncio.gather(*(check(lane) for lane in LANES))))
     if include_quota:
-        # Quota authorization is independent of paid inference permission.
         try:
             billing = await asyncio.to_thread(runner.quota)
         except LaneError:
@@ -113,7 +114,7 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
             "Use inline_files for client-supplied base64 only; do not invent file references. "
             "Never substitute a summary for requested attachments. Mark sampled video and audio transcripts as derived. "
             "For DeepSeek use deepseek_auto by default; use deepseek_free if the user requests free only. "
-            "Default DeepSeek effort is max. Dot uses GPT-6.2 Astra only, default middle (medium). "
+            "Default DeepSeek effort is max. Dot defaults to GPT-6.2 Astra and middle (medium) effort. "
             "For follow-ups, set keep_session on the first request; pass the returned session_id to the same tool "
             "(a parallel Dot worker can continue via dot_astra). Set end_session on the final follow-up. "
             "Never retry or switch tools yourself. Report provider and fallback_reason. "
@@ -128,13 +129,12 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
     async def bridge_status(include_quota: StrictBool = False) -> dict:
         """Check local configuration. Set include_quota only for requested OpenDesign workspace
         usage, remaining credits, limits, resets and expiry (UTC). No sign-in or model calls."""
-        # Never share a billing response with a concurrent default/offline request.
         if include_quota not in in_flight:
             in_flight[include_quota] = asyncio.create_task(check_status(include_quota))
         lanes = await asyncio.shield(in_flight[include_quota])
         return {"lanes": lanes, "effort": choices(), "deepseek_auto": {
-                    "order": ["opencode_free", "opendesign_go"],
-                    "fallback_enabled": lanes["opendesign_go"]["configured"]},
+                    "order": ["opencode_free", *PAID_LANES],
+                    "fallback_enabled": any(lanes[lane]["configured"] for lane in PAID_LANES)},
                 "in_use": jobs.running, "max_parallel": PARALLEL, "retention_seconds": TTL,
                 "attachments": {"max_files": MAX_FILES, "max_total_bytes": MAX_BYTES,
                                 "inputs": ["files", "inline_files"],
@@ -154,9 +154,10 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
                             files: Files = [], inline_files: InlineFiles = [],
                             keep_session: StrictBool = False, session_id: Handle | None = None,
                             end_session: StrictBool = False, allow_paid_files: StrictBool = False) -> dict:
-        """Try OpenCode Free first. Eligible pre-start failures can switch once to enabled paid
-        OpenDesign Go. Files require explicit user approval for allow_paid_files. Sessions stay
-        on their original provider. Poll bridge_result."""
+        """Use OpenCode Free first. A confirmed eligible refusal or active Free quota cooldown
+        permits configured OpenCode Go, then configured OpenDesign Go. Set allow_paid_files
+        only with explicit approval to send the files to the eligible paid providers.
+        Sessions stay on their original provider. Poll bridge_result."""
         return await single(AUTO, prompt, effort, files, inline_files, keep_session, session_id,
                             end_session, allow_paid_files)
 
@@ -182,35 +183,38 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
         return await single("opendesign_go", prompt, effort, files, inline_files,
                             keep_session, session_id, end_session)
 
-    @server.tool(annotations=SEND, meta=submit_meta, title="Dot · GPT-6.2 Astra")
+    @server.tool(annotations=SEND, meta=submit_meta, title="Dot · 단일 워커")
     async def dot_astra(prompt: Prompt, effort: DotEffort = DOT_DEFAULT,
                         files: Files = [], inline_files: InlineFiles = [],
                         keep_session: StrictBool = False, session_id: Handle | None = None,
-                        end_session: StrictBool = False, image_tool: StrictBool = False) -> dict:
-        """Send a question and optional files to a hosted Dot GPT-6.2 Astra worker. Uses account quota.
-        Set keep_session for follow-ups or pass a previous session_id. At creation image_tool enables
-        read-only recall of this turn's assigned images by index. Poll bridge_result."""
+                        end_session: StrictBool = False, image_tool: StrictBool = False,
+                        model: DotModel | None = None) -> dict:
+        """Send a question and optional files to hosted Dot. New threads default to GPT-6.2 Astra.
+        Follow-ups inherit their thread's model. Uses account quota. At creation image_tool
+        enables read-only recall of this turn's assigned images by index. Poll bridge_result."""
         return await jobs.start("dot_astra", [prompt], effort, files=files, inline_files=inline_files,
                                 keep_session=keep_session, session_ids=[session_id] if session_id else None,
-                                end_session=end_session, image_tool=image_tool)
+                                end_session=end_session, image_tool=image_tool, model=model)
 
-    @server.tool(annotations=SEND, meta=submit_meta, title="Dot · GPT-6.2 Astra 2~4개 병렬")
+    @server.tool(annotations=SEND, meta=submit_meta, title="Dot · 워커 2~4개 병렬")
     async def dot_astra_parallel(
         prompts: Annotated[list[Prompt], Field(min_length=2, max_length=4)],
         effort: DotEffort | Annotated[list[DotEffort], Field(min_length=2, max_length=4)] = DOT_DEFAULT,
         files: Files = [], inline_files: InlineFiles = [], file_indices: Indices | None = None,
         keep_session: StrictBool = False,
         session_ids: Annotated[list[Handle], Field(min_length=2, max_length=4)] | None = None,
-        end_session: StrictBool = False, image_tool: StrictBool = False,
+        end_session: StrictBool = False, image_tool: StrictBool = False, model: DotModel | None = None,
     ) -> dict:
         """Submit 2–4 independent Dot questions only when requested, one thread per question.
         Files default to all shared. For private assignments supply one zero-based index list per
         question (files first, then inline_files), e.g. [[0,1],[0,2]]. Use [] for no files on a worker.
         At creation image_tool enables per-worker, current-turn image recall by index only.
-        Effort may be shared or per question. Job and optional session IDs follow input order."""
+        Effort may be shared or per question. Omit model to inherit each existing thread's model.
+        Job and optional session IDs follow input order."""
         return await jobs.start("dot_astra", prompts, effort, files=files, inline_files=inline_files,
                                 file_indices=file_indices, keep_session=keep_session,
-                                session_ids=session_ids, end_session=end_session, image_tool=image_tool)
+                                session_ids=session_ids, end_session=end_session, image_tool=image_tool,
+                                model=model)
 
     @server.tool(annotations=READ, meta=meta, title="작업 결과 조회")
     async def bridge_result(job_id: Handle, wait_seconds: PollTime = 10, offset: Offset = 0,
@@ -220,7 +224,6 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
         result = await jobs.result(job_id, offset, wait_seconds, output=output)
         if isinstance(result, CallToolResult):
             return result
-        # Preserve the SDK 2.3 bare-dict wire format for existing text clients.
         return CallToolResult(content=[TextContent(type="text", text=json.dumps(result, ensure_ascii=False, indent=2))])
 
     return server
@@ -228,7 +231,6 @@ def create_server(*, oauth=False, archive_grace: float = 2.0):
 
 def http_app():
     server = create_server(oauth="BRIDGE_PUBLIC_URL" in os.environ)
-    # Large uploads travel as scoped file references, not base64 in HTTP requests.
     return protect(server.streamable_http_app(
         streamable_http_path="/mcp", stateless_http=True, json_response=True,
         max_request_body_size=1048576,

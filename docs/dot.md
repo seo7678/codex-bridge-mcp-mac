@@ -1,6 +1,6 @@
-# Dot GPT-6.2 Astra
+# Dot 모델 (GPT-6.3/6.2/6 Astra · GPT-6.2 Sol)
 
-`dot_astra`는 기본적으로 새 Dot 스레드에 한 건의 질문과 선택한 첨부를 보냅니다. 모든 스레드는 `gpt-6.2-astra`로 생성합니다. 추론 수준은 `low`, `medium`, `high`, `xhigh`, `max`, `ultra` 중에서 선택할 수 있습니다. 기본값 `middle`은 `medium`과 같습니다. `dot_astra_parallel`에는 수준 하나 또는 2~4개 질문 순서에 맞춘 목록을 지정할 수 있습니다. [첨부·후속 질문 예시](multimodal.md)처럼 `keep_session`으로 시작한 경우에만 같은 스레드를 이어갈 수 있습니다. 로컬 경로를 읽거나 앱에 연결하지 않습니다. `image_tool`은 해당 작업자에게 이번 턴에 배정한 이미지만 번호로 다시 요청할 수 있게 합니다.
+ChatGPT 맥 앱 세션 모델 공급자에서는 **Dot GPT-6.3 Astra (`bridge-dot-gpt-6.3-astra`)**, **Dot GPT-6.2 Astra (`bridge-dot-gpt-6.2-astra`)**, **Dot GPT-6 Astra (`bridge-dot-gpt-6-astra`)**, **Dot GPT-6.2 Sol (`bridge-dot-gpt-6.2-sol`)** 4종을 선택할 수 있습니다. MCP 도구 `dot_astra`·`dot_astra_parallel`은 기존 호환성을 유지해 기본 모델로 `gpt-6.2-astra`를 사용합니다. 추론 수준은 `low`, `medium`, `high`, `xhigh`, `max`, `ultra` 중에서 선택할 수 있으며 기본값 `middle`은 `medium`으로 전송됩니다. 로컬 대시보드(`http://127.0.0.1:8766/`)의 **Dot** 탭에서도 로그인·재인증을 바로 진행할 수 있습니다.
 
 Dot 호출은 원본 브릿지의 Hosted Dot 클라이언트를 사용합니다. 제공자의 공개 API로 호환성이 보장되는 기능은 아니며, 계정 권한이나 원격 서비스 변경에 따라 호출이 거절될 수 있습니다.
 

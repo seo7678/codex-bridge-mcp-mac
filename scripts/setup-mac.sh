@@ -113,8 +113,8 @@ else
 fi
 
 .venv/bin/python -I -c 'import platform, sys; print(sys.executable, platform.python_version(), platform.machine())'
-.venv/bin/python -E -s -m pip install --disable-pip-version-check -r requirements.txt
-.venv/bin/python -E -s -m pip check
+.venv/bin/python -I -m pip install --disable-pip-version-check -r requirements.txt
+.venv/bin/python -I -m pip check
 .venv/bin/python -I -X utf8 -B scripts/install_macos_cli.py
 bash scripts/bridge-mac.sh doctor
 echo "설치 완료. 시작 명령은 bash scripts/bridge-mac.sh http 입니다."

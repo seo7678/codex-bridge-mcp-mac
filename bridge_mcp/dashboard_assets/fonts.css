@@ -1,0 +1,32 @@
+/* 각 스킨에서 실제 사용하는 서체만 같은 브릿지에서 가져온다. */
+@font-face {
+  font-family: 'Bridge Touch';
+  src: url('/dashboard-outfit.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bridge Dial';
+  src: url('/dashboard-cinzel.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bridge Knit';
+  src: url('/dashboard-nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bridge Sans';
+  src: url('/dashboard-pretendard.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bridge Display';
+  src: url('/dashboard-exo2-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}

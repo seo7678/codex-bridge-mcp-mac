@@ -37,6 +37,10 @@ BRIDGE_PYTHON=/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 
 
 | 작업 | 명령 |
 | --- | --- |
+| 로컬 대시보드 열기 (7개 스킨) | `bash scripts/bridge-mac.sh dashboard` |
+| ChatGPT 맥 앱 MCP·세션 공급자 등록 | `bash scripts/bridge-mac.sh register-chatgpt` |
+| 세션 공급자 상태 · 중지 | `bash scripts/bridge-mac.sh provider-status` · `provider-stop` |
+| OpenDesign Go · OpenCode Go 키 연결 | `bash scripts/bridge-mac.sh opendesign-key` · `opencode-go-key` |
 | 설치 상태 진단 | `bash scripts/bridge-mac.sh doctor` |
 | 계정 및 추론 설정 확인 | `bash scripts/bridge-mac.sh status` |
 | [OpenDesign 한도 연결](deepseek.md#opendesign-go-한도-조회) | `bash scripts/bridge-mac.sh quota-login` |

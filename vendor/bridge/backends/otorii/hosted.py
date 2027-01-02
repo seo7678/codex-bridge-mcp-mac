@@ -29,7 +29,8 @@ PREFIX = '/oaiproto.codex_app_server_backend.ThreadService/'
 HEADERS = {'X-OpenAI-Product-Sku': 'codex', 'originator': 'Codex Desktop',
            'User-Agent': 'Codex Desktop/26.1209.2770.0 (Windows; x86_64)',
            'Content-Type': 'application/json', 'Accept': 'application/json', 'Accept-Encoding': 'identity'}
-MODELS = {'astra': 'gpt-6.2-astra', 'astra-6.2': 'gpt-6.2-astra'}
+MODELS = {'sol': 'gpt-6.2-sol', 'astra': 'gpt-6.3-astra', 'astra-6.3': 'gpt-6.3-astra',
+          'astra-6.2': 'gpt-6.2-astra', 'astra-6': 'gpt-6-astra'}
 EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max', 'ultra')
 DEFAULT_MODEL, DEFAULT_EFFORT = 'astra', 'medium'
 RUNNING = ('TURN_STATUS_IN_PROGRESS', 'IN_PROGRESS', 'TURN_STATUS_QUEUED', 'QUEUED', None)

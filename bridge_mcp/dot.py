@@ -9,7 +9,7 @@ import stat
 
 from . import tls
 from .errors import LaneError
-from .effort import DOT_MODEL as MODEL, normalize
+from .effort import DOT_MODEL as MODEL, normalize, normalize_dot_model
 
 _LOGIN = "MCP 전용 Dot 로그인이 필요합니다. python -m bridge_mcp dot-login 을 실행하세요."
 _INVALID = ("invalid_credentials", "Dot 로그인 파일 또는 계정 고정이 손상되었습니다.")
@@ -175,8 +175,10 @@ def _hosted():
 
 
 def _turn(lane: str, prompt: str | list[dict], effort: str | None, *,
-          keep_open: bool, thread_id: str | None = None, image_tool: bool = False) -> dict:
+          keep_open: bool, thread_id: str | None = None, image_tool: bool = False,
+          model: str | None = None) -> dict:
     _check_lane(lane)
+    target_model = normalize_dot_model(model)
     if type(image_tool) is not bool:
         raise LaneError("invalid_prompt", "이미지 도구 사용 여부를 확인하세요.")
     level = normalize(lane, effort)
@@ -192,34 +194,34 @@ def _turn(lane: str, prompt: str | list[dict], effort: str | None, *,
         else:
             client = hosted.Client()
         created = thread_id is None
-        thread = client.create(MODEL) if created else thread_id
+        thread = client.create(target_model) if created else thread_id
         archive = created
         try:
-            text = client.ask(thread, prepared, MODEL, level)
+            text = client.ask(thread, prepared, target_model, level)
             if not isinstance(text, str) or not text.strip():
                 raise LaneError(*_INCOMPLETE)
             if len(text) > 256000:
                 raise LaneError("answer_limit", "답변이 256,000자를 초과했습니다.")
-            text.encode("utf-8")  # Never leave a new thread open with an undeliverable reply.
+            text.encode("utf-8")
             if keep_open:
                 archive = False
             return {"text": text, "thread_id": thread}
         finally:
-            # Only clean up threads created here. Never repeat a submitted turn.
             if archive:
                 with suppress(Exception):
                     client.archive(thread)
 
 
 def generate(lane: str, prompt: str | list[dict], effort: str | None = None, *,
-             image_tool: bool = False) -> str:
-    return _turn(lane, prompt, effort, keep_open=False, image_tool=image_tool)["text"]
+             image_tool: bool = False, model: str | None = None) -> str:
+    return _turn(lane, prompt, effort, keep_open=False, image_tool=image_tool, model=model)["text"]
 
 
 def generate_session(lane: str, prompt: str | list[dict], effort: str | None = None, *,
-                     thread_id: str | None = None, image_tool: bool = False) -> dict:
-    """The parent owns the hosted ID and keeps image_tool fixed for the session."""
-    return _turn(lane, prompt, effort, keep_open=True, thread_id=thread_id, image_tool=image_tool)
+                     thread_id: str | None = None, image_tool: bool = False,
+                     model: str | None = None) -> dict:
+    return _turn(lane, prompt, effort, keep_open=True, thread_id=thread_id,
+                 image_tool=image_tool, model=model)
 
 
 def close_session(thread_id: str) -> None:

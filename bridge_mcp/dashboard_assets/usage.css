@@ -1,0 +1,875 @@
+/* 사용량 탭. Its own file like legion.css: base.css tokens only, so every skin
+   restyles it for free, and the panel can be edited without touching base.css. */
+
+/* -- shared: a labelled number ----------------------------------------------- */
+
+#panel-usage .ua-acct {
+  min-width:0;
+  overflow:hidden;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:600;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+#panel-usage .ua-plan {
+  flex:none;
+  color:var(--ink-muted);
+  font-size:11.5px;
+  white-space:nowrap;
+}
+
+/* Codex Pro has no 5-hour window: said once, muted, in the burn card's head */
+#panel-usage .ua-nolimit {
+  flex:none;
+  color:var(--ink-muted);
+  font-size:11.5px;
+  white-space:nowrap;
+}
+
+#panel-usage .ua-stats,
+.ux-facts .ua-stats {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 28px;
+  min-width:0;
+}
+
+#panel-usage .ua-stat,
+.ux-facts .ua-stat {
+  display:grid;
+  justify-items:start;
+  gap:3px;
+  min-width:0;
+}
+
+#panel-usage .ua-l,
+.ux-facts .ua-l {
+  color:var(--ink-muted);
+  font-size:11.5px;
+  white-space:nowrap;
+}
+
+#panel-usage .ua-v,
+.ux-facts .ua-v {
+  color:var(--ink);
+  font-family:var(--num-font);
+  font-size:17px;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
+#panel-usage .ua-u,
+.ux-facts .ua-u {
+  margin-left:2px;
+  color:var(--ink-muted);
+  font-size:11.5px;
+  font-weight:500;
+}
+
+#panel-usage .ua-tag,
+.ux-facts .ua-tag {
+  margin-left:6px;
+  padding:0 6px;
+  border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--hairline);
+  color:var(--ink-muted);
+  font-size:10.5px;
+  font-weight:600;
+  vertical-align:2px;
+}
+
+#panel-usage .ua-stat.is-none .ua-v,
+.ux-facts .ua-stat.is-none .ua-v {
+  color:var(--ink-muted);
+  font-weight:500;
+}
+
+#panel-usage .ua-stat.is-low .ua-v,
+.ux-facts .ua-stat.is-low .ua-v {
+  color:var(--warning);
+}
+
+/* the floor is one account's: who takes over is said beside the label */
+#panel-usage .ua-next.is-warn { color:var(--warning); font-weight:600; }
+
+/* 바닥까지 vs 초기화: the one comparison that says whether the window holds */
+#panel-usage .ua-vs {
+  margin-left:8px;
+  padding:1px 8px;
+  border-radius:999px;
+  background:var(--normal-soft);
+  color:var(--normal);
+  font-size:11.5px;
+  font-weight:650;
+  line-height:16px;
+  vertical-align:2px;
+}
+
+#panel-usage .ua-vs.is-warn {
+  background:var(--warning-soft);
+  color:var(--warning);
+}
+
+#panel-usage .ua-vs.is-unknown {
+  background:none;
+  box-shadow:inset 0 0 0 1px var(--hairline);
+  color:var(--ink-muted);
+}
+
+#panel-usage .ua-empty {
+  display:block;
+  padding:14px 18px;
+  color:var(--ink-muted);
+  font-size:13px;
+}
+
+/* -- API 레버리지 -------------------------------------------------------------- */
+#panel-usage .lev-card {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 20px;
+  min-width:0;
+  padding:12px 18px 10px;
+}
+
+#panel-usage .lev-main {
+  display:grid;
+  flex:0 1 auto;
+  gap:10px;
+  min-width:0;
+}
+
+#panel-usage .lev-main .ua-stats {
+  column-gap:20px;
+}
+
+#panel-usage .lev-big {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 12px;
+  font-family:var(--num-font);
+  font-variant-numeric:tabular-nums;
+}
+
+#panel-usage .lev-v {
+  color:var(--ink);
+  font-size:40px;
+  font-weight:650;
+  line-height:1;
+  letter-spacing:-.035em;
+}
+
+#panel-usage .lev-u {
+  margin-left:-8px;
+  color:var(--ink-muted);
+  font-size:16px;
+  font-weight:600;
+}
+
+#panel-usage .lev-delta {
+  align-self:center;
+  padding:2px 9px;
+  border-radius:999px;
+  background:var(--normal-soft);
+  color:var(--normal);
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+}
+
+#panel-usage .lev-delta.is-down {
+  background:var(--warning-soft);
+  color:var(--warning);
+}
+
+/* the daily line: raw days light, the 3-day smoothing bold on top */
+#panel-usage .lev-chart {
+  display:flex;
+  flex:1 1 220px;
+  flex-direction:column;
+  align-self:stretch;
+  min-width:0;
+  container-type:inline-size;
+}
+
+#panel-usage .lev-key {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:0 10px;
+  padding-right:12px;
+  color:var(--ink-muted);
+  font-size:11px;
+}
+
+#panel-usage .lev-key>span {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+#panel-usage .lev-key>span::before {
+  width:14px;
+  height:0;
+  border-top:2.4px solid var(--lane-color);
+  content:'';
+}
+
+#panel-usage .lev-key>.lev-key-base::before {
+  border-top:1px dashed var(--ink-faint);
+}
+
+#panel-usage .lev-key>.lev-key-gap { color:var(--warning); }
+#panel-usage .lev-key>.lev-key-gap::before {
+  border-top:1.6px dotted var(--lane-color);
+}
+
+#panel-usage .lev-key>.lev-key-raw::before {
+  border-top-width:1.2px;
+  opacity:.5;
+}
+
+/* the plot takes the card's height: 88px and 6:1 at the least, 240px at most;
+   its box never depends on the drawing (contain), so a redraw cannot grow it */
+#panel-usage .lev-plot {
+  flex:1 1 0;
+  min-height:max(88px,calc(100cqi / 6));
+  max-height:240px;
+  contain:size;
+}
+
+.lev-line { fill:none; stroke:var(--lane-color); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.lev-raw { fill:none; stroke:var(--lane-color); stroke-width:1.2; stroke-linejoin:round; opacity:.45; }
+/* no record, or one PC's records missing, between the two days: dotted; that day's point hollow */
+.lev-line.is-loose { stroke-width:2; stroke-dasharray:1 4; }
+.lev-raw.is-loose { stroke-dasharray:1 3; }
+.lev-dot { fill:var(--lane-color); stroke:var(--surface-raised); stroke-width:1.5; }
+.lev-dot.is-raw { opacity:.55; stroke-width:1; }
+.lev-dot.is-down { fill:var(--warning); }
+.lev-dot.is-part { fill:var(--surface-raised); stroke:var(--lane-color); stroke-width:1.4; opacity:1; }
+.lev-base { stroke:var(--ink-faint); stroke-width:1; stroke-dasharray:4 4; }
+.lev-last { paint-order:stroke; stroke:var(--surface-raised); stroke-width:3px; fill:var(--ink); font-size:11.5px; font-weight:650; font-variant-numeric:tabular-nums; }
+
+/* an account without a multiple: the reason, in the card's place */
+#panel-usage .lev-skip {
+  display:grid;
+  gap:4px;
+  padding:14px 18px;
+  color:var(--ink-muted);
+  font-size:12.5px;
+  text-align:center;
+}
+
+#panel-usage .lev-skip-l {
+  color:var(--ink-muted);
+  font-size:14px;
+  font-weight:650;
+}
+
+/* -- 소모 예측 ----------------------------------------------------------------- */
+#panel-usage .ua-card {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+  padding:12px 18px 8px;
+  container-type:inline-size;
+}
+
+/* PC별 몫: one line under the stats, a stacked bar per window; this PC in the
+   lane colour, the others in lighter steps of it (data-rank 0-3) */
+#panel-usage .ua-share {
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  min-width:0;
+}
+
+#panel-usage .ua-share-wins {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 24px;
+  min-width:0;
+}
+
+#panel-usage .ua-share-h {
+  color:var(--ink-muted);
+  font-weight:600;
+}
+
+#panel-usage .ua-share-row {
+  display:grid;
+  grid-template-columns:auto 96px minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+}
+
+#panel-usage .ua-share-bar {
+  display:flex;
+  gap:2px;
+  height:8px;
+  overflow:hidden;
+  border-radius:999px;
+}
+
+#panel-usage .ua-share-bar.is-none {
+  background:color-mix(in srgb,var(--track) 60%,transparent);
+}
+
+#panel-usage .ua-share-seg {
+  flex-basis:0;
+  min-width:3px;
+}
+
+#panel-usage .ua-share-key {
+  display:flex;
+  flex-wrap:wrap;
+  gap:2px 12px;
+  min-width:0;
+  font-size:12px;
+  white-space:nowrap;
+}
+
+#panel-usage .ua-share-i {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+#panel-usage .ua-share-i::before {
+  width:8px;
+  height:8px;
+  border-radius:2px;
+  content:'';
+}
+
+#panel-usage .ua-share-seg[data-rank='0'],
+#panel-usage .ua-share-i[data-rank='0']::before { background:var(--lane-color); }
+#panel-usage .ua-share-seg[data-rank='1'],
+#panel-usage .ua-share-i[data-rank='1']::before { background:color-mix(in srgb,var(--lane-color) 45%,var(--surface-raised)); }
+#panel-usage .ua-share-seg[data-rank='2'],
+#panel-usage .ua-share-i[data-rank='2']::before { background:color-mix(in srgb,var(--lane-color) 22%,var(--surface-raised)); }
+#panel-usage .ua-share-seg[data-rank='3'],
+#panel-usage .ua-share-i[data-rank='3']::before { background:var(--ink-faint); }
+
+#panel-usage .ua-share-pc {
+  color:var(--ink-muted);
+}
+
+#panel-usage .ua-share-v {
+  color:var(--ink);
+  font-family:var(--num-font);
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
+
+#panel-usage .ua-share-till { color:var(--warning); font-size:11px; }
+
+@container (max-width:480px) {
+  #panel-usage .ua-share-row { grid-template-columns:auto minmax(96px,1fr); }
+  #panel-usage .ua-share-wins { flex:1 1 0; }
+  #panel-usage .ua-share-key { grid-column:1 / -1; }
+}
+
+#panel-usage .ua-share-none {
+  color:var(--ink-muted);
+}
+
+/* the 24h line: 5h solid with its area, weekly dashed, the current values
+   at the line end in a gutter of their own */
+#panel-usage .ua-plot {
+  position:relative;
+  flex:1 1 0;
+  min-height:max(88px,calc((100cqi - 54px) / 6));
+  max-height:320px;
+  padding-right:54px;
+  padding-left:34px;
+  contain:size;
+}
+
+#panel-usage .ua-plot .trend-svg {
+  width:100%;
+  height:100%;
+  margin:0;
+}
+
+/* the hovered time: a hairline across the plot, the time and both values beside it */
+#panel-usage .ua-plot .trend-cross {
+  stroke:var(--ink-faint);
+  stroke-width:1;
+  vector-effect:non-scaling-stroke;
+  pointer-events:none;
+}
+
+#panel-usage .ua-plot .usage-tip {
+  line-height:1.5;
+}
+
+#panel-usage .ua-plot:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:4px;
+}
+
+#panel-usage .ua-tick {
+  position:absolute;
+  left:0;
+  width:28px;
+  color:var(--ink-muted);
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  transform:translateY(-50%);
+}
+
+/* after the last record: held, not measured */
+#panel-usage .trend-line.is-hold { stroke-dasharray:1 4; }
+
+#panel-usage .ua-plot.is-none {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border-radius:8px;
+  background:color-mix(in srgb,var(--track) 40%,transparent);
+}
+
+#panel-usage .ua-none {
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+#panel-usage .ua-end {
+  position:absolute;
+  left:calc(100% - 50px);
+  color:var(--lane-color);
+  font-family:var(--num-font);
+  font-size:13px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  transform:translateY(-50%);
+}
+
+/* the weekly line and its value: the lane's hue pulled toward the ink so they read
+   as this lane's second window, dashed so they stay apart from the 5-hour line
+   (owner: "주간 가독성 개선 — 회색점선, 그거랑 숫자"; was ink-faint 1.3px / 12px) */
+#panel-usage .ua-end.is-week {
+  color:color-mix(in srgb, var(--lane-color) 60%, var(--ink));
+  font-size:13px;
+  font-weight:700;
+}
+
+#panel-usage .trend-line.is-week {
+  stroke:color-mix(in srgb, var(--lane-color) 60%, var(--ink));
+  stroke-dasharray:5 3;
+  stroke-width:2;
+}
+
+#panel-usage .ua-end.is-low {
+  color:var(--warning);
+}
+
+#panel-usage .ua-end.is-out {
+  color:var(--danger);
+}
+
+#panel-usage .ua-card .trend-axis {
+  margin:-4px 54px 0 34px;
+  color:var(--ink-muted);
+}
+
+/* -- 사용 통계 --------------------------------------------------------------- */
+#panel-usage .us-keys {
+  display:flex;
+  gap:12px;
+  margin-left:auto;
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+#panel-usage .us-key {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+
+#panel-usage .us-fig[hidden] { display:none; }
+/* a hairline left of and above each chart; the panel clips the outer ones */
+#panel-usage .us-fig {
+  min-width:0;
+  margin:0;
+  padding:10px 16px 6px;
+}
+
+#panel-usage .us-fig figcaption {
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  min-width:0;
+  margin-bottom:2px;
+}
+
+#panel-usage .us-fig figcaption strong {
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:650;
+  white-space:nowrap;
+}
+
+#panel-usage .us-now {
+  display:flex;
+  gap:12px;
+  margin-left:auto;
+  font-variant-numeric:tabular-nums;
+}
+
+#panel-usage .us-now-i {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+
+#panel-usage .us-now-v {
+  color:var(--ink);
+  font-family:var(--num-font);
+  font-size:13px;
+  font-weight:650;
+}
+
+.us-line { fill:none; stroke:var(--lane-color); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.us-dot { fill:var(--lane-color); stroke:var(--surface-raised); stroke-width:1.5; }
+.us-line.is-part, .ux-line.is-part { stroke-dasharray:1 4; }
+.us-dot.is-part { fill:var(--surface-raised); stroke:var(--lane-color); }
+.us-off-t { paint-order:stroke; stroke:var(--surface-raised); stroke-width:3px; fill:var(--ink); font-size:10.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+/* a value off the axis: a triangle on the plot edge, pointing the way the value lies */
+.us-off { fill:var(--lane-color); stroke:var(--surface-raised); stroke-width:1; }
+
+/* -- shared chart parts ------------------------------------------------------ */
+.usage-plot { position: relative; min-height:104px; }
+.usage-plot svg { display: block; overflow: visible; }
+.usage-none { display: flex; align-items: center; justify-content: center; min-height: 104px; margin: 0; font-size: 12px; color: var(--ink-muted); text-align: center; }
+
+.usage-more summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); padding: 4px 0; }
+.usage-more[open] summary { margin-bottom: 6px; }
+
+.usage-axis { fill: var(--ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.usage-grid { stroke: var(--hairline); stroke-width: 1; }
+.usage-base { stroke: var(--border); stroke-width: 1; }
+.usage-hit { fill: transparent; cursor: default; }
+
+.usage-tip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface-raised);
+  box-shadow: var(--panel-shadow);
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.usage-tip .when { color: var(--ink-muted); }
+
+.usage-table-wrap { overflow: auto; max-height: 260px; }
+.usage-table thead th { position: sticky; top: 0; background: var(--surface-raised); }
+.usage-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.usage-table th, .usage-table td { padding: 6px 8px; border-bottom: 1px solid var(--hairline); text-align: right; white-space: nowrap; }
+.usage-table th:nth-child(-n+2), .usage-table td:nth-child(-n+2) { text-align: left; }
+.usage-table th { color: var(--ink-muted); font-weight: 500; }
+
+/* -- 크게 보기: a 사용 통계 card opened in a modal dialog over the blurred page ------
+   The small cards keep their box; only the pointer, a faint hover tint and the focus ring say they open. */
+#panel-usage .us-fig[role=button] { cursor:zoom-in; }
+#panel-usage .us-fig[role=button]:hover { background:color-mix(in srgb,var(--ink) 3%,transparent); }
+#panel-usage .us-fig[role=button]:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+
+/* per-model shades inside a lane's hue family: 0 is the lane's busiest model (solid), 1 darker (dashed), 2 lighter
+   (short dashes), the folded rest muted and dotted -- checked with the dataviz palette validator against white */
+.ux-dlg {
+  --ux-claude0:#d15e00; --ux-claude1:#9e2e21; --ux-claude2:#e3a924;
+  --ux-codex0:#00968a; --ux-codex1:#046591; --ux-codex2:#5ac576;
+  width:min(1180px,calc(100vw - 48px));
+  max-width:none;
+  max-height:calc(100dvh - 40px);
+  margin:auto;
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:calc(var(--r) + 8px);
+  background:var(--surface-raised);
+  color:var(--ink);
+  box-shadow:0 24px 70px rgb(15 23 42 / .30),0 2px 8px rgb(15 23 42 / .12);
+  overflow:hidden;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme=light]) .ux-dlg {
+    --ux-claude0:#da6f19; --ux-claude1:#b24133; --ux-claude2:#e5b23f;
+    --ux-codex0:#00a79b; --ux-codex1:#2a78ac; --ux-codex2:#67d283;
+  }
+}
+:root[data-theme=dark] .ux-dlg {
+  --ux-claude0:#da6f19; --ux-claude1:#b24133; --ux-claude2:#e5b23f;
+  --ux-codex0:#00a79b; --ux-codex1:#2a78ac; --ux-codex2:#67d283;
+}
+.ux-dlg::backdrop {
+  background:rgb(15 23 42 / .34);
+  -webkit-backdrop-filter:blur(7px) saturate(.85);
+  backdrop-filter:blur(7px) saturate(.85);
+}
+.ux-dlg [data-lane=claude][data-shade="0"] { --ux-c:var(--ux-claude0); }
+.ux-dlg [data-lane=claude][data-shade="1"] { --ux-c:var(--ux-claude1); }
+.ux-dlg [data-lane=claude][data-shade="2"] { --ux-c:var(--ux-claude2); }
+.ux-dlg [data-lane=codex][data-shade="0"] { --ux-c:var(--ux-codex0); }
+.ux-dlg [data-lane=codex][data-shade="1"] { --ux-c:var(--ux-codex1); }
+.ux-dlg [data-lane=codex][data-shade="2"] { --ux-c:var(--ux-codex2); }
+.ux-dlg [data-shade=o] { --ux-c:color-mix(in srgb,var(--lane-color) 45%,var(--ink-muted)); }
+.ux-dlg [data-shade="1"] .ux-line { stroke-dasharray:9 4; }
+.ux-dlg [data-shade="2"] .ux-line { stroke-dasharray:3 3.5; }
+.ux-dlg [data-shade=o] .ux-line { stroke-dasharray:1 4; }
+/* 레인의 계정 평균 · 중앙값 선: 계정 선(레인 색)과 갈리게 잉크색, 평균 실선 · 중앙값 점쇄선 */
+.ux-dlg [data-agg] { --ux-c:color-mix(in srgb,var(--ink) 82%,var(--lane-color)); }
+.ux-dlg [data-agg=mid] .ux-line { stroke-dasharray:7 4; }
+
+.ux-box {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-sizing:border-box;
+  max-height:calc(100dvh - 40px);
+  padding:16px 20px 14px;
+  overflow:auto;
+}
+.ux-head { display:flex; align-items:flex-start; gap:16px; flex:none; }
+.ux-titles { flex:1 1 auto; min-width:0; }
+.ux-head h2 { margin:0; font-size:17px; font-weight:700; color:var(--ink); }
+.ux-sub { margin:3px 0 0; font-size:12px; color:var(--ink-muted); }
+.ux-views { display:inline-flex; flex:none; padding:2px; border:1px solid var(--border); border-radius:999px; }
+.ux-views[hidden] { display:none; }
+.ux-range { margin-right:-8px; }
+.ux-view { padding:4px 13px; border:0; border-radius:999px; background:none; color:var(--ink-muted); font:inherit; font-size:12.5px; cursor:pointer; }
+.ux-view[aria-pressed=true] { background:var(--ink); color:var(--surface-raised); font-weight:600; }
+.ux-close { flex:none; width:32px; height:32px; margin:-4px -6px 0 0; border:0; border-radius:8px; background:none; color:var(--ink-muted); font:inherit; font-size:22px; line-height:1; cursor:pointer; }
+.ux-close:hover { background:color-mix(in srgb,var(--ink) 8%,transparent); color:var(--ink); }
+.ux-note { flex:none; margin:0; padding:6px 10px; border-radius:var(--r); background:color-mix(in srgb,var(--ink) 5%,transparent); color:var(--ink-muted); font-size:12.5px; }
+
+.ux-legend { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:5px 6px; }
+.ux-key-lane { margin:0 2px 0 10px; color:var(--ink-muted); font-size:11.5px; font-weight:650; }
+.ux-key-lane:first-child { margin-left:0; }
+.ux-key { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 8px; border:1px solid var(--hairline); border-radius:999px; background:var(--surface-raised); color:var(--ink); font:inherit; font-size:12.5px; cursor:pointer; }
+.ux-key:hover { border-color:var(--border); }
+.ux-key[aria-pressed=false] { color:var(--ink-muted); text-decoration:line-through; opacity:.6; }
+.ux-key[aria-pressed=false] .ux-line { stroke:var(--ink-muted); }
+.ux-sw { display:block; flex:none; overflow:visible; }
+
+.ux-plot { flex:none; height:clamp(170px,40vh,440px); min-height:0; }
+.ux-plot>.usage-none { height:100%; }
+.ux-plot:focus-visible, .lx-plot:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ux-line { fill:none; stroke:var(--ux-c,var(--lane-color)); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.ux-dot { fill:var(--ux-c,var(--lane-color)); stroke:var(--surface-raised); stroke-width:2; }
+.ux-s { transition:opacity .12s; }
+/* minor series (under 5% of the lane's requests): thinner and faint, never setting the axis */
+.ux-s.is-minor .ux-line { stroke-width:1.5; opacity:.6; }
+.ux-s.is-minor .ux-dot { opacity:.75; }
+.ux-off { fill:var(--ux-c,var(--lane-color)); stroke:var(--surface-raised); stroke-width:1.2; }
+.ux-axis { flex:none; margin:-4px 0 0; color:var(--ink-muted); font-size:11.5px; }
+.ux-axis[hidden] { display:none; }
+.ux-plot.is-focus .ux-s:not(.is-on) { opacity:.14; }
+.ux-cross { stroke:var(--border); stroke-width:1; pointer-events:none; }
+.ux-plot .usage-tip { line-height:1.55; }
+.ux-plot .usage-tip>div { display:flex; align-items:center; gap:7px; }
+.ux-plot .usage-tip .ux-sw { width:18px; }
+
+.ux-table-wrap { flex:1 1 auto; min-height:90px; overflow:auto; border-top:1px solid var(--hairline); }
+.ux-table th:first-child, .ux-table td:first-child { text-align:left; }
+.ux-table th:nth-child(2), .ux-table td:nth-child(2) { text-align:right; }
+.ux-table td { padding:5px 10px; font-size:12.5px; color:var(--ink); }
+.ux-table th { padding:6px 10px; }
+.ux-table td:first-child { font-weight:600; }
+.ux-table td:first-child .ux-sw { display:inline-block; margin-right:8px; vertical-align:middle; }
+.ux-table tr.is-off td { color:var(--ink-muted); font-weight:400; }
+.ux-when { margin-left:6px; color:var(--ink-muted); font-size:11.5px; }
+.ux-small { margin-right:8px; padding:1px 7px; border-radius:999px; background:color-mix(in srgb,var(--ink) 7%,transparent); color:var(--ink-muted); font-size:11px; font-weight:500; }
+
+/* API 레버리지 크게 보기: the card opens the same dialog; its numbers in groups, static keys, a table per day */
+#panel-usage .lev-card[role=button] { cursor:zoom-in; border-radius:var(--r); }
+#panel-usage .lev-card[role=button]:hover { background:color-mix(in srgb,var(--ink) 3%,transparent); }
+#panel-usage .lev-card[role=button]:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+.ux-facts { display:flex; flex:none; flex-wrap:wrap; gap:12px 40px; padding:2px 0 4px; }
+.ux-facts[hidden] { display:none; }
+.ux-fact-g { display:grid; align-content:start; gap:6px; min-width:0; }
+.ux-fact-h { color:var(--ink-muted); font-size:11.5px; font-weight:650; }
+.ux-key-static { cursor:default; }
+.ux-key-static.is-raw .ux-line { stroke-width:1.2; opacity:.5; }
+.ux-key-static.is-gap { color:var(--warning); }
+.ux-key-static.is-gap .ux-line { stroke-width:2; stroke-dasharray:1 4; }
+.ux-key-static.is-base .ux-line { stroke:var(--ink-faint); stroke-width:1; stroke-dasharray:4 4; }
+.lev-table th:not(:first-child), .lev-table td:not(:first-child) { text-align:right; }
+.lev-table td.is-down { color:var(--warning); }
+.ux-table[hidden], .lev-table [hidden] { display:none; }
+
+/* API 레버리지 전체 계정 (owner 10-21 "클로드 gpt 통합 한도창 · 모든 계정"): pooled tiles, a small multiple per lane
+   on one y scale, a row per account. Text stays in ink; the account's shade rides only its swatch, line and spark. */
+.ux-back { flex:none; align-self:center; padding:5px 12px 5px 9px; border:1px solid var(--hairline); border-radius:999px; background:none; color:var(--ink); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+.ux-back:hover { border-color:var(--border); background:color-mix(in srgb,var(--ink) 5%,transparent); }
+.ux-back[hidden], .lx-sum[hidden], .lx-panels[hidden], .lx-wrap[hidden], .lx-foot[hidden], .ux-legend[hidden], .ux-plot[hidden], .ux-table-wrap[hidden], .ux-note[hidden] { display:none; }
+
+/* readability pass (owner 10-22 "가독성 너무 떨어지는데 전체적으로 크게 개선"): the overview reads at 13-14px, its
+   chart lines 2.6px, the dialog widens while the overview shows */
+.ux-dlg:has(.lx-sum:not([hidden])) { width:min(1320px,calc(100vw - 48px)); }
+.ux-dlg:has(.lx-sum:not([hidden])) .ux-box { gap:14px; padding:18px 24px 16px; }
+.ux-dlg:has(.lx-sum:not([hidden])) .ux-head h2 { font-size:19px; }
+.ux-dlg:has(.lx-sum:not([hidden])) .ux-sub { font-size:13px; }
+
+.lx-sum { display:grid; flex:none; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:12px; }
+.lx-tile { display:grid; align-content:start; gap:4px; min-width:0; padding:10px 16px 10px; border:1px solid var(--hairline); border-radius:calc(var(--r) + 4px); background:color-mix(in srgb,var(--ink) 2.5%,var(--surface-raised)); }
+.lx-tile[data-lane] { border-top:4px solid var(--lane-color); padding-top:7px; }
+.lx-plan-one { margin-left:4px; color:var(--ink-muted); font-weight:500; }
+.lx-plans { display:inline-flex; gap:2px; margin-left:8px; padding:2px; border:1px solid var(--border); border-radius:999px; }
+.lx-plan-c { padding:2px 12px; border-radius:999px; color:var(--ink-muted); font-size:13px; font-weight:500; }
+.lx-plan-c.is-on { background:var(--ink); color:var(--surface-raised); font-weight:650; }
+.lx-tile.is-switch { cursor:pointer; }
+.lx-tile.is-switch:hover { border-color:var(--border); background:color-mix(in srgb,var(--ink) 4.5%,var(--surface-raised)); }
+.lx-tile.is-switch:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.lx-exp-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-top:2px; padding-top:6px; border-top:1px solid var(--hairline); font-variant-numeric:tabular-nums; }
+.lx-exp-l { color:var(--ink-muted); font-size:13px; font-weight:650; }
+.lx-exp-v { color:var(--ink); font-family:var(--num-font); font-size:17px; font-weight:700; }
+.lx-exp-v.is-none { color:var(--ink-muted); font-weight:500; }
+.lx-exp-s { color:var(--ink-muted); font-size:13px; }
+.lx-exp-s.is-soon { padding:2px 10px; border-radius:8px; background:var(--warning-soft); color:var(--warning); font-weight:600; }
+.lx-th { display:inline-flex; align-items:center; gap:7px; min-height:28px; color:var(--ink); font-size:14.5px; font-weight:700; }
+.lx-big { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; font-family:var(--num-font); font-variant-numeric:tabular-nums; }
+.lx-v { color:var(--ink); font-size:30px; font-weight:700; line-height:1.05; letter-spacing:-.03em; }
+.lx-v.is-none { color:var(--ink-muted); }
+.lx-u { margin-left:-9px; color:var(--ink-muted); font-size:17px; font-weight:600; }
+.lx-delta { align-self:center; padding:2px 10px; border-radius:999px; background:var(--normal-soft); color:var(--normal); font-size:13px; font-weight:650; }
+.lx-delta.is-down { background:var(--warning-soft); color:var(--warning); }
+.lx-tsub { color:var(--ink-muted); font-size:13px; font-variant-numeric:tabular-nums; }
+.lx-pnote { color:var(--ink-muted); font-size:12.5px; }
+
+.lx-panels { display:grid; flex:none; grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr)); gap:12px; }
+.lx-panel { display:flex; flex-direction:column; gap:8px; min-width:0; padding:14px 16px 10px; border:1px solid var(--hairline); border-radius:calc(var(--r) + 4px); }
+.lx-panel[hidden] { display:none; }
+.lx-ph { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
+.lx-pn { display:inline-flex; align-items:center; gap:7px; color:var(--ink); font-size:15px; font-weight:700; }
+.lx-keys { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-left:auto; }
+.lx-kl { display:inline-flex; align-items:center; gap:6px; margin-left:10px; color:var(--ink); font-size:13px; font-weight:700; }
+.lx-kl:first-child { margin-left:0; }
+.lx-key { display:inline-flex; align-items:center; gap:6px; color:var(--ink-muted); font-size:13px; cursor:default; }
+.lx-plot { flex:none; height:clamp(260px,42vh,480px); min-height:0; contain:size; }
+.lx-panel[data-pane=both] .lx-plot { height:clamp(320px,54vh,620px); }
+.lx-plot>.usage-none { height:100%; }
+.lx-plot .usage-axis { font-size:12.5px; }
+.lx-plot .usage-tip { padding:8px 11px; font-size:13px; line-height:1.6; }
+.lx-plot .usage-tip>div { display:flex; align-items:center; gap:8px; }
+.lx-plot .usage-tip .ux-sw { width:20px; }
+.lx-s { transition:opacity .12s; }
+.lx-s .ux-line { stroke-width:2.8; }
+.lx-s.is-hi .ux-line { stroke-width:4; }
+.lx-s.is-thin .ux-line { opacity:.55; }
+/* 평균 · 중앙값이 있는 레인: 그 둘이 주인공(굵게), 계정 선은 얇고 옅은 맥락, 이름표도 한 단계 낮춘다 */
+.lx-agg[data-agg=avg] .ux-line { stroke-width:3.4; }
+.lx-agg[data-agg=mid] .ux-line { stroke-width:2.2; }
+.lx-s.is-ctx .ux-line { stroke-width:1.7; opacity:.5; }
+.lx-s.is-ctx .ux-dot { r:3px; opacity:.7; }
+.lx-s.is-ctx .lx-lead { opacity:.35; }
+.lx-s.is-ctx .lx-end { font-size:12.5px; }
+.lx-s.is-ctx .lx-end-v { fill:var(--ink-muted); font-weight:600; }
+.lx-panels.is-focus .lx-s.is-ctx.is-on .ux-line { stroke-width:2.8; opacity:1; }
+.lx-zero { stroke:var(--ink-muted); stroke-width:1.3; stroke-dasharray:6 5; opacity:.8; }
+.lx-zero-t { fill:var(--ink-muted); font-size:12.5px; }
+.lx-lead { stroke-dasharray:1 3; fill:none; stroke:var(--ux-c,var(--lane-color)); stroke-width:1.2; opacity:.6; }
+.lx-end { font-size:13.5px; font-variant-numeric:tabular-nums; }
+.lx-end-v { fill:var(--ink); font-weight:700; }
+
+.lx-end-n { fill:var(--ink-muted); }
+.lx-panels.is-focus .lx-s:not(.is-on) { opacity:.15; }
+
+.lx-wrap { flex:none; overflow-x:auto; }
+.lx-table td, .lx-table th { padding:10px 12px; text-align:right; vertical-align:middle; }
+.lx-table th:first-child, .lx-table td:first-child, .lx-table th:nth-child(6), .lx-table td:nth-child(6) { text-align:left; }
+.lx-table th:nth-child(3), .lx-table td:nth-child(3) { text-align:center; }
+.lx-table td { color:var(--ink); font-size:14px; }
+.lx-table thead th { padding-top:4px; background:var(--surface-raised); color:var(--ink-muted); font-size:12.5px; font-weight:600; }
+.lx-table tr.lx-lane th { padding:16px 12px 7px; border-bottom:1px solid var(--border); color:var(--ink); font-size:14.5px; font-weight:700; text-align:left; }
+.lx-table tr.lx-lane:first-child th { padding-top:8px; }
+.lx-table tr.lx-lane .lane-dot { display:inline-block; margin-right:8px; vertical-align:1px; }
+.lx-lane-n { color:var(--ink-muted); font-weight:500; }
+.lx-table td:first-child .ux-sw { display:inline-block; margin-right:10px; vertical-align:middle; }
+.lx-table tr.is-link { cursor:pointer; }
+.lx-table tr.is-link:hover td, .lx-table tr.is-on td { background:color-mix(in srgb,var(--ink) 4%,transparent); }
+.lx-table tr.is-link:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.lx-table tr.is-hi td:first-child { box-shadow:inset 4px 0 0 var(--lane-color); }
+.lx-name { font-size:15px; font-weight:700; }
+.lx-plan { margin-left:8px; color:var(--ink-muted); font-size:13px; }
+.lx-badge { margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--normal-soft); color:var(--normal); font-size:12px; font-weight:650; }
+.lx-mv { font-family:var(--num-font); font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.lx-mu { margin-left:1px; color:var(--ink-muted); font-size:13px; }
+.lx-md { display:inline-block; min-width:44px; margin-left:10px; color:var(--normal); font-size:13px; font-weight:650; font-variant-numeric:tabular-nums; text-align:left; }
+.lx-md.is-down { color:var(--warning); }
+.lx-table tr.is-thin .lx-mv { color:var(--ink-muted); font-weight:600; }
+.lx-none { color:var(--ink-muted); }
+.lx-spark { display:inline-block; overflow:visible; vertical-align:middle; }
+.lx-spark .ux-line { stroke-width:2; }
+.lx-spark .ux-dot { stroke-width:1.2; }
+.lx-q { display:grid; gap:5px; min-width:180px; }
+.lx-qi { display:grid; grid-template-columns:40px 1fr 42px; align-items:center; gap:8px; }
+.lx-ql { color:var(--ink-muted); font-size:12.5px; }
+.lx-qv { font-size:13px; font-weight:650; font-variant-numeric:tabular-nums; text-align:right; }
+.lx-bar { position:relative; height:8px; overflow:hidden; border-radius:999px; background:color-mix(in srgb,var(--ink) 9%,transparent); }
+.lx-bar>i { position:absolute; inset:0 auto 0 0; border-radius:inherit; background:var(--lane-color); }
+.lx-qi.is-low .lx-bar>i, .lx-qi.is-out .lx-bar>i { background:var(--warning); }
+.lx-qi.is-low .lx-qv, .lx-qi.is-out .lx-qv { color:var(--warning); }
+.lx-qi.is-none .lx-qv { color:var(--ink-muted); font-weight:500; }
+.lx-when { color:var(--ink-muted); font-size:13px; }
+.lx-exp { margin-left:10px; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+.lx-table td.is-soon .lx-exp { padding:2px 9px; border-radius:999px; background:var(--warning-soft); color:var(--warning); }
+.lx-table .ux-small { margin-right:8px; font-size:12px; }
+/* a lane tile: its pool on the left, the weekly list price (full and used) on the right, the remaining row under both */
+.lx-tile[data-lane] { grid-template-columns:minmax(0,1fr) auto; column-gap:24px; }
+.lx-tile[data-lane]>.lx-th, .lx-tile[data-lane]>.lx-big, .lx-tile[data-lane]>.lx-tsub { grid-column:1; }
+.lx-tile[data-lane]>.lx-exp-row { grid-column:1 / -1; }
+/* 오른쪽 환산 표: 이름 · 값(· 중앙값) · 요금이 칸에 맞춰 선다 */
+.lx-wk { display:grid; grid-column:2; grid-row:1 / span 3; grid-template-columns:auto auto auto; align-content:center; align-items:baseline; justify-content:start; gap:6px 16px; min-width:0; white-space:nowrap; padding-left:22px; border-left:1px solid var(--hairline); }
+.lx-wk.is-many { grid-template-columns:auto auto auto auto; }
+.lx-wk-c { color:var(--ink-muted); font-size:12px; font-weight:600; text-align:right; }
+.lx-wk-c:last-child { text-align:left; }
+.lx-wk-h { color:var(--ink-muted); font-size:13px; font-weight:650; }
+.lx-wk-v { color:var(--ink); font-family:var(--num-font); font-size:17px; font-weight:700; line-height:1.15; text-align:right; font-variant-numeric:tabular-nums; }
+.lx-wk-s { color:var(--ink-muted); font-size:12.5px; font-variant-numeric:tabular-nums; }
+@media (max-width:1000px) {
+  .lx-tile[data-lane] { grid-template-columns:minmax(0,1fr); }
+  .lx-wk { grid-column:1; grid-row:auto; padding:10px 0 0; border-left:0; border-top:1px solid var(--hairline); }
+}
+/* 오늘 집계 중: the day is off the lines until its ticks fill (levSettled) */
+.lx-pending { padding:2px 9px; border:1px dashed var(--border); border-radius:999px; color:var(--ink-muted); font-size:12px; }
+.lev-table tr.is-pending td { color:var(--ink-muted); font-style:italic; }
+.lx-foot { flex:none; margin:0; color:var(--ink-muted); font-size:12.5px; line-height:1.6; }
+
+/* phone: the dialog's title keeps a line of its own and the close button stays in reach */
+@media (max-width:640px) {
+  .ux-dlg, .ux-dlg:has(.lx-sum:not([hidden])) { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+  .ux-box, .ux-dlg:has(.lx-sum:not([hidden])) .ux-box { max-height:calc(100dvh - 16px); padding:14px 14px 12px; }
+  .ux-head { flex-wrap:wrap; gap:8px 12px; }
+  .ux-titles { flex:1 1 calc(100% - 52px); }
+  .ux-close { width:40px; height:40px; margin:-8px -8px 0 0; }
+  .ux-views { order:3; }
+  .ux-range { margin-right:0; }
+  .ux-view { padding:7px 13px; }
+  .ux-key:not(.ux-key-static) { padding-block:7px; }
+  .lx-tile, .lx-panel { padding-inline:12px; }
+  .lx-wk { gap:6px 10px; }
+  .lx-wk-v { font-size:15px; }
+  .lx-keys { margin-left:0; }
+  .lx-kl { margin-left:0; }
+  .ux-dlg .usage-tip { box-sizing:border-box; max-width:100%; white-space:normal; }
+}

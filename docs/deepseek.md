@@ -4,7 +4,7 @@
 
 ## 기본 도구 deepseek_auto
 
-질문 한 건마다 **OpenCode Free → OpenDesign Go** 순서로 처리한다. 무료 모델이 답하면 바로 종료한다. 무료 제공자가 답변을 시작하기 전에 아래 사유로 거절했고 유료 전환이 활성화되어 있을 때만, 원래 질문 전체를 OpenDesign Go에 한 번 보낸다. OpenCode 유료 서비스는 거치지 않는다.
+질문 한 건마다 **OpenCode Free → OpenCode Go(선택) → OpenDesign Go(선택)** 순서로 처리한다. 무료 모델이 답하면 바로 종료한다. 무료 제공자가 429 한도 초과(`free_quota`)를 반환하면 5분간 무료 쿨다운을 기록해 연속 요청의 지연을 줄인다. OpenDesign Go는 **텍스트 전용 대화에 Eco(`deepseek-v4.1-flash-eco-1214`)**, **이미지·첨부가 포함된 대화에 멀티모달(`deepseek-v4.1-flash-1214`)** 모델을 자동 선택한다.
 
 | 결과의 `fallback_reason` | 전환 조건 |
 | --- | --- |
@@ -24,18 +24,15 @@
 
 CLI의 완료 사유가 `stop`이고 보고 비용이 0일 때만 답변을 반환한다. `deepseek_free`는 한도 초과, 로컬 도구 요청, 시간 초과(120초), 비용 누락 또는 유료 응답이 발생하면 오류로 종료한다. 이 도구는 자동 전환 설정과 무관하게 무료 모델만 사용한다.
 
-## OpenDesign Go
+## OpenDesign Go 및 OpenCode Go 키 연결
 
-**비용이 발생할 수 있다.** Mac에서는 `bash scripts/bridge-mac.sh http --with-go`, Windows 가상환경에서는 `python -m bridge_mcp http --with-go`로 실행하고 키를 입력하면 해당 프로세스에서 자동 전환이 켜진다. 환경변수로 설정할 때는 서버 실행 전에 아래 두 값을 지정한다. `bridge_status`의 `deepseek_auto.fallback_enabled`가 `true`인지 확인한다. 키가 실제로 유효한지는 첫 유료 호출에서 확인된다.
+**비용이 발생할 수 있다.** 기본 설치 상태에서는 두 유료 레인 모두 꺼져 있다. 아래 방법 중 하나로 명시적으로 키를 연결·활성화할 때만 사용된다.
 
-`deepseek_auto`는 첨부 없는 새 질문의 전환은 매번 확인하지 않는다. 첨부가 있으면 이번 요청에 대한 명시적 동의(`allow_paid_files=true`)가 필요하다. 이미 Go에 고정된 자동 세션도 과거 첨부를 재전송하는 턴이면 같은 동의가 필요하다. OpenDesign에 바로 보내는 별도 도구 `opendesign_go`는 이번 호출을 사용자가 승인한 경우에만 `confirm_paid=true`로 요청한다. 유료 `opendesign_go` 호출의 시간 제한은 600초다.
+- **로컬 대시보드**: `http://127.0.0.1:8766/`의 **DeepSeek** 탭에서 API 키를 입력해 실응답(`print(6 * 7)` → `42`) 확인 후 전용 상태 폴더(`BRIDGE_MCP_HOME/lane-keys`, 권한 `0600`)에 안전하게 저장하거나 켜고 끌 수 있다.
+- **터미널 CLI**: `bash scripts/bridge-mac.sh opendesign-key` 또는 `bash scripts/bridge-mac.sh opencode-go-key` (`--remove`로 제거).
+- **1회성 실행/환경변수**: `bash scripts/bridge-mac.sh http --with-go` 또는 `BRIDGE_MCP_ALLOW_OPENDESIGN_GO=1` + `BRIDGE_MCP_OPENDESIGN_KEY` (`0`으로 지정하면 저장된 키가 있어도 해당 프로세스에서 강제 비활성화된다).
 
-| 환경변수 | 설정 |
-| --- | --- |
-| `BRIDGE_MCP_ALLOW_OPENDESIGN_GO` | 정확히 `1`을 지정한다. 다른 값이거나 생략하면 비활성화된다. |
-| `BRIDGE_MCP_OPENDESIGN_KEY` | OpenDesign Go 전용 키를 비밀 관리 도구로 전달한다. |
-
-키를 채팅, 코드, 공유 설정 파일에 기록하지 않는다. 설정을 바꾼 뒤 MCP 서버를 재시작한다. 기존 브리지의 키 저장소를 열거나 새 모델 호출 키를 디스크에 저장하지 않는다. 복사한 `backends/opendesign.py`가 `https://amr-link.open-design.ai/v1/chat/completions`에 `deepseek-v4.1-flash-1214` 모델로 한 번만 요청한다. 실패 시 재시도하지 않는다.
+OpenDesign Go는 텍스트 전용 턴에 `deepseek-v4.1-flash-eco-1214`, 이미지·첨부 이력이 있는 턴에 `deepseek-v4.1-flash-1214`를 `https://amr-link.open-design.ai/v1/chat/completions`로 전송한다. OpenCode Go는 `https://opencode.ai/zen/go/v1/chat/completions`에 `deepseek-v4.1-flash`를 전송한다. 실패 시 자동 재시도하지 않는다.
 
 ## OpenDesign Go 한도 조회
 

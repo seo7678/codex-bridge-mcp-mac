@@ -1,0 +1,520 @@
+/* codex-bridge dashboard -- skins (owner 2026-09-05).
+ *
+ * A skin is a token set plus a thin layer of overrides keyed on
+ * `html[data-skin=...]`; base.css (the classic look) is never edited for a
+ * skin, so switching back to "classic" is exact. The page picks the skin from
+ * localStorage `codex-bridge-skin`, else the server default
+ * (CODEX_BRIDGE_DASHBOARD_SKIN, see backends/dashboard.py DASHBOARD_SKINS).
+ *
+ *   classic -- the pre-2026-09-05 look: nothing here, base.css tokens as-is.
+ *   ledger  -- neutral, quiet, product-console: 12px cards, segmented tabs,
+ *              pill badges, indigo accent.
+ *   aurora  -- soft elevated surfaces, gradient accent, larger radii.
+ *
+ * Every colour a skin uses is defined on BOTH light (`:root[data-skin]`) and
+ * dark (the prefers-color-scheme block AND `[data-theme=dark]`) so the theme
+ * toggle wins in either direction. Keep it free of URLs -- the page is
+ * self-contained (tests/test_dashboard.py).
+ */
+
+/* ------------------------------------------------------------------------ */
+/* shared skin plumbing                                                      */
+/* ------------------------------------------------------------------------ */
+html[data-skin=ledger] body,
+html[data-skin=aurora] body {
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans KR",
+    "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  letter-spacing: -.004em;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-skin=ledger] .mono,
+html[data-skin=ledger] .model-id,
+html[data-skin=aurora] .mono,
+html[data-skin=aurora] .model-id {
+  font-family: var(--mono);
+}
+
+html[data-skin=ledger] .meta,
+html[data-skin=aurora] .meta {
+  align-items: center;
+  gap: 6px;
+}
+html[data-skin=ledger] .meta > span,
+html[data-skin=aurora] .meta > span {
+  padding: 3px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+html[data-skin=ledger] .meta select,
+html[data-skin=aurora] .meta select {
+  height: 26px;
+  border-radius: 8px;
+  border-color: var(--hairline);
+}
+
+/* controls */
+html[data-skin=ledger] button,
+html[data-skin=aurora] button {
+  height: 30px;
+  padding: 4px 11px;
+  border-color: var(--border);
+  font-weight: 600;
+}
+html[data-skin=ledger] .compact,
+html[data-skin=aurora] .compact {
+  height: 26px;
+  padding: 2px 9px;
+  font-size: 12px;
+}
+html[data-skin=ledger] .detail-toggle,
+html[data-skin=aurora] .detail-toggle {
+  height: 22px;
+  padding: 0;
+  border: 0;
+}
+html[data-skin=ledger] .token-form input,
+html[data-skin=aurora] .token-form input,
+html[data-skin=ledger] .ctx-row input[type=number],
+html[data-skin=aurora] .ctx-row input[type=number],
+html[data-skin=ledger] .oc-position select,
+html[data-skin=aurora] .oc-position select {
+  height: 30px;
+  border-color: var(--border);
+}
+
+/* badges + LEDs read as pills */
+html[data-skin=ledger] .badge,
+html[data-skin=aurora] .badge {
+  min-height: 21px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+html[data-skin=ledger] .badge:not(.good):not(.warn):not(.bad),
+html[data-skin=aurora] .badge:not(.good):not(.warn):not(.bad) {
+  background: var(--surface);
+}
+
+/* meters */
+html[data-skin=ledger] .track,
+html[data-skin=aurora] .track {
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: none;
+}
+html[data-skin=ledger] .fill,
+html[data-skin=aurora] .fill {
+  border-radius: 999px;
+}
+
+/* section chrome */
+html[data-skin=ledger] h2,
+html[data-skin=aurora] h2 {
+  font-size: 13.5px;
+  letter-spacing: -.01em;
+  text-transform: none;
+  font-weight: 700;
+}
+html[data-skin=ledger] .data-table th,
+html[data-skin=aurora] .data-table th,
+html[data-skin=ledger] .oc-source,
+html[data-skin=aurora] .oc-source {
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+html[data-skin=ledger] .section-head,
+html[data-skin=aurora] .section-head {
+  min-height: 32px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+}
+
+html[data-skin=ledger] .health-lane,
+html[data-skin=aurora] .health-lane {
+  padding: 7px 12px;
+}
+
+html[data-skin=ledger] .health-model-row,
+html[data-skin=aurora] .health-model-row {
+  min-height: 36px;
+  padding: 4px 10px 4px 12px;
+}
+html[data-skin=ledger] .health-model-list,
+html[data-skin=aurora] .health-model-list {
+  gap: 10px;
+}
+html[data-skin=ledger] .health-model-title,
+html[data-skin=aurora] .health-model-title {
+  font-weight: 600;
+}
+html[data-skin=ledger] .health-provider,
+html[data-skin=aurora] .health-provider {
+  padding: 10px 12px;
+}
+html[data-skin=ledger] .health-provider h3,
+html[data-skin=aurora] .health-provider h3 {
+  letter-spacing: 0;
+}
+html[data-skin=ledger] .data-table th, html[data-skin=ledger] .data-table td,
+html[data-skin=aurora] .data-table th, html[data-skin=aurora] .data-table td {
+  height: 32px;
+  padding: 6px 10px;
+}
+html[data-skin=ledger] dt, html[data-skin=ledger] dd,
+html[data-skin=aurora] dt, html[data-skin=aurora] dd {
+  min-height: 30px;
+  padding: 6px 10px;
+}
+html[data-skin=ledger] .empty,
+html[data-skin=aurora] .empty {
+  padding: 18px 12px;
+  color: var(--ink-faint);
+}
+html[data-skin=ledger] .load-error,
+html[data-skin=aurora] .load-error {
+  padding: 9px 12px;
+}
+
+/* section rhythm */
+html[data-skin=ledger] .tab-panel > .section + .section,
+html[data-skin=aurora] .tab-panel > .section + .section {
+  margin-top: 16px;
+}
+html[data-skin=ledger] .page-frame,
+html[data-skin=aurora] .page-frame {
+  width: calc(100% - 32px);
+}
+@media (max-width: 760px) {
+  html[data-skin=ledger] .card, html[data-skin=aurora] .card {
+    padding: 12px;
+  }
+  html[data-skin=ledger] .page-frame, html[data-skin=aurora] .page-frame {
+    width: min(100% - 16px, 720px);
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* ledger -- neutral product console                                         */
+/* ------------------------------------------------------------------------ */
+:root[data-skin=ledger] {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --surface: #f9fafb;
+  --surface-raised: #ffffff;
+  --surface-hover: #f3f4f6;
+  --hairline: rgba(17, 24, 39, .075);
+  --border: rgba(17, 24, 39, .15);
+  --ink: #0b0f19;
+  --ink-muted: #4b5563;
+  --ink-faint: #666d79;
+  --accent: #4f46e5;
+  --accent-soft: rgba(79, 70, 229, .09);
+  --normal: #15803d;
+  --normal-soft: rgba(21, 128, 61, .12);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, .11);
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, .10);
+  --track: #eceef2;
+  --track-inset: rgba(17, 24, 39, .06);
+  --panel-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 1px rgba(16, 24, 40, .02);
+  --button-shadow: 0 1px 1px rgba(16, 24, 40, .04);
+  --r: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin=ledger]:not([data-theme=light]) {
+    color-scheme: dark;
+    --bg: #0a0b0d;
+    --surface: #0f1013;
+    --surface-raised: #131519;
+    --surface-hover: #1a1c21;
+    --hairline: rgba(255, 255, 255, .07);
+    --border: rgba(255, 255, 255, .13);
+    --ink: #ececef;
+    --ink-muted: #a1a7b3;
+    --ink-faint: #878d99;
+    --accent: #8b8ef7;
+    --accent-soft: rgba(139, 142, 247, .14);
+    --normal: #3fcf8e;
+    --normal-soft: rgba(63, 207, 142, .13);
+    --warning: #f2b84b;
+    --warning-soft: rgba(242, 184, 75, .13);
+    --danger: #f87185;
+    --danger-soft: rgba(248, 113, 133, .13);
+    --track: #23262c;
+    --track-inset: rgba(255, 255, 255, .05);
+    --panel-shadow: 0 0 0 1px rgba(255, 255, 255, .015), 0 1px 2px rgba(0, 0, 0, .5);
+    --button-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+  }
+}
+:root[data-skin=ledger][data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #0f1013;
+  --surface-raised: #131519;
+  --surface-hover: #1a1c21;
+  --hairline: rgba(255, 255, 255, .07);
+  --border: rgba(255, 255, 255, .13);
+  --ink: #ececef;
+  --ink-muted: #a1a7b3;
+  --ink-faint: #878d99;
+  --accent: #8b8ef7;
+  --accent-soft: rgba(139, 142, 247, .14);
+  --normal: #3fcf8e;
+  --normal-soft: rgba(63, 207, 142, .13);
+  --warning: #f2b84b;
+  --warning-soft: rgba(242, 184, 75, .13);
+  --danger: #f87185;
+  --danger-soft: rgba(248, 113, 133, .13);
+  --track: #23262c;
+  --track-inset: rgba(255, 255, 255, .05);
+  --panel-shadow: 0 0 0 1px rgba(255, 255, 255, .015), 0 1px 2px rgba(0, 0, 0, .5);
+  --button-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+}
+
+html[data-skin=ledger] .card {
+  padding: 16px;
+  border-color: var(--hairline);
+}
+html[data-skin=ledger] button {
+  border-radius: 8px;
+}
+html[data-skin=ledger] .compact,
+html[data-skin=ledger] .meta select {
+  border-radius: 7px;
+}
+html[data-skin=ledger] .token-form input,
+html[data-skin=ledger] .ctx-row input[type=number],
+html[data-skin=ledger] .oc-position select {
+  border-radius: 8px;
+}
+
+html[data-skin=ledger] .tabs {
+  align-self: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface);
+}
+html[data-skin=ledger] .tab {
+  height: 28px;
+  margin: 0;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+html[data-skin=ledger] .tab[aria-selected=true] {
+  border: 0;
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .10), 0 0 0 1px var(--hairline);
+}
+html[data-skin=ledger] .scroll,
+html[data-skin=ledger] .health-lane-group,
+html[data-skin=ledger] .health-provider,
+html[data-skin=ledger] .oc-note,
+html[data-skin=ledger] .oc-ack,
+html[data-skin=ledger] .load-error,
+html[data-skin=ledger] .oc-observed {
+  border-radius: 10px;
+}
+
+html[data-skin=ledger] .health-provider {
+  border-color: var(--hairline);
+}
+html[data-skin=ledger] dl {
+  border-top: 0;
+}
+@media (max-width: 1159px) {
+  html[data-skin=ledger] .tabs {
+    align-self: flex-start;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* aurora -- soft elevated surfaces, gradient accent                         */
+/* ------------------------------------------------------------------------ */
+:root[data-skin=aurora] {
+  color-scheme: light;
+  --bg: #eef1f7;
+  --surface: #f5f7fb;
+  --surface-raised: #ffffff;
+  --surface-hover: #f1f4fa;
+  --hairline: rgba(30, 41, 82, .08);
+  --border: rgba(30, 41, 82, .16);
+  --ink: #141a33;
+  --ink-muted: #5d6580;
+  --ink-faint: #656c85;
+  --accent: #6d5ce7;
+  --accent-soft: rgba(109, 92, 231, .10);
+  --normal: #0e9f6e;
+  --normal-soft: rgba(14, 159, 110, .11);
+  --warning: #c2410c;
+  --warning-soft: rgba(194, 65, 12, .10);
+  --danger: #d6336c;
+  --danger-soft: rgba(214, 51, 108, .10);
+  --track: #e3e7f1;
+  --track-inset: rgba(30, 41, 82, .06);
+  --panel-shadow: 0 1px 2px rgba(20, 26, 51, .04), 0 10px 28px -14px rgba(20, 26, 51, .22);
+  --button-shadow: 0 1px 2px rgba(20, 26, 51, .06);
+  --r: 16px;
+  --aurora-a: #7c3aed;
+  --aurora-b: #0ea5e9;
+  --aurora-wash-a: rgba(124, 58, 237, .14);
+  --aurora-wash-b: rgba(14, 165, 233, .12);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin=aurora]:not([data-theme=light]) {
+    color-scheme: dark;
+    --bg: #0a0e1c;
+    --surface: #10162a;
+    --surface-raised: #141b31;
+    --surface-hover: #1a2340;
+    --hairline: rgba(200, 210, 255, .09);
+    --border: rgba(200, 210, 255, .18);
+    --ink: #e8ebf7;
+    --ink-muted: #9ea7c7;
+    --ink-faint: #8a93b3;
+    --accent: #a78bfa;
+    --accent-soft: rgba(167, 139, 250, .14);
+    --normal: #34d399;
+    --normal-soft: rgba(52, 211, 153, .12);
+    --warning: #fb923c;
+    --warning-soft: rgba(251, 146, 60, .12);
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, .12);
+    --track: #222b49;
+    --track-inset: rgba(200, 210, 255, .05);
+    --panel-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 14px 36px -18px rgba(0, 0, 0, .7);
+    --button-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+    --aurora-a: #a78bfa;
+    --aurora-b: #38bdf8;
+    --aurora-wash-a: rgba(167, 139, 250, .16);
+    --aurora-wash-b: rgba(56, 189, 248, .12);
+  }
+}
+:root[data-skin=aurora][data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0a0e1c;
+  --surface: #10162a;
+  --surface-raised: #141b31;
+  --surface-hover: #1a2340;
+  --hairline: rgba(200, 210, 255, .09);
+  --border: rgba(200, 210, 255, .18);
+  --ink: #e8ebf7;
+  --ink-muted: #9ea7c7;
+  --ink-faint: #8a93b3;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, .14);
+  --normal: #34d399;
+  --normal-soft: rgba(52, 211, 153, .12);
+  --warning: #fb923c;
+  --warning-soft: rgba(251, 146, 60, .12);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, .12);
+  --track: #222b49;
+  --track-inset: rgba(200, 210, 255, .05);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 14px 36px -18px rgba(0, 0, 0, .7);
+  --button-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+  --aurora-a: #a78bfa;
+  --aurora-b: #38bdf8;
+  --aurora-wash-a: rgba(167, 139, 250, .16);
+  --aurora-wash-b: rgba(56, 189, 248, .12);
+}
+
+html[data-skin=aurora] body {
+  background:
+    radial-gradient(1100px 520px at 8% -12%, var(--aurora-wash-a), transparent 62%),
+    radial-gradient(900px 440px at 100% -4%, var(--aurora-wash-b), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+html[data-skin=aurora] .card {
+  padding: 18px;
+  border-color: var(--hairline);
+}
+html[data-skin=aurora] button {
+  border-radius: 10px;
+}
+html[data-skin=aurora] .compact,
+html[data-skin=aurora] .meta select {
+  border-radius: 8px;
+}
+html[data-skin=aurora] .token-form input,
+html[data-skin=aurora] .ctx-row input[type=number],
+html[data-skin=aurora] .oc-position select {
+  border-radius: 10px;
+}
+
+html[data-skin=aurora] .tabs {
+  align-self: center;
+  gap: 6px;
+}
+html[data-skin=aurora] .tab {
+  height: 30px;
+  margin: 0;
+  padding: 4px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  box-shadow: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+html[data-skin=aurora] .tab:hover {
+  background: var(--surface-hover);
+}
+html[data-skin=aurora] .tab[aria-selected=true],
+html[data-skin=aurora] .tab[aria-selected=true]:hover {
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--aurora-a), var(--aurora-b));
+  color: #fff;
+  box-shadow: 0 6px 16px -8px var(--aurora-a);
+}
+html[data-skin=aurora] .fill {
+  background: linear-gradient(90deg, var(--aurora-a), var(--aurora-b));
+}
+html[data-skin=aurora] .risk-warn .fill {
+  background: var(--warning);
+}
+html[data-skin=aurora] .risk-bad .fill {
+  background: var(--danger);
+}
+html[data-skin=aurora] .scroll,
+html[data-skin=aurora] .health-lane-group,
+html[data-skin=aurora] .health-provider,
+html[data-skin=aurora] .oc-note,
+html[data-skin=aurora] .oc-ack,
+html[data-skin=aurora] .load-error,
+html[data-skin=aurora] .oc-observed {
+  border-radius: 12px;
+}
+
+html[data-skin=aurora] .acct-row.is-active,
+html[data-skin=aurora] .acct-row.is-pinned {
+  box-shadow: inset 3px 0 0 var(--aurora-a);
+}
+html[data-skin=aurora] .health-provider {
+  border-color: var(--hairline);
+}
+html[data-skin=aurora] dl {
+  border-top: 0;
+}
+@media (max-width: 1159px) {
+  html[data-skin=aurora] .tabs {
+    align-self: flex-start;
+  }
+}

@@ -5,10 +5,9 @@ from dataclasses import dataclass, field
 import secrets
 import time
 
+from .effort import DOT_MODEL
 from .errors import LaneError
 
-# This MCP serves one OAuth subject or one local owner. DeepSeek is stateless:
-# bound retained messages across all sessions, never silently evict a turn.
 MAX_SESSIONS = 16
 MAX_HISTORY = 40 * 1024 * 1024
 MAX_TOTAL = 128 * 1024 * 1024
@@ -28,6 +27,7 @@ class Session:
     pending: int = 0
     active: bool = False
     used: float = field(default_factory=time.monotonic)
+    model: str | None = None
 
 
 class Sessions:
@@ -39,7 +39,7 @@ class Sessions:
         self.archive_slots = asyncio.Semaphore(2)
 
     def reserve(self, lane: str, n: int, keys: list[str] | None, keep: bool,
-                end: bool, image_tool: bool = False) -> list[Session | None]:
+                end: bool, image_tool: bool = False, *, model: str | None = None) -> list[Session | None]:
         if image_tool and lane != "dot_astra":
             raise LaneError("invalid_request", "이미지 재조회는 Dot에서만 사용할 수 있습니다.")
         if keys is None:
@@ -49,7 +49,9 @@ class Sessions:
                 return [None] * n
             if len(self.items) + n > MAX_SESSIONS:
                 raise LaneError("session_limit", "보관 중인 세션이 많습니다. 사용 중인 세션을 먼저 종료하세요.")
-            selected = [Session(lane, image_tool=bool(image_tool)) for _ in range(n)]
+            selected = [Session(lane, image_tool=bool(image_tool),
+                                model=(model or DOT_MODEL) if lane == "dot_astra" else None)
+                        for _ in range(n)]
         else:
             if len(keys) != n or len(set(keys)) != n or (keep and end):
                 raise LaneError("invalid_session", "각 질문에 서로 다른 세션을 하나씩 지정하세요.")
@@ -58,6 +60,8 @@ class Sessions:
                 session = self.items.get(key)
                 if session is None or session.lane != lane:
                     raise LaneError("unknown_session", "세션이 만료되었거나 이 도구의 세션이 아닙니다.")
+                if model is not None and model != (session.model or DOT_MODEL):
+                    raise LaneError("invalid_session", "기존 Dot 세션의 모델과 일치하지 않습니다.")
                 if image_tool and not session.image_tool:
                     raise LaneError("invalid_session", "기존 세션에는 이미지 재조회 도구를 추가할 수 없습니다.")
                 if session.active:
@@ -102,7 +106,6 @@ class Sessions:
             task.add_done_callback(self.cleaning.discard)
 
     async def _archive(self, thread_id: str):
-        # As for a one-shot turn, archive is best effort; never retry the original send.
         async with self.archive_slots:
             with suppress(Exception):
                 await asyncio.to_thread(self.invoke, "dot_astra", "archive", thread_id)

@@ -5,11 +5,11 @@
 The rhythm dashboard skins serve the following fonts locally. Each file retains its own
 copyright notice and is distributed under the SIL Open Font License 1.1.
 
-- [Pretendard Variable v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9), Copyright (c) 2021, Kil Hyung-jin. Reserved Font Name Pretendard. Original, unmodified WOFF2. [License](backends/dashboard_assets/fonts/Pretendard-OFL.txt).
-- [Exo 2 Italic 2.010](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/exo2), Copyright 2013 The Exo 2 Project Authors. Variable TTF converted to WOFF2 with fontTools, no glyph changes. [License](backends/dashboard_assets/fonts/Exo2-OFL.txt).
-- [Cinzel 2.000](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cinzel), Copyright 2020 The Cinzel Project Authors. Variable TTF converted to WOFF2 with fontTools. [License](backends/dashboard_assets/fonts/Cinzel-OFL.txt).
-- [Nunito 3.602](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nunito), Copyright 2014 The Nunito Project Authors. Variable TTF converted to WOFF2 with fontTools. [License](backends/dashboard_assets/fonts/Nunito-OFL.txt).
-- [Outfit 1.100](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors. Variable TTF converted to WOFF2 with fontTools. [License](backends/dashboard_assets/fonts/Outfit-OFL.txt).
+- [Pretendard Variable v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9), Copyright (c) 2021, Kil Hyung-jin. Reserved Font Name Pretendard. Original, unmodified WOFF2. [License](../../bridge_mcp/dashboard_assets/fonts/Pretendard-OFL.txt).
+- [Exo 2 Italic 2.010](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/exo2), Copyright 2013 The Exo 2 Project Authors. Variable TTF converted to WOFF2 with fontTools, no glyph changes. [License](../../bridge_mcp/dashboard_assets/fonts/Exo2-OFL.txt).
+- [Cinzel 2.000](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cinzel), Copyright 2020 The Cinzel Project Authors. Variable TTF converted to WOFF2 with fontTools. [License](../../bridge_mcp/dashboard_assets/fonts/Cinzel-OFL.txt).
+- [Nunito 3.602](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nunito), Copyright 2014 The Nunito Project Authors. Variable TTF converted to WOFF2 with fontTools. [License](../../bridge_mcp/dashboard_assets/fonts/Nunito-OFL.txt).
+- [Outfit 1.100](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors. Variable TTF converted to WOFF2 with fontTools. [License](../../bridge_mcp/dashboard_assets/fonts/Outfit-OFL.txt).
 
 ## Local dashboard theme lettering
 
@@ -27,7 +27,7 @@ artwork belong to their respective owners and are not covered by the font licens
 These images identify the corresponding service, not the bridge itself. They remain
 the property of their respective owners. They are **not** OFL assets, and their
 inclusion for local display is not a grant of redistribution or endorsement.
-The service PNGs in `backends/dashboard_assets/marks/` are unmodified.
+The service PNGs in `bridge_mcp/dashboard_assets/marks/` are unmodified.
 
 - Anthropic: [Claude](https://claude.com/icon.png) · [trademark guidelines](https://www.anthropic.com/legal/trademark-guidelines).
 - OpenAI: [Codex app](https://images.ctfassets.net/kftzwdyauwt9/YgXvGzKvVcDvpJGOFyroe/777616dd860276400c9c955688dce373/codex-app.png.png) from [Codex](https://openai.com/codex/), and the [ChatGPT icon](https://chatgpt.com/cdn/assets/startup-v2/optimized/assets/favicon-180x180.9e0103ce69.png) for the ChatGPT-hosted Dot lane · [brand guidelines](https://openai.com/brand/).

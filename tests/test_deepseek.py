@@ -462,7 +462,7 @@ class DeepSeekTests(BackendTestCase):
         args, kwargs = self.http.call_args
         self.assertEqual(args, ("POST", "https://amr-link.open-design.ai/v1/chat/completions"))
         self.assertEqual(kwargs["headers"]["Authorization"], "Bearer test-secret")
-        self.assertEqual(kwargs["json"]["model"], "deepseek-v4.1-flash-1214")
+        self.assertEqual(kwargs["json"]["model"], "deepseek-v4.1-flash-eco-1214")
         self.assertEqual(kwargs["json"]["reasoning_effort"], "max")
         self.assertNotIn("tools", kwargs["json"])
 

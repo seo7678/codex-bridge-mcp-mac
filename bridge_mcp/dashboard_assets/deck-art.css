@@ -1,0 +1,128 @@
+/* 원래 머리띠, 시각, 계정 서랍, 새로고침 키를 현행 화면 구조에 맞춘다. */
+html[data-deck] {
+  & .brand-mark svg,& .deck-pulse svg {display:block;width:100%;height:100%}
+  & .sidebar .meta>#port::before {content:'';width:7px;height:7px;margin:auto 7px auto 0;background:#12b980;border-radius:50%;box-shadow:0 0 0 3px #12b98025}
+  & .pb-title:not([hidden]) {display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+  & .pb-title>h2 {overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  & #deck-section {flex:none;font:var(--deck-label-style) var(--deck-label-weight) 18px/1.15 var(--deck-type);white-space:nowrap;letter-spacing:.02em}
+  & #deck-section:empty,& .pb-note:empty {display:none}
+  & #deck-section:not(:empty)+h2 {padding-left:13px;border-left:1px solid #fff7;font-size:14px;letter-spacing:0}
+  & .pb-end {gap:12px}
+  & .pb-end #cmd-trigger {display:flex;align-items:center;flex:none;justify-content:center;width:30px;height:30px;padding:0;border:1px solid #ffffff80;border-radius:50%;background:#0002;color:#fff}
+  & #cmd-trigger :is(span,kbd) {display:none}
+  & .pb-end #cmd-trigger:hover {background:#0005}
+  & .nb .nb-name>.lane-dot {display:block;flex:none;width:22px;height:22px;margin:0;border-radius:0;background:var(--mark) center/contain no-repeat}
+  & .drawer {position:fixed;inset:0 0 0 auto;width:min(var(--drawer),100vw);box-shadow:var(--pop);height:100dvh}
+  & .drawer-lane::before {content:'';width:17px;height:17px;margin-right:5px;background:var(--mark) center/contain no-repeat}
+  & .drawer-lane[aria-pressed=true] {box-shadow:inset 0 -2px var(--arc-pink)}
+  & .drawer .acct-head h2 {font:var(--deck-label-style) var(--deck-label-weight) 16px/1.25 var(--deck-type)}
+  & .deck-actions #deck-refresh span {font:var(--deck-label-style) var(--deck-label-weight) clamp(22px,2vw,30px)/1.08 var(--deck-type);letter-spacing:-.025em;white-space:nowrap}
+  & #deck-refresh small {grid-column:2;font:750 12px/1.2 var(--num-font)}
+}
+html[data-skin=arcade] .deck-actions #deck-refresh span {font-size:clamp(26px,2.5vw,38px)}
+html[data-skin=pendual] {
+  --deck-radius:3px;
+  & #deck-section {letter-spacing:.09em;color:var(--dial-zone)}
+  & .nb .nb-lane-t {font-size:15px}
+  & .nb-lane::before {background:linear-gradient(115deg,transparent 0 68%,#fff1 68% 70%,transparent 70%),linear-gradient(90deg,light-dark(#d4e3f4,#35415d),var(--surface) 74%)}
+  & .nb .nb-meter,& .nb .nb-fill {border-radius:1px}
+  & .nb .nb-fill {background-image:repeating-linear-gradient(90deg,transparent 0 5px,#fff7 5px 6px)}
+  & #panel-overview .now-foot {border:1px solid var(--border);background:color-mix(in srgb,var(--surface-raised) 94%,transparent);border-radius:3px}
+  & .deck-caption {top:-14px;left:50%;transform:translateX(-50%);padding-inline:23px;white-space:nowrap;color:var(--dial-zone);font-size:14px;border-block:1px solid var(--dial-flare)}
+  & .deck-actions #deck-refresh span {font-size:clamp(21px,1.8vw,27px);letter-spacing:.025em;line-height:1}
+  & .deck-foot kbd {color:var(--dial-zone)}
+}
+@media(min-width:1120px) {
+  html[data-skin=pendual] #panel-overview:not([hidden]):has(.nb.is-plain) {grid-template-columns:var(--deck-side) minmax(0,1fr)}
+  html[data-skin=pendual] #panel-overview:has(.nb.is-plain) .ov-sys-sec {grid-area:1/1}
+}
+/* 다이얼의 좌우 반전은 두 열일 때만 적용한다. */
+html[data-skin=pendual] #panel-overview:has(.nb:not(.is-plain)) .ov-sys-sec {grid-area:auto}
+@media(max-width:1119px) {html[data-skin=pendual] #panel-overview .ov-sys-sec {grid-area:auto}}
+html[data-skin=knit] {
+  --deck-radius:1px;--deck-ink:white;--key-ink:#ffda26;
+  & .sidebar .tab[aria-selected=false]:hover {color:white}
+  & .sidebar .tab[aria-selected=true]:hover {color:#111;background:var(--knit-key)}
+  & .nb .nb-lane-t {letter-spacing:-.02em;font-weight:950}
+  & .nb-lane::before {background:var(--surface);box-shadow:inset 4px 0 #ffcb00}
+  & .nb .nb-meter,& .nb .nb-fill,& .nb-next::before {border-radius:0}
+  & .nb .nb-fill {background-image:repeating-linear-gradient(90deg,transparent 0 7px,var(--surface-raised) 7px 9px)}
+  & .nb .nb-tick {color:#fff}
+  & #panel-overview .now-foot {border:none;box-shadow:none;border-radius:0;padding-top:19px}
+  & .now-card h2 svg.deck-only {stroke:currentColor}
+  & .deck-caption,& #deck-section {font-family:Georgia,serif;font-weight:800;letter-spacing:.065em}
+  & .deck-actions #deck-refresh {grid-template-columns:auto auto auto;gap:0 14px}
+  & .deck-actions #deck-refresh span {font-weight:900}
+  & .deck-actions #deck-refresh::before {content:'';position:static;display:block;grid-row:1/3;width:32px;height:32px;background:#141412;mask-image:var(--pad-mask);mask-composite:intersect}
+  & #deck-refresh svg {grid-area:1/3/3/4}
+  & .deck-foot kbd {color:#fc0}
+  & .drawer #panel-accounts .acct-label h2 {color:var(--ink)}
+}
+html[data-skin=technika2] {
+  --deck-radius:6px;
+  & .pb-end #cmd-trigger {background:var(--surface-raised);color:var(--ink);border-color:var(--border)}
+  & .nb-lane::before {background:linear-gradient(120deg,transparent 75%,#fff1 75% 77%,transparent 77%),linear-gradient(177deg,var(--surface-raised),var(--surface))}
+  & .nb .nb-lane-t {font-weight:790;font-size:16px}
+  & #panel-overview .now-foot {padding-top:18px;border:1px solid var(--border);border-radius:6px}
+  & .deck-caption {padding:5px 32px 6px 17px;left:8px;top:-14px;font-size:15px;background:linear-gradient(130deg,#063f60,#087c87)}
+}
+
+/* 원래 테마에 포함된 명판. 로컬 PNG 경로를 등록한 서버에서만 이 파일을 읽는다. */
+html[data-skin=pendual] {--logo:url('/dashboard-mark-pendual.png');--logo-w:184px}
+html[data-skin=knit] {--logo:url('/dashboard-mark-knit.png');--logo-w:138px}
+html[data-skin=technika2] {--logo:url('/dashboard-mark-technika2.png');--logo-w:202px}
+html:is([data-skin=pendual],[data-skin=knit],[data-skin=technika2]) .sidebar {
+  & .brand {gap:14px}
+  & .brand .brand-mark {
+    width:min(var(--logo-w),18vw);height:100%;margin:0;padding:0;border:0;border-radius:0;
+    background:var(--logo) left center/contain no-repeat;box-shadow:none;
+  }
+  & .brand .brand-mark svg {display:none}
+  /* 구형 어댑터의 .sr-only !important 크기만 명판 옆에서 해제한다. */
+  & .brand #service.sr-only {font-size:clamp(15px,1.3vw,19px)!important;padding:0!important}
+}
+html[data-skin=knit] .sidebar .brand #service.sr-only {font-size:clamp(17px,1.55vw,23px)!important}
+html[data-skin=technika2] .sidebar .brand #service.sr-only {border-left:1px solid var(--border);padding-left:16px!important;text-transform:uppercase}
+html[data-skin=technika2] .pagebar:has(#pb-claim:not([hidden])) {
+  min-height:51px;
+  &::before {
+    inset:0 auto 0 0;width:min(50%,617px);height:100%;background:url('/dashboard-mark-technika2-pop.png') left center/auto 100% no-repeat;
+    mask-image:linear-gradient(90deg,#000 40%,transparent);
+  }
+  & #pb-claim {justify-content:flex-end}
+}
+@media(max-width:960px) {
+  html:is([data-skin=pendual],[data-skin=knit],[data-skin=technika2]) .sidebar .brand {gap:8px}
+  html[data-skin=technika2] .sidebar .brand #service {padding-left:8px}
+}
+@media(max-width:720px) {
+  html:is([data-skin=pendual],[data-skin=knit],[data-skin=technika2]) .sidebar .brand .brand-mark {width:min(42vw,152px);background-position:center}
+  html[data-skin=technika2] .pagebar:has(#pb-claim:not([hidden])) {min-height:38px}
+  html[data-deck] {
+    & .app {padding-bottom:0}
+    & .sidebar {bottom:auto;grid-template-columns:minmax(0,1fr)}
+    & .sidebar .tabs .tab {flex:1 1 0;min-width:0;padding-inline:1px;gap:4px;font-size:12px}
+    & .sidebar .tabs .tab-alert {position:absolute;right:2px;left:auto;top:3px}
+    & .sidebar .meta>:is(button,select) {font-size:11.5px;min-width:0;white-space:nowrap}
+    & .pb-title:not([hidden]) {gap:7px}
+    & .pb-end {gap:6px}
+    & #deck-section {font-size:14px}
+    & #deck-section:not(:empty)+h2 {font-size:13px;padding-left:7px}
+    & .pb-title:has([data-tone=bad],[data-tone=mid]) #deck-section {display:none}
+    & .pb-end #cmd-trigger {width:26px;height:26px}
+  }
+  html[data-skin=pendual] #deck-section {display:none}
+  html[data-skin=pendual] .sidebar .tabs .tab {height:62px;gap:6px;padding:6px 0 2px}
+  html[data-skin=pendual] .sidebar .tabs {padding-top:2px}
+  html[data-skin=pendual] #pb-claim #now-claim {border:0;padding:0}
+  html[data-skin=knit] .sidebar .tabs {gap:3px;padding-top:19px}
+}
+@media(max-width:520px) {
+  html[data-deck] .sidebar .tabs .tab {height:49px;flex-direction:column;gap:3px}
+  html[data-deck] .now-foot .pl-row {grid-template-columns:40px 7px minmax(0,1fr) 48px 44px}
+}
+@media(max-height:965px) and (min-width:900px) {
+  html[data-deck] {--deck-row:30px}
+  html[data-deck] .nb-board {gap:6px}
+}
+@media(max-height:800px) and (min-width:900px) {html[data-deck] {--deck-row:29px}}

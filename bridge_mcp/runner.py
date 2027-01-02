@@ -15,12 +15,12 @@ import time
 import unicodedata
 
 from . import browser as browser_mod
+from .effort import normalize_dot_model
 from .errors import LaneError
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "vendor" / "bridge"
-LANES = ("opencode_free", "opendesign_go", "dot_astra")
-_OPTS = ("BRIDGE_MCP_ALLOW_OPENDESIGN_GO", "BRIDGE_MCP_OPENDESIGN_KEY")
+LANES = ("opencode_free", "opencode_go", "opendesign_go", "dot_astra")
 _ALLOWED = ("SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "PATHEXT",
             "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMW6432", "LANG", "LC_ALL",
             "SSL_CERT_FILE", "SSL_CERT_DIR",
@@ -47,27 +47,40 @@ def _same_or_alias(left: Path, right: Path) -> bool:
 
 
 def _linked(path: Path) -> bool:
-    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+    if path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
+        return True
+    if os.name == "nt":
+        try:
+            return bool(getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+        except FileNotFoundError:
+            pass
+    return False
 
 
-def state_dir() -> Path:
-    """Canonicalize system aliases such as /tmp, but never follow a linked state leaf."""
-    raw = Path(os.environ.get("BRIDGE_MCP_HOME", ROOT / ".bridge-state"))
-    if not raw.is_absolute() or ".." in raw.parts:
+def _state_path(raw: Path, *, isolated_home=False) -> Path:
+    if not raw.is_absolute() or ".." in raw.parts or _BLOCKED.intersection(_parts(raw)):
         raise LaneError("configuration", _BAD_HOME)
     try:
         candidate = raw.parent.resolve() / raw.name
         if (_linked(candidate) or candidate == Path(candidate.anchor)
                 or _BLOCKED.intersection(_parts(candidate))):
             raise LaneError("configuration", _BAD_HOME)
-        for protected in (Path.home().resolve(), ROOT):
-            if any(_same_or_alias(candidate, p) for p in (protected, *protected.parents)):
-                raise LaneError("configuration", _BAD_HOME)
+        user_home = Path.home().resolve()
+        protected = [ROOT, *ROOT.parents, *user_home.parents]
+        if not isolated_home or candidate != user_home:
+            protected.append(user_home)
+        if any(_same_or_alias(candidate, path) for path in protected):
+            raise LaneError("configuration", _BAD_HOME)
         if any(_same_or_alias(p, VENDOR) for p in (candidate, *candidate.parents)):
             raise LaneError("configuration", _BAD_HOME)
         return candidate
     except (OSError, RuntimeError, ValueError):
         raise LaneError("configuration", _BAD_HOME) from None
+
+
+def state_dir() -> Path:
+    """Canonicalize system aliases such as /tmp, but never follow a linked state leaf."""
+    return _state_path(Path(os.environ.get("BRIDGE_MCP_HOME", ROOT / ".bridge-state")))
 
 
 def _check_private(path: Path, *, auto_chmod: bool = False) -> None:
@@ -94,7 +107,6 @@ def ensure_private_dir(path: Path, *, auto_chmod: bool = False) -> Path:
         try:
             path.mkdir(mode=0o700, exist_ok=True)
         except FileNotFoundError:
-            # mkdir(parents=True) would use the default mode for intermediate directories.
             if path == path.parent:
                 raise
             ensure_private_dir(path.parent)
@@ -117,7 +129,7 @@ def cli_temp_root() -> Path | None:
     confstr = getattr(os, "confstr", None)
     if confstr:
         with suppress(OSError, ValueError):
-            if base := confstr(65537):  # _CS_DARWIN_USER_TEMP_DIR
+            if base := confstr(65537):
                 bases.append(Path(base))
     bases.append(Path("/private/tmp"))
     for base in bases:
@@ -132,6 +144,8 @@ def cli_temp_root() -> Path | None:
 
 
 def worker_env(lane: str, home: Path) -> dict[str, str]:
+    from .lane_keys import ENV
+
     env = {k: v for k, v in os.environ.items() if k.upper() in _ALLOWED}
     if (os.name == "posix" or sys.platform == "darwin") and not env.get("LANG"):
         env["LANG"] = "en_US.UTF-8"
@@ -142,7 +156,6 @@ def worker_env(lane: str, home: Path) -> dict[str, str]:
                 part.casefold() for part in path.parts)):
             paths.append(entry)
     if sys.platform == "darwin":
-        # GUI clients commonly launch without the Apple Silicon Homebrew path.
         for candidate in ("/usr/bin", "/bin", "/usr/sbin", "/sbin", "/opt/homebrew/bin",
                           "/usr/local/bin"):
             if candidate not in paths:
@@ -154,8 +167,9 @@ def worker_env(lane: str, home: Path) -> dict[str, str]:
         env[name] = str(home)
     for name in ("DATA", "STATE", "CONFIG", "CACHE"):
         env[f"XDG_{name}_HOME"] = str(home / name.lower())
-    if lane == "opendesign_go":
-        env.update({k: os.environ[k] for k in _OPTS if k in os.environ})
+    for name in ENV.get(lane, ()):
+        if name in os.environ:
+            env[name] = os.environ[name]
     if lane == "opencode_free":
         if "BRIDGE_MCP_ALLOW_PATH_OPENCODE" in os.environ:
             env["BRIDGE_MCP_ALLOW_PATH_OPENCODE"] = os.environ["BRIDGE_MCP_ALLOW_PATH_OPENCODE"]
@@ -183,11 +197,9 @@ def _close_pipes(proc: subprocess.Popen) -> None:
 
 
 def _track_windows_archive(proc: subprocess.Popen) -> None:
-    # The SDK's 2s EOF grace can't reliably accommodate a taskkill /T scan.
-    # Assign the owned interpreter before sending it any work on stdin.
     try:
         import pywintypes
-        import win32job  # Windows dependency of the pinned MCP SDK
+        import win32job
     except ImportError:
         return
     job = None
@@ -207,7 +219,6 @@ def _track_windows_archive(proc: subprocess.Popen) -> None:
 
 
 def _close_archive_job(proc: subprocess.Popen, *, terminating: bool = False) -> bool:
-    # Only the caller that claimed this Popen from _ACTIVE can close its job.
     job = vars(proc).get("_bridge_archive_job")
     if job is None:
         return False
@@ -215,8 +226,6 @@ def _close_archive_job(proc: subprocess.Popen, *, terminating: bool = False) -> 
     import win32job
     try:
         if terminating and sys.executable != getattr(sys, "_base_executable", None):
-            # The venv redirector may have spawned Python before assignment.
-            # Keep it alive for /T if the job contains only the launcher.
             info = win32job.QueryInformationJobObject(job, win32job.JobObjectBasicAccountingInformation)
             if info["ActiveProcesses"] < 2:
                 return False
@@ -228,7 +237,6 @@ def _close_archive_job(proc: subprocess.Popen, *, terminating: bool = False) -> 
 
 
 def _kill_windows_trees(procs: tuple[subprocess.Popen, ...]) -> None:
-    # Batch the remaining trees into one scan, including failed assignments.
     args = []
     for proc in procs:
         if not _close_archive_job(proc, terminating=True) and proc.poll() is None:
@@ -238,9 +246,8 @@ def _kill_windows_trees(procs: tuple[subprocess.Popen, ...]) -> None:
             subprocess.run(["taskkill", *args, "/T", "/F"], stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=5,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    # The command can partially succeed. Recheck each owned handle, not a PID.
     for proc in procs:
-        _close_archive_job(proc)  # Release any launcher retained for /T.
+        _close_archive_job(proc)
         with suppress(OSError):
             if proc.poll() is None:
                 proc.kill()
@@ -256,8 +263,6 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         return
     try:
         if os.name == "posix" and hasattr(os, "killpg"):
-            # A tool with its own session/pty is not in the Codex process group.
-            # Snapshot its ancestry before signalling the parent, not after reparenting.
             if proc.poll() is None:
                 from .deepseek import _descendants
                 with suppress(OSError, ValueError, subprocess.SubprocessError):
@@ -272,7 +277,6 @@ def _kill_tree(proc: subprocess.Popen) -> None:
                     proc.send_signal(signal.SIGCONT)
             with suppress(OSError, subprocess.TimeoutExpired):
                 proc.wait(timeout=1)
-            # The group can still contain a CLI child after the worker exits.
             with suppress(OSError):
                 os.killpg(proc.pid, signal.SIGKILL)
         else:
@@ -319,6 +323,11 @@ def _reply(data: dict, action: str):
                  and isinstance(value.get("detail"), str))
     elif action == "doctor":
         valid = isinstance(value, dict) and isinstance(value.get("ok"), bool)
+    elif action == "probe":
+        from .deepseek import _probe_result
+
+        valid = (isinstance(value, dict) and type(value.get("ok")) is bool
+                 and value == _probe_result(value.get("lane"), value.get("error_code")))
     elif action == "session":
         valid = (isinstance(value, dict) and value.keys() == {"thread_id", "text"}
                  and isinstance(value["thread_id"], str) and 0 < len(value["thread_id"]) <= 256
@@ -354,7 +363,6 @@ def _auth_url(msg: dict, browser: bool) -> None:
         raise _failed()
     opened = bool(msg.get("opened"))
     if browser and not opened:
-        # Browser implementations can raise errors that contain the full URL.
         with suppress(Exception):
             opened = browser_mod.open_login(url)
     if not opened:
@@ -397,12 +405,30 @@ def _exchange(proc: subprocess.Popen, payload: bytes, action: str, browser: bool
     except LaneError as exc:
         replies.put(exc)
     except Exception:
-        # This thread must always wake the waiter, including on malformed JSON.
         replies.put(_failed())
+
+
+def _completed_reply(data, lane, action, home):
+    from .lane_keys import mark_free_cooldown
+
+    try:
+        value = _reply(data, action)
+    except LaneError as exc:
+        if lane == "opencode_free" and action in ("generate", "plan") and exc.code == "free_quota":
+            mark_free_cooldown("free_quota", home=home)
+        raise
+    if action == "probe":
+        if value["lane"] != lane:
+            raise _failed()
+        if lane == "opencode_free" and value["error_code"] == "free_quota":
+            mark_free_cooldown("free_quota", home=home)
+    return value
 
 
 def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, opts: dict,
          browser: bool, *, scratch: Path | None = None, stop: threading.Event | None = None):
+    from . import lane_keys
+
     if scratch is not None:
         home = scratch
     elif action in ("status", "quota", "quota-disconnect"):
@@ -415,14 +441,22 @@ def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, 
             raise LaneError("configuration", _BAD_HOME) from None
     else:
         home = ensure_state_dir()
+    generate_timeout = 1020 if lane == "dot_astra" else 600 if lane in lane_keys.PAID_LANES else 180
     timeout = {"status": 15, "doctor": 30, "login": 360, "session": 1020, "archive": 20,
                "quota": 25, "quota-login": 945, "quota-disconnect": 15,
-               "convert": 180}.get(action, 1020 if lane == "dot_astra" else (600 if lane == "opendesign_go" else 180))
+               "convert": 180}.get(action, generate_timeout)
     proc = None
     finished = False
     try:
-        payload = json.dumps([lane, action, prompt, effort, opts], ensure_ascii=True).encode("ascii")
         env = worker_env(lane, home)
+        if action == "probe" and lane in lane_keys.PAID_LANES:
+            flag, name = lane_keys.env_names(lane)
+            inherited = env.pop(name, None)
+            if prompt["api_key"] is None and env.get(flag) == "1" and inherited:
+                # Invalid environment keys follow the same store fallback as resolve_key.
+                with suppress(LaneError):
+                    prompt = {"api_key": lane_keys.validate_key(inherited)}
+        payload = json.dumps([lane, action, prompt, effort, opts], ensure_ascii=True).encode("ascii")
         if action == "convert":
             env.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
             if model := os.environ.get("BRIDGE_MCP_WHISPER_MODEL"):
@@ -460,7 +494,7 @@ def _run(lane: str, action: str, prompt: str | list | dict, effort: str | None, 
         finished = True
         if code:
             raise _failed()
-        return _reply(data, action)
+        return _completed_reply(data, lane, action, home)
     except (queue.Empty, subprocess.TimeoutExpired):
         raise LaneError("timeout", "호출 대기 시간이 초과됐습니다. 자동 재시도하지 않습니다.") from None
     except (subprocess.SubprocessError, OSError, ValueError, RecursionError, TypeError):
@@ -490,14 +524,35 @@ def convert_attachment(item: dict) -> dict:
         raise LaneError("conversion_failed", "첨부 변환에 실패했습니다. 파일 형식과 크기를 확인하세요.") from None
 
 
-def plan(lane: str, request: dict, effort: str, stop: threading.Event) -> dict:
-    """Run exactly one planner step, with cancellation scoped to this turn."""
+def plan(lane: str, request: dict, effort: str, stop: threading.Event, *,
+         model: str | None = None, direct_text: bool = False) -> dict:
     if lane not in LANES:
         raise _failed()
-    return _run(lane, "plan", request, effort, {"parent": os.getpid()}, False, stop=stop)
+    if model is not None:
+        if lane != "dot_astra":
+            raise LaneError("invalid_model", "Dot 레인에서만 모델을 선택할 수 있습니다.")
+        model = normalize_dot_model(model)
+    opts = {"parent": os.getpid(), "model": model}
+    if direct_text and lane == "dot_astra":
+        opts["direct_text"] = True
+    return _run(lane, "plan", request, effort, opts, False, stop=stop)
 
 
-def invoke(lane: str, action: str = "status", prompt: str | list | dict = "", effort: str | None = None):
+def probe(lane: str, api_key: str | None = None) -> dict:
+    from .deepseek import _probe_result
+
+    if lane not in LANES or lane == "dot_astra":
+        return _probe_result("", "invalid_lane")
+    try:
+        with _LOCK:
+            _check_shutdown()
+        return _run(lane, "probe", {"api_key": api_key}, None, {"parent": os.getpid()}, False)
+    except LaneError as exc:
+        return _probe_result(lane, exc.code)
+
+
+def invoke(lane: str, action: str = "status", prompt: str | list | dict = "",
+           effort: str | None = None, *, model: str | None = None):
     with _LOCK:
         _check_shutdown()
     if lane not in LANES or action not in ("status", "generate", "login", "doctor", "session", "archive"):
@@ -505,11 +560,14 @@ def invoke(lane: str, action: str = "status", prompt: str | list | dict = "", ef
     if action in ("login", "session", "archive") and lane != "dot_astra":
         raise LaneError("invalid_lane", "로그인 경로가 잘못되었습니다.")
     opts = {"parent": os.getpid(), "reauth": False, "browser": True}
+    if model is not None:
+        if lane != "dot_astra" or action not in ("generate", "session"):
+            raise LaneError("invalid_model", "Dot 생성 요청에서만 모델을 선택할 수 있습니다.")
+        opts["model"] = normalize_dot_model(model)
     return _run(lane, action, prompt, effort, opts, True)
 
 
 def quota(action: str = "quota"):
-    # A separate lane means no inference key/permission enters the billing process.
     if action not in ("quota", "quota-login", "quota-disconnect"):
         raise _failed()
     if action == "quota-login" and (not sys.stderr or not sys.stderr.isatty()):

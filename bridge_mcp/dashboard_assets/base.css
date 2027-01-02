@@ -1,0 +1,1449 @@
+/* codex-bridge dashboard -- structural stylesheet (every skin shares it).
+ *
+ * Inlined into the page by backends/dashboard.py under the CSP style nonce;
+ * re-read on each page load when the file changes, so a CSS edit needs no
+ * proxy restart. The `:root` tokens here ARE the "classic" skin (the look
+ * before 2026-09-05); skins.css layers the other skins over them by
+ * `html[data-skin=...]` and a skin never edits this file. Keep it free of
+ * URLs: the page must stay self-contained (tests/test_dashboard.py).
+ */
+:root {
+  color-scheme:light dark;
+  /* One mono stack for every skin. The Hangul fonts sit before the generic:
+   * no mono face here has Hangul, and Windows' Korean "monospace" is GulimChe,
+   * a bitmap font at 12px. */
+  --mono:"Cascadia Code","Cascadia Mono",ui-monospace,Consolas,Menlo,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",monospace;
+  --lane-claude:#c2552f;
+  --lane-codex:#0f766e;
+  --lane-antigravity:#2563eb;
+  --lane-opencode:#7c3aed;
+  --lane-other:#667284;
+  --bg:#f3f5f7;
+  --surface:#f8fafc;
+  --surface-raised:#ffffff;
+  --surface-hover:#f2f6fa;
+  --hairline:rgba(30,41,59,.10);
+  --border:rgba(30,41,59,.22);
+  --ink:#1e2937;
+  --ink-muted:#667284;
+  --ink-faint:#646e7d;
+  --accent:#2563eb;
+  --accent-soft:rgba(37,99,235,.075);
+  --normal:#187456;
+  --normal-soft:rgba(24,116,86,.10);
+  --warning:#93610b;
+  --warning-soft:rgba(147,97,11,.11);
+  --danger:#b4233c;
+  --danger-soft:rgba(180,35,60,.10);
+  --track:#e5eaf0;
+  --track-inset:rgba(30,41,59,.12);
+  --panel-shadow:0 1px 2px rgba(15,23,42,.055);
+  --button-shadow:0 1px 1px rgba(15,23,42,.045);
+  --transparent:transparent;
+  --r:6px;
+}
+
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme=light]) {
+    color-scheme:dark;
+    --lane-claude:#f0997b;
+    --lane-codex:#2dd4bf;
+    --lane-antigravity:#60a5fa;
+    --lane-opencode:#a78bfa;
+    --lane-other:#a5afbc;
+    --bg:#10151c;
+    --surface:#161d26;
+    --surface-raised:#1b232e;
+    --surface-hover:#202a36;
+    --hairline:rgba(214,222,232,.105);
+    --border:rgba(214,222,232,.22);
+    --ink:#e5eaf0;
+    --ink-muted:#a5afbc;
+    --ink-faint:#7f8a99;
+    --accent:#7aa7ef;
+    --accent-soft:rgba(122,167,239,.10);
+    --normal:#68bea1;
+    --normal-soft:rgba(104,190,161,.11);
+    --warning:#d5b36d;
+    --warning-soft:rgba(213,179,109,.12);
+    --danger:#e48797;
+    --danger-soft:rgba(228,135,151,.11);
+    --track:#2a3441;
+    --track-inset:rgba(5,10,16,.32);
+    --panel-shadow:none;
+    --button-shadow:none;
+    --forced-highlight-text:var(--ink);
+  }
+}
+
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --lane-claude:#f0997b;
+  --lane-codex:#2dd4bf;
+  --lane-antigravity:#60a5fa;
+  --lane-opencode:#a78bfa;
+  --lane-other:#a5afbc;
+  --bg:#10151c;
+  --surface:#161d26;
+  --surface-raised:#1b232e;
+  --surface-hover:#202a36;
+  --hairline:rgba(214,222,232,.105);
+  --border:rgba(214,222,232,.22);
+  --ink:#e5eaf0;
+  --ink-muted:#a5afbc;
+  --ink-faint:#7f8a99;
+  --accent:#7aa7ef;
+  --accent-soft:rgba(122,167,239,.10);
+  --normal:#68bea1;
+  --normal-soft:rgba(104,190,161,.11);
+  --warning:#d5b36d;
+  --warning-soft:rgba(213,179,109,.12);
+  --danger:#e48797;
+  --danger-soft:rgba(228,135,151,.11);
+  --track:#2a3441;
+  --track-inset:rgba(5,10,16,.32);
+  --panel-shadow:none;
+  --button-shadow:none;
+  --forced-highlight-text:var(--ink);
+}
+
+:root[data-theme=light] {
+  color-scheme:light;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  background:var(--bg);
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:13px/1.45 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;
+  word-break:keep-all;
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  height:28px;
+  padding:3px 8px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--surface-raised);
+  box-shadow:var(--button-shadow);
+  color:var(--ink);
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 120ms ease;
+}
+
+button:hover {
+  border-color:var(--ink-muted);
+  background:var(--surface-hover);
+}
+
+button:active {
+  background:var(--accent-soft);
+  transform:translateY(1px);
+}
+
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+.compact {
+  height:24px;
+  padding:2px 6px;
+  font-size:12px;
+}
+
+.danger {
+  border-color:var(--danger);
+  color:var(--danger);
+}
+
+.danger:hover {
+  background:var(--danger-soft);
+}
+
+a {
+  color:var(--accent);
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+
+.mono,.model-id {
+  font:12px/1.45 var(--mono);
+}
+
+code,kbd,samp,pre {
+  font-family:var(--mono);
+}
+
+.page-frame {
+  width:calc(100% - 24px);
+  max-width:2600px;
+  margin-inline:auto;
+}
+
+.meta select {
+  height:24px;
+  padding:1px 4px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--surface-raised);
+  color:var(--ink);
+  font:inherit;
+  font-size:12px;
+}
+
+/* 가리기 on: the button says so in the warning hue, so a shared screenshot shows it was masked */
+#privacy-toggle[aria-pressed=true] {
+  border-color:color-mix(in srgb,var(--warning) 55%,var(--border));
+  background:var(--warning-soft);
+  color:var(--warning);
+  font-weight:650;
+}
+
+.meta {
+  display:flex;
+  gap:12px;
+  color:var(--ink-muted);
+  font-size:12px;
+  white-space:nowrap;
+}
+
+main {
+  padding-bottom:32px;
+}
+
+.section {
+  margin-top:16px;
+}
+
+.card {
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--hairline);
+  border-radius:var(--r);
+  background:var(--surface-raised);
+  box-shadow:var(--panel-shadow);
+}
+
+.percent-sign {
+  color:var(--ink-faint);
+  font-size:.82em;
+  font-weight:700;
+}
+
+h2 {
+  margin:0;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:850;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+
+h3 {
+  margin:0;
+  font-size:12px;
+  line-height:1.45;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+
+.section-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:28px;
+  margin-bottom:4px;
+  padding-bottom:4px;
+  border-bottom:1px solid var(--hairline);
+}
+
+.section-title {
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  min-width:0;
+}
+
+.section-intro {
+  margin:0;
+  color:var(--ink-faint);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+.detail-toggle {
+  width:22px;
+  height:22px;
+  padding:0;
+  border:0;
+  background:var(--transparent);
+  box-shadow:none;
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+.detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3px 16px;
+}
+
+.detail-pair {
+  display:grid;
+  grid-template-columns:88px minmax(0,1fr);
+  gap:6px;
+  min-width:0;
+}
+
+.detail-label {
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+}
+
+.detail-value {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+.detail-value.mono {
+  white-space:normal;
+  word-break:break-all;
+}
+
+.detail-quotas {
+  grid-column:1/-1;
+  margin-top:3px;
+  padding-top:5px;
+  border-top:1px solid var(--hairline);
+}
+
+.detail-quota {
+  display:grid;
+  grid-template-columns:52px 76px minmax(0,1fr);
+  gap:8px;
+  min-height:20px;
+  align-items:center;
+  font-size:12px;
+}
+
+.detail-quota .muted {
+  overflow-wrap:anywhere;
+}
+
+.usage-cell {
+  display:grid;
+  align-content:center;
+  justify-content:stretch;
+  padding-top:2px;
+  padding-bottom:2px;
+}
+
+.usage-cell .quota-mini {
+  width:100%;
+  height:13px;
+  font-size:11px;
+}
+
+.usage-cell .quota-name {
+  font-size:11px;
+}
+
+.usage-cell .track {
+  min-width:18px;
+}
+
+.usage-cell .quota-pct {
+  font-size:11px;
+}
+
+.quota-mini {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  height:17px;
+}
+
+.usage-empty {
+  height:24px;
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+.quota-name {
+  width:42px;
+  flex:0 0 42px;
+  color:var(--ink-muted);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.track {
+  width:124px;
+  max-width:140px;
+  height:5px;
+  min-width:44px;
+  overflow:hidden;
+  border-radius:3px;
+  background:var(--track);
+  box-shadow:inset 0 1px 1px var(--track-inset);
+  flex:1 1 124px;
+}
+
+.fill {
+  height:100%;
+  border-radius:0 3px 3px 0;
+  background:var(--normal);
+  transition:width 180ms ease;
+}
+
+.risk-warn .fill {
+  background:var(--warning);
+}
+
+.risk-bad .fill {
+  background:var(--danger);
+}
+
+.risk-warn .track {
+  border:1px solid var(--warning);
+}
+
+.risk-bad .track {
+  border:1px solid var(--danger);
+}
+
+.quota-pct {
+  width:58px;
+  flex:0 0 58px;
+  text-align:right;
+  font:12px/1 var(--mono);
+}
+
+.risk-warn .quota-pct {
+  color:var(--warning);
+  font-weight:800;
+}
+
+.risk-bad .quota-pct {
+  color:var(--danger);
+  font-weight:800;
+}
+
+.badge {
+  display:inline-flex;
+  align-items:center;
+  min-height:20px;
+  padding:1px 5px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.badge.good {
+  border-color:var(--normal);
+  background:var(--normal-soft);
+  color:var(--normal);
+}
+
+.badge.warn {
+  border-color:var(--warning);
+  background:var(--warning-soft);
+  color:var(--warning);
+}
+
+.badge.bad {
+  border-color:var(--danger);
+  background:var(--danger-soft);
+  color:var(--danger);
+}
+
+.actions {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  row-gap:3px;
+  flex-flow:row wrap;
+}
+
+.notice {
+  min-height:0;
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+.section-head+.notice:not(:empty) {
+  margin:0 0 4px;
+}
+
+.empty {
+  padding:16px 12px;
+  color:var(--ink-muted);
+  font-size:12px;
+  text-align:center;
+}
+
+.help,.muted {
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+.token-label {
+  display:block;
+  margin:8px 0 4px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.token-form {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.token-form input {
+  width:100%;
+  min-width:0;
+  height:28px;
+  padding:3px 7px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--surface-raised);
+  color:var(--ink);
+  transition:border-color 180ms ease,box-shadow 180ms ease;
+}
+
+.ctx-row {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:8px 0 4px;
+}
+
+.ctx-row input[type=range] {
+  flex:1;
+  min-width:0;
+  accent-color:var(--accent);
+}
+
+.ctx-row input[type=number] {
+  width:92px;
+  height:28px;
+  padding:3px 7px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--surface-raised);
+  color:var(--ink);
+}
+
+.ctx-readout {
+  margin:2px 0;
+  font-size:12px;
+  font-weight:700;
+}
+
+.incidents {
+  margin:4px 0 0;
+  padding-left:20px;
+}
+
+.incidents li {
+  margin:2px 0;
+  overflow-wrap:anywhere;
+  font-size:12px;
+}
+
+.scroll {
+  max-width:100%;
+  overflow-x:auto;
+  border:1px solid var(--hairline);
+  border-radius:4px;
+}
+
+.data-table {
+  width:100%;
+  min-width:720px;
+  border-collapse:collapse;
+}
+
+.data-table th,.data-table td {
+  height:30px;
+  padding:5px 8px;
+  text-align:left;
+  vertical-align:middle;
+  border-bottom:1px solid var(--hairline);
+  white-space:nowrap;
+}
+
+.data-table tr:last-child td {
+  border-bottom:0;
+}
+
+.data-table th {
+  background:var(--surface);
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:800;
+}
+
+dl {
+  display:grid;
+  grid-template-columns:minmax(128px,auto) minmax(0,1fr);
+  margin:6px 0 0;
+  border-top:1px solid var(--hairline);
+}
+
+dt,dd {
+  min-height:28px;
+  padding:5px 8px;
+  border-bottom:1px solid var(--hairline);
+}
+
+dt {
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+}
+
+dd {
+  min-width:0;
+  margin:0;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+
+.panel-details>summary {
+  cursor:pointer;
+  color:var(--ink);
+  font-weight:800;
+  list-style-position:inside;
+}
+
+.panel-details>summary::marker {
+  color:var(--ink-muted);
+}
+
+.panel-details[open]>summary {
+  padding-bottom:5px;
+  border-bottom:1px solid var(--hairline);
+}
+
+.incidents-card .health-provider-grid {
+  grid-template-columns:1fr;
+}
+
+.resolved-details {
+  margin-top:4px;
+}
+
+.resolved-details>summary {
+  cursor:pointer;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+}
+
+.resolved-details .incidents {
+  margin-top:4px;
+}
+
+.health-model-list {
+  display:grid;
+  gap:8px;
+}
+
+.health-model-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 68px 44px 48px 28px;
+  align-items:center;
+  gap:6px;
+  min-height:26px;
+  padding:2px 8px 2px 10px;
+  border-bottom:1px solid var(--hairline);
+  white-space:nowrap;
+  transition:background-color 180ms ease;
+}
+
+.health-model-row:hover {
+  background:var(--surface-hover);
+}
+
+.health-model-row:last-child {
+  border-bottom:0;
+}
+
+.health-model-value {
+  text-align:right;
+  font:12px/1.45 var(--mono);
+}
+
+.health-provider-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:8px;
+}
+
+.health-provider {
+  min-width:0;
+  padding:8px;
+  border:1px solid var(--hairline);
+  border-radius:4px;
+  background:var(--surface);
+}
+
+.health-provider .badges {
+  margin-top:4px;
+}
+
+.health-lane {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 10px;
+  border-bottom:1px solid var(--hairline);
+  background:color-mix(in srgb,var(--lane-color) 9%,var(--surface));
+}
+
+/* one box per lane: colour band + tinted header, rows share the lane colour */
+.health-lane-group {
+  --lane-color:var(--lane-other);
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--hairline);
+  border-left:3px solid var(--lane-color);
+  border-radius:var(--r);
+  background:var(--surface-raised);
+}
+
+.health-lane-group[data-lane=claude] {
+  --lane-color:var(--lane-claude);
+}
+
+.health-lane-group[data-lane=codex] {
+  --lane-color:var(--lane-codex);
+}
+
+.health-lane-group[data-lane=antigravity] {
+  --lane-color:var(--lane-antigravity);
+}
+
+.health-lane-group[data-lane=opencode] {
+  --lane-color:var(--lane-opencode);
+}
+
+.health-lane-dot {
+  flex:none;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--lane-color);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--lane-color) 22%,transparent);
+}
+
+.health-lane-name {
+  color:var(--lane-color);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+
+.health-lane-count {
+  color:var(--ink-muted);
+  font-size:11px;
+  font-weight:700;
+}
+
+.health-lane-summary {
+  margin-left:auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--ink-muted);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.health-model-title {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-weight:700;
+}
+
+.oc-badges {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-flow:row wrap;
+  margin-top:4px;
+}
+
+.oc-note {
+  margin-top:6px;
+  padding:7px 9px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--surface-raised);
+}
+
+.oc-note.oc-upstream {
+  border-left:3px solid var(--warning);
+}
+
+.oc-note.oc-ours {
+  border-left:3px solid var(--accent);
+}
+
+.oc-source {
+  display:block;
+  margin-bottom:3px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  overflow-wrap:anywhere;
+}
+
+.oc-quote {
+  display:block;
+  font:12px/1.45 var(--mono);
+  overflow-wrap:anywhere;
+}
+
+.oc-body {
+  display:block;
+  color:var(--ink-muted);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+.oc-actions {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  flex-flow:row wrap;
+  margin-top:6px;
+}
+
+.oc-ack {
+  margin-top:6px;
+  padding:8px 9px;
+  border:1px solid var(--danger);
+  border-radius:4px;
+  background:var(--danger-soft);
+}
+
+.oc-ack-title {
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  color:var(--danger);
+}
+
+.tabs {
+  display:flex;
+  align-items:flex-end;
+  gap:4px;
+}
+
+.tab {
+  height:30px;
+  margin-bottom:-1px;
+  padding:4px 14px;
+  border:1px solid var(--transparent);
+  border-bottom:0;
+  border-radius:var(--r) var(--r) 0 0;
+  background:var(--transparent);
+  box-shadow:none;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.03em;
+}
+
+.tab:hover {
+  background:var(--surface-hover);
+  color:var(--ink);
+}
+
+.tab[aria-selected="true"] {
+  border-color:var(--hairline);
+  background:var(--surface-raised);
+  color:var(--ink);
+  box-shadow:inset 0 2px 0 var(--accent);
+}
+
+.tab-panel[hidden] {
+  display:none;
+}
+
+.tab-panel>.section {
+  margin-top:0;
+}
+
+.tab-panel>.section+.section {
+  margin-top:12px;
+}
+
+.tab-alert {
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin-left:6px;
+  border-radius:50%;
+  background:var(--danger);
+  vertical-align:middle;
+}
+
+.tab-alert[hidden] {
+  display:none;
+}
+
+.oc-usage-head {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+}
+
+.oc-usage-requests {
+  color:var(--ink-muted);
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.oc-usage-list {
+  margin-top:4px;
+}
+
+.oc-usage-list .quota-mini+.quota-mini {
+  margin-top:2px;
+}
+
+.oc-usage-list .quota-pct {
+  width:104px;
+  flex:0 0 104px;
+}
+
+.oc-usage-list .oc-usage-usd {
+  flex:0 0 auto;
+  margin-left:8px;
+  color:var(--ink-muted);
+  font:11px/1 var(--mono);
+  white-space:nowrap;
+}
+
+.oc-picker-state {
+  margin:4px 0 0;
+}
+
+.oc-picker-state.oc-usage-warn {
+  margin:4px 0 0;
+}
+
+.oc-usage-warn {
+  margin:6px 0 0;
+  color:var(--warning);
+  font-size:12px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.oc-observed {
+  margin:8px 0 0;
+  padding:6px 9px;
+  border:1px solid var(--danger);
+  border-left-width:3px;
+  border-radius:4px;
+  background:var(--danger-soft);
+  color:var(--danger);
+  font-size:12px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.oc-observed[hidden],.oc-usage-warn[hidden] {
+  display:none;
+}
+
+.oc-lane-leds {
+  display:flex;
+  gap:12px;
+  flex-flow:row wrap;
+  margin:0 0 6px;
+}
+
+.oc-lane-leds[hidden] {
+  display:none;
+}
+
+.oc-lane-led {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+}
+
+.led-dot {
+  flex:none;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--warning);
+  box-shadow:inset 0 0 0 1px var(--track-inset);
+}
+
+.led-dot.on {
+  background:var(--normal);
+}
+
+.led-dot.off {
+  background:var(--danger);
+}
+
+.led-dot.stale {
+  opacity:.4;
+}
+
+.badge .led-dot {
+  margin-right:5px;
+}
+
+.oc-position {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-flow:row wrap;
+  margin:10px 0 0;
+}
+
+.oc-position select {
+  height:28px;
+  padding:2px 6px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:var(--surface-raised);
+  color:var(--ink);
+  font:inherit;
+}
+
+.oc-position-label {
+  font-size:12px;
+  font-weight:800;
+}
+
+.oc-observed-tag {
+  display:block;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+
+/* The three 429 kinds the ledger keeps apart are drawn apart here too: a
+ * verified cap (danger, the base rule above), congestion (warning -- a busy
+ * service, not a spent account) and a pre-v2 record whose kind nobody wrote
+ * down (neutral and dashed, so it reads as an old note, not as evidence). */
+.oc-observed-group {
+  margin:8px 0 0;
+}
+
+.oc-observed-group[hidden] {
+  display:none;
+}
+
+.oc-observed-group>.oc-observed {
+  margin:4px 0 0;
+}
+
+.oc-observed-group>.oc-observed:first-child {
+  margin-top:0;
+}
+
+.oc-hit-label {
+  margin-right:6px;
+  font-weight:800;
+}
+
+.oc-observed.oc-hit-congestion {
+  border-color:var(--warning);
+  background:var(--warning-soft);
+  color:var(--warning);
+}
+
+.oc-observed.oc-hit-legacy {
+  border:1px dashed var(--border);
+  border-left:3px solid var(--ink-faint);
+  background:var(--surface-hover);
+  color:var(--ink-muted);
+  font-weight:700;
+}
+
+.oc-spend-title {
+  margin:12px 0 2px;
+  font-size:13px;
+}
+
+.oc-spend-list {
+  margin-top:4px;
+}
+
+.oc-spend-list[hidden] {
+  display:none;
+}
+
+.oc-spend-name {
+  min-width:0;
+  font-size:12px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.oc-spend-gone .oc-spend-name {
+  color:var(--ink-muted);
+}
+
+.oc-spend-unpriced {
+  margin-top:2px;
+  color:var(--warning);
+  font-size:11px;
+  font-weight:700;
+}
+
+/* An account's own observed hits sit beside its money in a shape the money
+ * line never takes: a bordered fact chip, not an amount. */
+.oc-fact {
+  display:inline-flex;
+  align-items:baseline;
+  gap:4px;
+  padding:1px 5px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.oc-fact-cap {
+  border-color:var(--danger);
+  background:var(--danger-soft);
+  color:var(--danger);
+}
+
+.oc-fact-congestion {
+  border-color:var(--warning);
+  background:var(--warning-soft);
+  color:var(--warning);
+}
+
+/* An account's SCHEDULING state -- not its spend (an estimate) and not an
+ * upstream 429 (an observed fact), but this pool's answer to "can this account
+ * be used right now". The four states carry four shapes, in the order the
+ * payload derives them: needs_replacement (danger -- only the owner can clear
+ * it) · recovery_lease (accent -- a single probe is reserved) · cooldown
+ * (warning -- waiting ends it) · recovery_pending (the odd one: the expiry has
+ * passed and nobody has looked, so it is idle capacity and must not read as
+ * either a cooldown or a healthy account). */
+.oc-state {
+  display:inline-flex;
+  align-items:baseline;
+  gap:4px;
+  padding:1px 6px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.oc-state-replacement {
+  border-color:var(--danger);
+  background:var(--danger-soft);
+  color:var(--danger);
+}
+
+.oc-state-lease {
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+
+.oc-state-cooldown {
+  border-color:var(--warning);
+  background:var(--warning-soft);
+  color:var(--warning);
+}
+
+/* Deliberately neither the warning nor the danger family: "waiting will fix
+ * this" and "the owner must act" are different claims from "nobody is looking
+ * at it". It is also the only FILLED chip in the row -- the one state that
+ * cannot be noticed any other way gets the most weight on screen -- and its
+ * heavier left edge makes it an obvious stop even in a column of badges. */
+.oc-state-pending {
+  border:1px solid var(--lane-opencode);
+  border-left:5px solid var(--lane-opencode);
+  background:var(--lane-opencode);
+  color:var(--surface-raised);
+}
+
+.oc-state-note {
+  display:block;
+  margin-top:2px;
+  color:var(--ink-muted);
+  font-size:11px;
+  font-weight:700;
+}
+
+.oc-state-note.oc-state-note-idle {
+  color:var(--lane-opencode);
+}
+
+/* A pin sits BESIDE the four states and never among them: it records which
+ * usable account to prefer, it does not make an account usable. So it never
+ * borrows a state's fill -- dashed border, muted ink -- because two indicators
+ * drawn as one teach the operator to pin a dead account instead of replacing
+ * its key. */
+.oc-pin {
+  display:inline-flex;
+  align-items:center;
+  padding:1px 6px;
+  border:1px dashed var(--border);
+  border-radius:4px;
+  color:var(--ink-muted);
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+/* The pool's ordering value. Rendered for every account the pool knows --
+ * including one with no state row at all, which is legitimate: an account that
+ * has simply had nothing happen to it has never vanished from the store. */
+.oc-prio {
+  color:var(--ink-faint);
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.oc-pool-state {
+  margin:6px 0 0;
+}
+
+.load-error {
+  display:none;
+  margin-bottom:8px;
+  padding:7px 10px;
+  border:1px solid var(--danger);
+  border-radius:4px;
+  background:var(--danger-soft);
+  color:var(--danger);
+  font-size:12px;
+  font-weight:700;
+}
+
+.load-error.visible {
+  display:block;
+}
+
+.sr-only {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:visible!important;
+  clip-path:inset(50%)!important;
+  white-space:normal!important;
+  font-size:0!important;
+  line-height:0!important;
+  border:0!important;
+}
+
+@media(max-width:1159px) {
+
+  .quota-name {
+    width:32px;
+    flex-basis:32px;
+  }
+  .track {
+    min-width:36px;
+  }
+
+}
+
+@media(max-width:760px) {
+  .page-frame {
+    width:min(100% - 16px,720px);
+  }
+  .detail-grid {
+    grid-template-columns:1fr;
+  }
+  .section-title {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:0;
+  }
+  .section-head {
+    align-items:flex-start;
+  }
+  .health-provider-grid {
+    grid-template-columns:1fr;
+  }
+  .card {
+    padding:8px;
+  }
+
+  .quota-name {
+    width:32px;
+    flex-basis:32px;
+  }
+  .track {
+    min-width:36px;
+  }
+  dl {
+    grid-template-columns:112px minmax(0,1fr);
+  }
+  .health-provider-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:460px) {
+  .meta {
+    flex-wrap:wrap;
+  }
+  .section-head {
+    flex-direction:column;
+  }
+  .health-provider-grid {
+    grid-template-columns:1fr;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:0s!important;
+    animation-delay:0s!important;
+    transition-duration:0s!important;
+    transition-delay:0s!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+@media(forced-colors:active) {
+  :root {
+    --surface:Canvas;
+    --surface-raised:Canvas;
+    --surface-hover:Canvas;
+    --hairline:CanvasText;
+    --border:CanvasText;
+    --ink:CanvasText;
+    --ink-muted:CanvasText;
+    --ink-faint:CanvasText;
+    --accent:Highlight;
+    --accent-soft:Canvas;
+    --normal:Highlight;
+    --normal-soft:Canvas;
+    --warning:Highlight;
+    --warning-soft:Canvas;
+    --danger:Highlight;
+    --danger-soft:Canvas;
+    --track:Canvas;
+    --track-inset:CanvasText;
+    --panel-shadow:none;
+    --button-shadow:none;
+    --forced-highlight-text:HighlightText;
+  }
+  .fill {
+    forced-color-adjust:none;
+    background:var(--accent);
+  }
+  .badge,.card,.health-provider {
+    border-color:var(--ink);
+  }
+  .tab[aria-selected="true"] {
+    border-color:var(--ink);
+    box-shadow:inset 0 2px 0 var(--accent);
+  }
+  .risk-warn .fill,.risk-bad .fill {
+    background:var(--accent);
+  }
+  .risk-warn .track,.risk-bad .track {
+    border:1px solid var(--accent);
+  }
+  .risk-warn .quota-pct,.risk-bad .quota-pct {
+    color:var(--forced-highlight-text);
+    background:var(--accent);
+  }
+}
+
+.oc-cell-state {
+  flex-flow:row wrap;
+  align-items:center;
+  gap:4px;
+}
+
+/* 계정 추가 폼: 키 입력이 이름 입력보다 넓다 -- 키는 길고, 이름은 비워도 된다.
+ * 접혀 있을 때는 ``hidden``이 유일한 표시다: ``.token-form``이 flex라 속성만으로는
+ * 숨지 않으므로 규칙을 하나 둔다(다른 oc-* 블록과 같은 방식). */
+.oc-accounts-add {
+  flex-flow:row wrap;
+  max-width:760px;
+}
+
+.oc-accounts-add[hidden] {
+  display:none;
+}
+
+.oc-accounts-add input {
+  width:auto;
+}
+
+.oc-accounts-add #oc-account-key {
+  flex:3 1 260px;
+}
+
+.oc-accounts-add #oc-account-label {
+  flex:1 1 150px;
+}
+
+/* 좁은 폭에서는 표 머리를 감추고 네 줄로 접는다. 계정(지문 부제 포함)이 첫 줄, 한도 게이지와
+ * 초기화 시각이 둘째·셋째 줄, 상태와 작업이 마지막 줄이다. */
+@media(max-width:1159px) {
+
+  .oc-cell-state {
+    grid-column:1;
+    grid-row:4;
+  }
+
+}

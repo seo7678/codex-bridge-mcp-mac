@@ -1,0 +1,161 @@
+/* 메탈 · 다이얼 — 시계는 마지막 응답 시각을 가리킨다. */
+:root[data-skin=pendual] {
+  --bg:light-dark(#dedde0,#160d1c);
+  --ink:light-dark(#24202c,#f8f4fb);
+  --ink-muted:light-dark(#494756,#ddd5e5);
+  --ink-faint:light-dark(#605d69,#c2b5ce);
+  --surface-raised:light-dark(#fffefd,#221928);
+  --surface:light-dark(#f0eff0,#302437);
+  --surface-hover:light-dark(#fff5db,#412b49);
+  --border:light-dark(#b5b2ba,#695570);
+  --hairline:light-dark(#dfdde2,#49394f);
+  --accent:light-dark(#77440f,#ffa4de);
+  --accent-soft:light-dark(#fff0cf,#522342);
+  --track:light-dark(#e5e3e7,#514359);
+  --arc-card-line:var(--border);
+  --arc-pink:light-dark(#a66d27,#e24dba);
+  --arc-pink-fill:light-dark(#633b11,#a61578);
+  --deck-type:'Bridge Dial',Georgia,var(--num-font);
+  --deck-ribbon:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);
+  --rim-metal:linear-gradient(145deg,#55515a,#f7f6ec 13%,#b4afb0 21%,#f8f7ec 32%,#757078 54%,#393941 60%,#fff9e7 83%,#56515b);
+  --rim-gold:linear-gradient(135deg,#844210,#ffd588 20%,#fffbde 33%,#a96a19 52%,#704019 57%,#ffe2a2 76%,#b3711d);
+  --dial-dark:linear-gradient(#524f57,#24222b 49%,#131019 50%,#35313b);
+  --dial-flare:light-dark(#ffb143,#ff57c9);
+  --dial-lines:light-dark(#766c6090,#ea65bd95);
+  --dial-zone:light-dark(#fff4cf,#ff93dc);
+  --dial-flash:light-dark(#fffffff0,#da32a33b);
+  --panel-shadow:0 2px 5px #0d02151c;
+  --button-shadow:none;
+  --r:3px;
+  --deck-fill:var(--dial-dark);
+  scroll-padding-top:140px;
+}
+html[data-skin=pendual] body {
+  background:
+    radial-gradient(ellipse at 34% 46%,transparent 53%,var(--dial-flash) 53.2%,transparent 53.5% 59%,var(--dial-flash) 59.2%,transparent 59.4%),
+    radial-gradient(ellipse at 20% 36%,var(--dial-flash),transparent 48%),
+    linear-gradient(155deg,light-dark(#aeacb3,#09070e),var(--bg) 22%,light-dark(#faf8f3,#410630) 44%,var(--bg) 69%,light-dark(#b5b3b4,#0e0714));
+  background-attachment:fixed;
+}
+html[data-skin=pendual] .app {border:0;isolation:isolate;overflow:clip}
+html[data-skin=pendual] .app::before,html[data-skin=pendual] .app::after {
+  content:'';position:fixed;pointer-events:none;z-index:-1;aspect-ratio:1;width:63vmax;top:6%;left:-24vw;border-radius:50%;
+  background:repeating-conic-gradient(var(--dial-lines) 0 1deg,transparent 1deg 6deg);
+  mask:radial-gradient(closest-side,transparent 68%,#000 68% 70%,transparent 70% 81%,#000 81% 89%,transparent 89% 94%,#000 94% 99%,transparent 99%);
+  opacity:.4;
+}
+html[data-skin=pendual] .app::after {width:49vmax;inset:auto -12% -19% auto;transform:rotate(15deg)}
+html[data-skin=pendual] .sidebar {
+  padding-block:6px 0;gap:0 12px;
+  background:linear-gradient(light-dark(#fffcf5,#1f1022),light-dark(#e2dfe0ed,#270d24e8));
+}
+html[data-skin=pendual] .sidebar .brand {margin:0;width:100%;padding:0;gap:10px;height:46px}
+html[data-skin=pendual] .sidebar .brand-mark {
+  margin:0;padding:3px;border-radius:50%;color:var(--dial-zone);border:2px solid transparent;
+  background:var(--dial-dark) padding-box,var(--rim-metal) border-box;box-shadow:0 0 0 1px #201a24;
+}
+html[data-skin=pendual] .sidebar .brand #service {font:800 clamp(19px,1.9vw,27px)/1.2 var(--deck-type);letter-spacing:.045em;padding:0;color:var(--ink)}
+html[data-skin=pendual] .compact {border-radius:3px}
+html[data-skin=pendual] .sidebar .meta>#theme-toggle {color:var(--accent)}
+
+/* 어두운 은반 위에 선택된 다이얼 하나만 금빛으로 밝힌다. */
+html[data-skin=pendual] .sidebar .tabs {gap:1px;padding:4px 1px 6px}
+html[data-skin=pendual] .sidebar .tab {
+  height:55px;padding:0 10px;gap:12px;border-radius:3px;color:var(--ink-muted);background:none;font-weight:680;
+}
+html[data-skin=pendual] .sidebar .tab-ico {
+  width:38px;height:38px;padding:7px;border:3px solid transparent;border-radius:50%;color:#fff;
+  background:radial-gradient(circle,#38353b 0 56%,#69656d 57%,#19161b 62%,#353239 67%) padding-box,var(--rim-metal) border-box;
+  box-shadow:0 1px 2px #0006,0 0 0 1px #161515;stroke-width:2.2;
+}
+html[data-skin=pendual] .sidebar .tab:hover {background:light-dark(#fffc,#fff1);color:var(--ink)}
+html[data-skin=pendual] .sidebar .tab[aria-selected=true] {color:var(--ink);font-weight:850;box-shadow:none;background:transparent}
+html[data-skin=pendual] .sidebar .tab[aria-selected=true] .tab-ico {
+  color:white;background:radial-gradient(circle,#b85c08,#743009 55%,#ffda72 57%,#602908 65%) padding-box,var(--rim-gold) border-box;
+  box-shadow:0 0 0 1px #5e2d08,0 0 0 3px #ffc5e9,0 0 0 4px #d2508f,0 0 0 5px #ffe8f8,0 0 12px 4px #f6459d87;
+}
+html[data-skin=pendual] .sidebar :is(#tab-codex,#tab-opencode,#tab-commandcode) .tab-ico {
+  stroke:none;background:var(--mark) center/auto 20px no-repeat,linear-gradient(white,white) padding-box,var(--rim-metal) border-box;
+}
+html[data-skin=pendual] .sidebar #tab-opencode {--mark:url('/dashboard-mark-opencode.png')}
+html[data-skin=pendual] .sidebar .tab:focus-visible {outline:2px solid var(--ink);outline-offset:-2px}
+
+/* 가운데 시계가 양쪽 프레임을 연결한다. 양 끝 본문이 길면 시계 앞에서 줄인다. */
+html[data-skin=pendual] .pagebar {
+  min-height:37px;margin:8px 0 19px;padding:0 24px;border:1px solid transparent;border-radius:2px;
+  background:linear-gradient(90deg,#19161e,#39343d 24%,light-dark(#635c53,#762053) 50%,#39343d 76%,#19161e) padding-box,var(--rim-metal) border-box;
+  box-shadow:0 1px #161218,0 2px var(--dial-lines);
+}
+html[data-skin=pendual] .pagebar::before {
+  display:block;inset:-5px 34%;background:var(--rim-metal);
+  clip-path:polygon(0 12%,27% 12%,32% 29%,38% 29%,43% 0,57% 0,62% 29%,68% 29%,73% 12%,100% 12%,72% 18%,68% 35%,63% 35%,57% 100%,43% 100%,37% 35%,32% 35%,28% 18%);
+}
+html[data-skin=pendual] .deck-pulse {display:none}
+html[data-skin=pendual] .pb-title {max-width:43%;align-items:center}
+html[data-skin=pendual] .pb-title h2 {flex:none;white-space:nowrap;font-size:16px}
+html[data-skin=pendual] .dial-clock {
+  display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;padding:3px;border-radius:50%;color:var(--dial-zone);
+  background:radial-gradient(circle,#38303d 43%,#130f1b 58%,transparent 60%),var(--rim-metal);box-shadow:0 0 0 1px #191323,0 0 0 3px #fff7,0 0 11px var(--dial-flare);
+}
+html[data-skin=pendual] .pb-live {letter-spacing:.06em}
+html[data-skin=pendual] .live-dot {border-radius:1px;transform:rotate(45deg);background:var(--dial-flare);box-shadow:0 0 6px var(--dial-flare)}
+
+/* 시스템 정보는 왼쪽, 계정 목록은 오른쪽. 좁은 화면은 계정이 먼저다. */
+@media(min-width:900px) {
+  html[data-skin=pendual] #panel-overview .ov-main {grid-template-columns:clamp(288px,27%,430px) minmax(0,1fr)}
+  html[data-skin=pendual] #panel-overview .ov-sys-sec {grid-column:1;grid-row:1}
+  html[data-skin=pendual] #panel-overview .matrix-panel {grid-column:2;grid-row:1}
+}
+html[data-skin=pendual] .mx-group,html[data-skin=pendual] #panel-accounts .acct-group,
+html[data-skin=pendual] .shell-body :is(.section.card,.panel:not(.matrix-panel)) {
+  border:1px solid var(--border);border-radius:3px;background:var(--surface-raised);box-shadow:var(--panel-shadow);
+}
+html[data-skin=pendual] #panel-overview .mx-group>.mx-lane,html[data-skin=pendual] #panel-accounts .acct-head {
+  background:linear-gradient(115deg,transparent 0 68%,#fff1 68% 70%,transparent 70%),linear-gradient(90deg,light-dark(#d4e3f4,#35415d),var(--surface) 74%);
+  border-bottom:1px solid var(--hairline);color:var(--ink);
+}
+html[data-skin=pendual] .mx-group .mx-lane-t,html[data-skin=pendual] #panel-accounts .acct-head h2 {
+  font:820 15px/1.25 var(--num-font);letter-spacing:.01em;color:var(--ink);
+}
+html[data-skin=pendual] .mx-group:focus-within {outline:2px solid #ed8b19}
+html[data-skin=pendual] #panel-overview .matrix .mx-tog,html[data-skin=pendual] .shell-body :is(input:not([type=checkbox]),select,button:not(.mx-acct,.acct-remove,.acct-more)) {border-radius:3px}
+html[data-skin=pendual] :is(.hc-bar,.qw .track) {border-radius:1px}
+html[data-skin=pendual] .hc .hc-fill,html[data-skin=pendual] #panel-accounts .qw .fill {border-radius:1px;background-image:repeating-linear-gradient(90deg,transparent 0 5px,#fff7 5px 6px)}
+html[data-skin=pendual] #panel-overview .ov-main .ov-sys {
+  border:1px solid var(--border);background:color-mix(in srgb,var(--surface-raised) 90%,transparent);border-radius:3px;box-shadow:var(--panel-shadow);
+}
+html[data-skin=pendual] .deck-caption {top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--dial-zone);font:800 14px var(--deck-type);border-block:1px solid var(--dial-flare)}
+html[data-skin=pendual] .deck-actions {margin-inline:0;gap:8px}
+html[data-skin=pendual] #deck-refresh {
+  height:70px;border:2px solid transparent;border-radius:4px;background:var(--dial-dark) padding-box,var(--rim-metal) border-box;
+  box-shadow:0 0 0 1px #17131d;text-shadow:0 1px 1px #000;align-content:center;row-gap:3px;
+}
+html[data-skin=pendual] #deck-refresh span {letter-spacing:.025em}
+html[data-skin=pendual] #deck-refresh svg {color:var(--dial-zone);width:22px}
+html[data-skin=pendual] #deck-accounts {border:1px solid var(--border);border-radius:4px;background:var(--surface-raised);color:var(--ink);font-size:14px}
+html[data-skin=pendual] #deck-accounts:hover {color:var(--accent);border-color:var(--arc-pink)}
+html[data-skin=pendual] .deck-foot {bottom:0;min-height:28px;background:var(--dial-dark);border-top:2px solid var(--dial-lines);color:white}
+html[data-skin=pendual] .deck-foot strong {font:800 13px var(--deck-type);background:none;color:var(--dial-zone);padding-right:0;white-space:nowrap;clip-path:none}
+html[data-skin=pendual] .deck-foot kbd {color:#ffe4a1}
+html[data-skin=pendual] .deck-foot::after {height:5px;background:linear-gradient(90deg,transparent,var(--dial-flare))}
+@media(max-width:1200px){
+  html[data-skin=pendual] .sidebar .tab {padding:0 8px;gap:9px;font-size:13px}
+  html[data-skin=pendual] .sidebar .tab-ico {width:30px;height:30px;padding:5px}
+  html[data-skin=pendual] .sidebar .brand #service {letter-spacing:.025em}
+}
+@media(max-height:800px),(max-width:720px) {
+  html[data-skin=pendual] .sidebar .brand {height:34px}
+  html[data-skin=pendual] .sidebar .tab {height:41px}
+  html[data-skin=pendual] .sidebar .tab-ico {width:28px;height:28px;padding:4px}
+  html[data-skin=pendual] .sidebar {gap:2px 8px;padding-block:3px}
+  html[data-skin=pendual] .pagebar {margin:6px 0 13px;min-height:34px}
+  html[data-skin=pendual] .dial-clock {width:44px;height:44px}
+}
+@media(max-width:720px) {
+  html[data-skin=pendual] .sidebar .brand {justify-content:center}
+  html[data-skin=pendual] .pagebar {padding-inline:9px}
+  html[data-skin=pendual] .pagebar::before {inset-inline:25%}
+  html[data-skin=pendual] .pb-title h2 {font-size:14px}
+  html[data-skin=pendual] .pb-live {letter-spacing:0}
+  html[data-skin=pendual] .mx-group .mx-lane-t {font-size:12px;letter-spacing:0}
+}

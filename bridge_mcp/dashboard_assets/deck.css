@@ -1,0 +1,701 @@
+/* deck skins (arcade, pendual, knit, technika2): shared deck base + arcade, restored from the owner's local dashboard 2026-12-22. Active when html[data-deck] is set (page.html useSkin). */
+/* ------------------------------------------------------------------------ */
+/* 아케이드 · 행의 값과 표 머리는 수직으로 맞추고 기울기는 제목에만 둔다. */
+.deck-only,.dial-clock {display:none}
+:root[data-deck] {
+  color-scheme:light dark;
+  --num-font:'Bridge Sans','Pretendard Variable',Pretendard,'Malgun Gothic',system-ui,sans-serif;
+  --deck-type:'Bridge Display','Arial Black',var(--num-font);
+  --bg:light-dark(#fff9fb,#171421);
+  --surface:light-dark(#fff6fa,#241f32);
+  --surface-raised:light-dark(#fff,#2b263a);
+  --surface-hover:light-dark(#fff0f6,#41314a);
+  --hairline:light-dark(#f2dce6,#503c56);
+  --border:light-dark(#e7bbcF,#755271);
+  --ink:light-dark(#221d30,#fff8fe);
+  --ink-muted:light-dark(#554d66,#e0d7ec);
+  --ink-faint:light-dark(#6c607b,#c4b9d3);
+  --accent:light-dark(#be175d,#ff89ba);
+  --accent-soft:light-dark(#ffe6f0,#4f2845);
+  --normal:light-dark(#007951,#52ebb3);
+  --normal-soft:light-dark(#dff9ef,#193f38);
+  --warning:light-dark(#a14a00,#ffb961);
+  --warning-soft:light-dark(#fff1e0,#4d3326);
+  --danger:light-dark(#c41945,#ff8c9f);
+  --danger-soft:light-dark(#ffe7ed,#50283c);
+  --track:light-dark(#efeaf2,#50465d);
+  --track-inset:transparent;
+  --panel-shadow:0 2px 5px light-dark(#5420490d,#0002);
+  --button-shadow:none;
+  --r:16px;
+  --lane-claude:light-dark(#d05b19,#e87736);
+  --lane-codex:light-dark(#1377ce,#4a94ef);
+  --lane-antigravity:light-dark(#8850da,#bd9bff);
+  --lane-opencode:light-dark(#078678,#54dbce);
+  --lane-other:light-dark(#776990,#cabde0);
+  --arc-pink:#f52e82;
+  --arc-pink-fill:#ce1a66;
+  --arc-pink-soft:var(--accent-soft);
+  --arc-card-line:light-dark(#f3c7dc,#784464);
+  --arc-banner:#231d2c;
+  --arc-switch-off:light-dark(#d8d2e0,#6b5f7e);
+  --arc-disabled-bg:light-dark(#eae5ee,#4b4057);
+  --arc-disabled-ink:var(--ink-faint);
+  --arc-danger-btn:var(--danger);
+  --deck-gutter:clamp(16px,3.1vw,58px);
+  --deck-gap:clamp(12px,1.5vw,26px);
+  --deck-width:1840px;
+  --deck-stripes:linear-gradient(90deg,#d1ed35 0 24%,transparent 24% 38%,#ffd340 38% 62%,transparent 62% 76%,#ff67a5 76%);
+  --deck-fill:linear-gradient(167deg,#e62478,#d51866 50%,#c60755);
+  --deck-ribbon:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  scroll-padding-top:110px;
+}
+:root[data-deck][data-theme=light] {color-scheme:light}
+:root[data-deck][data-theme=dark] {color-scheme:dark}
+html[data-deck] body {
+  min-height:100vh;
+  font:14px/1.45 var(--num-font);
+  font-variant-numeric:tabular-nums;
+  background:
+    repeating-linear-gradient(132deg,transparent 0 8px,light-dark(#80294b06,#fff1) 8px 9px),
+    linear-gradient(126deg,light-dark(#ffdeea,#321e37),var(--bg) 34%,light-dark(#fff,#191725) 67%,light-dark(#fce5f1,#341d34));
+  background-attachment:fixed;
+}
+html[data-deck] ::selection {background:#d9196a;color:white}
+html[data-deck] :is(button,select,input,textarea) {font-family:var(--num-font)}
+html[data-deck] .app {display:block;position:relative;min-height:100vh;border-top:4px solid var(--arc-pink)}
+html[data-deck] .deck-only {display:block}
+html[data-deck] main.page-frame.shell {
+  max-width:var(--deck-width);margin:auto;padding:0 var(--deck-gutter) var(--deck-bottom,46px);
+}
+html[data-deck] main.page-frame.shell:has(>.shell-body>:is(#panel-overview,#panel-accounts,#panel-usage):not([hidden])) {padding-bottom:var(--deck-bottom,46px)}
+
+/* 가로 머리띠: 도구는 우측, 모든 탭은 그 아래 같은 기준선에 둔다. */
+html[data-deck] .sidebar {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand tools' 'tabs tabs';
+  align-items:center;gap:8px 16px;height:auto;max-width:var(--deck-width);margin:auto;
+  position:sticky;top:0;padding:12px var(--deck-gutter) 6px;overflow:visible;
+  border:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 97%,transparent) 70%,color-mix(in srgb,var(--bg) 83%,transparent));
+  backdrop-filter:blur(10px);
+}
+html[data-deck] .sidebar .brand {
+  grid-area:brand;position:relative;isolation:isolate;justify-content:start;width:min(38vw,510px);
+  gap:14px;padding:0 28px 0 var(--deck-gutter);margin:0 0 0 calc(-1 * var(--deck-gutter));height:46px;
+}
+html[data-skin=arcade] .brand::before,html[data-skin=arcade] .brand::after {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+}
+html[data-skin=arcade] .brand::before {
+  background:linear-gradient(108deg,#231d2c 55%,#35283c 55% 71%,#2b2134 71% 73%,#231d2c 73%);
+  border-bottom:4px solid var(--arc-pink);clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);
+}
+html[data-skin=arcade] .brand::after {left:calc(100% - 3px);width:33px;transform:skew(-21deg);background:var(--deck-stripes)}
+html[data-deck] .sidebar .brand-mark {
+  display:block;width:32px;height:32px;margin-bottom:4px;background:linear-gradient(#ff7eb8,#f6257c);
+  mask:none;border-radius:9px;color:white;box-shadow:inset 0 1px #fff6,0 2px #8f164e;
+}
+html[data-deck] .brand-text {display:block;min-width:0}
+html[data-deck] .sidebar .brand #service {
+  font:italic 900 clamp(20px,2.1vw,29px)/1 var(--deck-type);color:#fff;letter-spacing:.025em;
+  padding:0 5px 4px 0;text-transform:uppercase;white-space:nowrap;
+}
+html[data-deck] .brand .eyebrow,html[data-deck] .nav-group {display:none}
+html[data-deck] .sidebar .meta {
+  grid-area:tools;display:flex;align-items:center;gap:8px;padding:0;margin:0;border:0;min-width:0;
+}
+html[data-deck] .sidebar .meta>span {padding:0 5px;font-weight:650;letter-spacing:.01em}
+html[data-deck] .sidebar .meta>#port {display:flex;width:auto;font-size:12px;color:var(--ink)}
+html[data-deck] .sidebar .meta>#port::before {background:#12b980}
+html[data-deck] .sidebar .meta>#uptime {margin-right:8px}
+html[data-deck] .sidebar .meta>:is(select,button) {
+  display:block;width:auto;height:32px;margin:0;padding:0 9px;border:1px solid transparent;border-radius:6px;
+  font-size:12.5px;font-weight:660;color:var(--ink);background:transparent;box-shadow:none;
+}
+html[data-deck] .sidebar .meta>select {cursor:pointer;padding-inline:10px 4px;border-color:var(--border);background:var(--surface-raised)}
+html[data-deck] .sidebar .meta>button:hover {background:var(--surface-raised)}
+html[data-deck] .sidebar .meta>:is(select,button):hover {border-color:var(--arc-pink);color:var(--accent)}
+html[data-deck] .sidebar .meta>#privacy-toggle[aria-pressed=true] {color:white;background:var(--arc-pink-fill);border-color:var(--arc-pink-fill)}
+html[data-deck] .sidebar .tabs {
+  grid-area:tabs;position:relative;display:flex;flex-flow:row nowrap;gap:3px;align-items:center;
+  min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0;
+}
+html[data-deck] .sidebar .tab {
+  flex:1 0 auto;width:auto;height:36px;justify-content:center;gap:7px;padding:0 14px;
+  border:0;border-radius:9px;box-shadow:none;color:var(--ink-muted);font-size:14px;font-weight:720;
+}
+html[data-deck] .tab-label {display:inline}
+html[data-deck] .sidebar .tab-ico {width:17px;height:17px;stroke-width:2}
+html[data-deck] .sidebar .tab[aria-selected=true]::before {display:none}
+html[data-deck] .sidebar .tab[aria-selected=true] {
+  background:transparent;color:var(--accent);font-weight:820;box-shadow:inset 0 -3px var(--arc-pink);border-radius:0;
+}
+html[data-deck] .sidebar .tab-alert {position:static;margin:0;background:#ff9a25;box-shadow:0 0 0 2px var(--surface-raised)}
+html[data-deck] .sidebar .tab:focus-visible {outline-offset:-3px;outline-color:var(--ink)}
+html[data-deck] .sidebar .tab[aria-selected=true]:focus-visible {outline-color:var(--ink)}
+
+/* 상태 줄은 실제 응답이 왔을 때만 시각을 표시한다. */
+html[data-deck] .pagebar {
+  position:relative;isolation:isolate;z-index:1;min-height:46px;margin:6px 0 16px;padding:4px 18px 4px 5px;
+  border:3px solid var(--surface-raised);border-radius:40px;gap:8px;flex-wrap:nowrap;backdrop-filter:none;
+  color:#fff;background:linear-gradient(112deg,#d91868 3%,#ce135f 38%,#ff579a 60%,#cf105d 80%,#c61359 100%);
+  box-shadow:0 3px #b528602d,0 0 0 1px #f6377d30;
+}
+html[data-deck] .pagebar::before {
+  content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(114deg,transparent 45%,#fff2 45%,#fff0 51%,transparent 70%,#fff2 70%,#fff1 72%,transparent 72%);
+}
+html[data-deck] .pb-title {gap:12px;flex-wrap:nowrap}
+html[data-deck] .deck-pulse {flex:none;width:32px;height:32px;border-radius:50%;background:white;color:#f72f82;padding:5px}
+html[data-deck] #deck-summary,html[data-deck] .pb-note {
+  font-size:14px;font-weight:700;color:white;padding-left:14px;border-left:1px solid #fff7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+html[data-deck] .pb-title h2 {font-size:18px;font-weight:820;color:white;white-space:nowrap}
+html[data-deck] .shell:has(#panel-overview[hidden]) #deck-summary {display:none}
+html[data-deck] .pb-live {color:white;font-size:13px;font-weight:700}
+html[data-deck] .live-dot {background:#fff;width:7px;height:7px;animation:none}
+html[data-deck] .shell:has(.load-error.visible) .pagebar {background:#ae2048}
+html[data-deck] .shell:has(.load-error.visible) :is(#deck-summary,.pb-live) {display:none}
+html[data-deck] .shell .load-error.visible {padding:12px 16px;border-radius:12px;color:var(--danger);background:var(--danger-soft)}
+
+/* 공급자 아이콘 · 머리줄 · 계정 행이 하나의 레인을 이룬다. */
+html[data-deck] #panel-overview .ov-main {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(288px,27%,430px);gap:var(--deck-gap);align-items:stretch;
+}
+html[data-deck] #panel-overview .matrix-panel {
+  border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible;
+}
+html[data-deck] #panel-overview .matrix-panel>.panel-head {
+  align-items:center;gap:12px;padding:0 4px 8px;border:0;min-height:0;
+}
+html[data-deck] #panel-overview #now-title {font-size:15px;font-weight:770}
+html[data-deck] .matrix-panel .panel-note {font-size:12px;font-weight:500;color:var(--ink-faint)}
+html[data-deck] .legacy-key {display:none}
+html[data-deck] #panel-overview .matrix {
+  --mx-cols:minmax(156px,1.34fr) 76px repeat(var(--mx-n,4),minmax(0,1fr)) 96px;
+  gap:10px;padding:0;align-content:space-between;grid-template-columns:minmax(0,1fr);
+}
+html[data-deck] [data-lane=dot] {--lane-color:light-dark(#ba4088,#ff8fc7)}
+html[data-deck] [data-lane=commandcode] {--lane-color:light-dark(#5f5ecb,#b6abff)}
+html[data-deck] [data-lane=exa] {--lane-color:light-dark(#16809b,#66cee3)}
+html[data-deck] [data-lane=agy] {--lane-color:var(--lane-antigravity)}
+html[data-deck] .mx-group,html[data-deck] #panel-accounts .acct-group {
+  --rim:color-mix(in srgb,var(--ink) 12%,var(--surface-raised));
+  --head:color-mix(in srgb,var(--lane-color) 4%,var(--surface-raised));
+  min-width:0;grid-template-columns:minmax(0,1fr);background:var(--surface-raised);
+  border:1px solid var(--rim);border-radius:10px;box-shadow:var(--panel-shadow);
+}
+html[data-deck] .mx-group[data-state=out] {border-color:var(--danger)}
+html[data-deck] #panel-overview .mx-group>:is(.mx-lane,.mx-row) {
+  column-gap:12px;padding:0 14px;height:calc(35px + var(--mx-pad,0px));
+}
+html[data-deck] #panel-overview .mx-group>.mx-lane {
+  color:var(--ink-muted);background:var(--head);border-bottom:1px solid color-mix(in srgb,var(--rim) 60%,transparent);
+}
+html[data-deck] .mx-lane-name {gap:9px;overflow:visible;white-space:nowrap;height:100%}
+/* 공급자 표시는 개요·계정·탐색에서 같은 로컬 원본을 공유한다. */
+html[data-deck] {
+  & [data-lane=claude] {--mark:url('/dashboard-mark-claude.png')}
+  & :is([data-lane=codex],#tab-codex) {--mark:url('/dashboard-mark-codex.png')}
+  & :is([data-lane=agy],[data-lane=antigravity]) {--mark:url('/dashboard-mark-antigravity.png')}
+  & #gem-card {--mark:url('/dashboard-mark-gemini.png')}
+  & :is([data-lane=opencode],[data-lane=opendesign],#tab-opencode) {--mark:url('/dashboard-mark-opencode.png')}
+  &[data-theme=dark] :is([data-lane=opencode],[data-lane=opendesign],#tab-opencode) {--mark:url('/dashboard-mark-opencode-dark.png')}
+  @media(prefers-color-scheme:dark) {
+    &:not([data-theme]) :is([data-lane=opencode],[data-lane=opendesign],#tab-opencode) {--mark:url('/dashboard-mark-opencode-dark.png')}
+  }
+  & :is([data-lane=commandcode],#tab-commandcode) {--mark:url('/dashboard-mark-commandcode.png')}
+  & [data-lane=dot] {--mark:url('/dashboard-mark-chatgpt.png')}
+  & [data-lane=exa] {--mark:url('/dashboard-mark-exa.png')}
+}
+html[data-deck] :is(.mx-lane-name,.acct-head)>.lane-dot {
+  display:block;width:22px;height:22px;margin:0;border-radius:0;background:var(--mark) center/contain no-repeat;
+}
+html[data-skin=arcade] .sidebar :is(#tab-codex,#tab-opencode,#tab-commandcode) .tab-ico {
+  stroke:none;background:var(--mark) center/contain no-repeat;width:20px;height:20px;
+}
+html[data-deck] .mx-group .mx-lane-t {font:italic 820 17px/1.2 var(--deck-type);color:var(--ink);padding-right:3px}
+html[data-deck] #panel-overview .mx-group .mx-cap {
+  top:0;bottom:0;right:14px;display:flex;align-items:center;transform:none;color:var(--ink-muted);font-weight:600;
+}
+html[data-deck] .mx-cap-v {font-size:14px;font-weight:800}
+html[data-deck] .mx-cap-off {margin-left:4px}
+html[data-deck] .mx-col {font-size:12px;font-weight:650;letter-spacing:0;padding-left:4px}
+html[data-deck] .mx-group .mx-row.is-serving {background:var(--surface-raised)}
+html[data-deck] .mx-group .mx-row:is(:hover,:focus-within) {background:var(--surface-hover)}
+html[data-deck] #panel-overview .mx-acct {height:30px;align-items:center;gap:6px;line-height:1.2;padding-left:0}
+/* 다음 요청 표시와 계정 이름 앞 점이 같은 뜻이었다. 상태 열에만 표시한다. */
+html[data-deck] #panel-overview .mx-acct::before {content:none}
+html[data-deck] #panel-overview .mx-name {min-width:0;flex:0 1 auto;font-weight:700;font-size:14px}
+html[data-deck] #panel-overview .mx-plan {min-width:0;font-size:12px;font-weight:550}
+html[data-deck] .mx-state {justify-content:start}
+html[data-deck] .mx-group[data-state=out] .mx-lane-name {overflow:hidden}
+html[data-deck] .mx-group[data-state=out] .mx-lane-name::after {min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-deck] .mx-group[data-state=out] .st.on {background:var(--danger-soft);color:var(--danger)}
+html[data-deck] .mx-state .st {font-weight:550}
+html[data-deck] .mx-state .st.on {color:var(--normal);font-weight:680}
+html[data-deck] .mx-state .st.on::before {display:inline-block;content:'';width:6px;height:6px;margin:0 6px 2px 0;border-radius:50%;background:currentColor}
+html[data-deck] .mx-state .st.warn {padding:2px 5px;border-radius:4px;color:var(--warning);background:var(--warning-soft)}
+html[data-deck] .mx-act {grid-template-columns:38px 46px;gap:6px}
+html[data-deck] #panel-overview .matrix .mx-tog {
+  height:28px;color:var(--ink-muted);border:1px solid var(--rim);border-radius:6px;font-size:12px;font-weight:630;background:transparent;
+}
+html[data-deck] #panel-overview .matrix .mx-tog:hover {background:var(--accent-soft);border-color:var(--arc-pink);color:var(--accent)}
+html[data-deck] #panel-overview .matrix .mx-tog[aria-pressed=true] {background:var(--arc-pink-fill);border-color:var(--arc-pink-fill);color:white}
+html[data-deck] :is(.hc-bar,.qw .track) {height:6px;border-radius:4px;background:var(--track);box-shadow:none}
+html[data-deck] .hc-v {font-weight:750;font-size:14px}
+html[data-deck] .hc-r {font-weight:550}
+@container mx (min-width:851px) {
+  html[data-deck] .hc {grid-template-columns:36px minmax(14px,1fr) 46px;column-gap:5px}
+}
+html[data-deck] .mx-group[data-lane=exa] .hc:not(:has(.hc-bar)) .hc-r {overflow:visible;font-size:11px}
+html[data-deck] .mx-group[data-lane=exa] .hc:not(:has(.hc-bar)) {flex-wrap:wrap;gap:0 4px;line-height:1.15}
+html[data-deck] .hc .hc-fill,html[data-deck] #panel-accounts .qw .fill {background:var(--lane-color);border-radius:6px}
+html[data-deck] .hc.is-low .hc-fill,html[data-deck] #panel-accounts .risk-warn .fill {background:#ff902b}
+html[data-deck] .hc.is-out .hc-fill,html[data-deck] #panel-accounts .risk-bad .fill {background:#f53758}
+html[data-deck] .hc.is-miss {overflow:hidden;text-overflow:ellipsis}
+html[data-deck] .hc:has(.hc-u):not(:has(.hc-bar)) {display:flex;align-items:center;gap:6px}
+html[data-deck] .deck-empty {padding:28px;text-align:center;border-radius:16px;background:var(--surface-raised);color:var(--ink-muted)}
+
+/* 우측 조작부 */
+html[data-deck] #panel-overview .ov-sys-sec {display:flex;min-width:0;flex-direction:column;gap:16px;padding-top:14px}
+html[data-deck] #panel-overview .ov-main .ov-sys {
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;flex:1 0 auto;
+  padding:13px 16px 3px;min-width:0;border:3px solid var(--arc-pink);border-radius:20px;box-shadow:var(--panel-shadow);
+}
+html[data-deck] .deck-caption {
+  position:absolute;top:-16px;left:16px;padding:5px 24px 6px;clip-path:var(--deck-ribbon);
+  font:850 15px/1.2 var(--num-font);color:white;background:var(--deck-fill);
+}
+html[data-deck] #panel-overview .ov-main .ov-sys .side-card {
+  margin:0;border:0;padding:calc(12px + min(var(--side-pad,0px),22px) / 2) 2px;
+}
+html[data-deck] #panel-overview .ov-main .ov-sys .side-card+.side-card {border-top:1px solid var(--hairline)}
+html[data-deck] #panel-overview .side-head {align-items:center;gap:4px 8px;margin:0 0 6px}
+html[data-deck] #panel-overview .side-head h2 {display:flex;align-items:center;gap:7px;font-size:15px;font-weight:820}
+html[data-deck] .side-head .deck-only {width:18px;height:18px;stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html[data-deck] #panel-overview .side-meta {flex:1 1 120px;font-size:12px;font-weight:550;white-space:normal}
+html[data-deck] #panel-overview .hm-group {padding-left:75px;gap:4px 8px;min-height:24px}
+html[data-deck] #panel-overview .hm-group-name {position:absolute;top:4px;width:73px;margin:0}
+html[data-deck] #panel-overview .hm-tile {padding:0 4px;gap:5px;border-radius:4px;font-size:12.5px;font-weight:600;max-width:100%}
+html[data-deck] #panel-overview .hm-tile:not(.is-volatile,.is-recovering,.is-degraded,.is-untracked) {background:none}
+html[data-deck] #panel-overview .hm-n {overflow:hidden;text-overflow:ellipsis}
+html[data-deck] #panel-overview .hm-s {font-weight:760}
+html[data-deck] #panel-overview .stats-grid {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+html[data-deck] .stat-row {justify-content:space-between;gap:4px;flex-wrap:wrap;min-width:0}
+html[data-deck] .stat-count {color:var(--ink);font-weight:780}
+html[data-deck] .sys-folds {margin-top:10px}
+html[data-deck] #panel-overview .ov-sys-sec>.action-strip {
+  grid-template-columns:minmax(0,1fr);order:0;padding:0 14px 6px;margin:-12px 0 10px;border-radius:16px;
+  border:2px solid var(--warning);background:var(--surface-raised);box-shadow:var(--panel-shadow);
+}
+html[data-deck] #panel-overview .ov-sys-sec>.action-strip.is-bad {border-color:var(--danger)}
+html[data-deck] #panel-overview .ov-sys-sec .act-item {grid-template-columns:36px minmax(0,1fr);gap:4px 8px;min-height:0;padding:6px 0}
+html[data-deck] #panel-overview .ov-sys-sec .act-fix {grid-column:2}
+html[data-deck] .deck-actions {display:grid;gap:13px;flex:none;margin:2px 4px 0}
+html[data-deck] #deck-refresh {
+  position:relative;isolation:isolate;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 10px;
+  height:clamp(76px,9.4vh,104px);padding:9px 0;border:3px solid var(--surface-raised);border-radius:24px;overflow:hidden;
+  background:linear-gradient(175deg,#ff77ad 0%,#f33281 43%,#e4196c 44%,#cc145c 100%);
+  box-shadow:0 0 0 3px var(--arc-pink),0 0 0 6px #ff52982c,0 7px 0 #ae1e6036;
+  color:white;text-shadow:0 2px #a716554f;
+}
+html[data-deck] #deck-refresh::before {
+  content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 10%,#fff2 10% 16%,transparent 16% 18%,#fff2 18% 20%,transparent 20% 80%,#fff2 80% 82%,transparent 82% 84%,#fff2 84% 90%,transparent 90%);
+}
+html[data-deck] #deck-refresh span {font:850 clamp(20px,1.8vw,27px)/1.2 var(--num-font);letter-spacing:-.025em;white-space:nowrap}
+html[data-skin=arcade] #deck-refresh span {font-style:italic;font-weight:900;font-size:clamp(22px,2vw,30px)}
+html[data-deck] #deck-refresh svg {width:27px}
+html[data-deck] #deck-refresh[aria-busy=true] svg {animation:deck-spin .8s linear infinite}
+@keyframes deck-spin {to {transform:rotate(360deg)}}
+html[data-deck] #deck-refresh:hover {filter:brightness(1.06)}
+html[data-deck] #deck-refresh:focus-visible {outline:3px solid var(--ink);outline-offset:5px}
+html[data-deck] #deck-accounts {
+  display:flex;justify-content:center;align-items:center;gap:10px;height:44px;border:2px solid var(--arc-pink);
+  font-size:16px;font-weight:800;box-shadow:var(--panel-shadow);
+}
+html[data-deck] #deck-accounts svg {width:16px}
+
+/* 전 화면의 입력, 계정 풀, 차트, 모델 목록 */
+/* -- buttons ------------------------------------------------------------------ */
+/* :where() keeps the specificity at the base `button` rule so purposeful buttons  */
+/* (tabs, disclosure carets, row menus) keep their own class styling              */
+:where(html[data-deck]) button {
+  height: 30px;
+  padding: 3px 13px;
+  border: 2px solid var(--arc-pink);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  box-shadow: var(--button-shadow);
+  color: var(--accent);
+  font-weight: 800;
+}
+:where(html[data-deck]) button:hover {
+  border-color: var(--arc-pink);
+  background: var(--arc-pink-soft);
+}
+:where(html[data-deck]) button:active {
+  background: var(--arc-pink-soft);
+  box-shadow: none;
+  transform: translateY(2px);
+}
+:where(html[data-deck]) button:disabled {
+  border-color: var(--arc-disabled-bg);
+  background: var(--arc-disabled-bg);
+  box-shadow: none;
+  color: var(--arc-disabled-ink);
+  opacity: 1;
+}
+html[data-deck] .compact {
+  height: 26px;
+  padding: 2px 11px;
+  border-color: var(--arc-pink);
+  font-size: 12px;
+}
+html[data-deck] .compact:disabled,
+html[data-deck] button[aria-disabled=true] {
+  border-color: var(--arc-disabled-bg);
+  background: var(--arc-disabled-bg);
+  box-shadow: none;
+  color: var(--arc-disabled-ink);
+  opacity: 1;
+}
+/* primary: the actions that add or commit something */
+html[data-deck] .acct-add,
+html[data-deck] .token-form > button,
+html[data-deck] .acct-add-form button:not(.compact),
+html[data-deck] button[aria-pressed=true] {
+  border-color: var(--arc-pink-fill);
+  background: var(--arc-pink-fill);
+  color: #fff;
+}
+html[data-deck] .acct-add:hover,
+html[data-deck] .token-form > button:hover,
+html[data-deck] .acct-add-form button:not(.compact):hover,
+html[data-deck] button[aria-pressed=true]:hover {
+  border-color: #b8205f;
+  background: #b8205f;
+  color: #fff;
+}
+html[data-deck] .acct-add:disabled,
+html[data-deck] .token-form > button:disabled {
+  border-color: var(--arc-disabled-bg);
+  background: var(--arc-disabled-bg);
+  color: var(--arc-disabled-ink);
+}
+/* danger stays red, not pink */
+html[data-deck] .danger,
+html[data-deck] #panel-accounts .act-wrap .acct-remove:hover,
+html[data-deck] #panel-accounts .act-wrap .acct-remove:focus-visible {
+  border-color: var(--arc-danger-btn);
+  color: var(--arc-danger-btn);
+}
+html[data-deck] .danger:hover {
+  background: var(--arc-danger-btn);
+  color: #fff;
+}
+html[data-deck] button:focus-visible,
+html[data-deck] input:focus-visible,
+html[data-deck] select:focus-visible,
+html[data-deck] summary:focus-visible,
+html[data-deck] a:focus-visible {
+  outline: 2px solid var(--arc-pink);
+  outline-offset: 2px;
+}
+
+/* -- inputs ------------------------------------------------------------------- */
+html[data-deck] input:not([type=checkbox]):not([type=radio]),
+html[data-deck] select,
+html[data-deck] textarea {
+  border: 2px solid var(--arc-card-line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+html[data-deck] .token-form input,
+html[data-deck] .ctx-row input[type=number],
+html[data-deck] .oc-position select,
+html[data-deck] .meta select {
+  height: 30px;
+  border: 2px solid var(--arc-card-line);
+  border-radius: 12px;
+}
+html[data-deck] input:focus,
+html[data-deck] select:focus {
+  border-color: var(--arc-pink);
+}
+html[data-deck] a {
+  color: var(--accent);
+}
+
+/* -- switches: checkboxes drawn as pill tracks -------------------------------- */
+html[data-deck] input[type=checkbox],
+html[data-deck] #panel-opencode .oc-model input[type=checkbox] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--arc-switch-off);
+  box-shadow: inset 0 0 0 1px rgba(31, 27, 45, .08);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+html[data-deck] input[type=checkbox]::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(31, 27, 45, .32);
+  transition: transform 150ms ease;
+  content: '';
+}
+html[data-deck] input[type=checkbox]:checked {
+  background: var(--arc-pink);
+}
+html[data-deck] input[type=checkbox]:checked::before {
+  transform: translateX(14px);
+}
+
+/* the model rows reserve a 16px checkbox column; the switch needs 34px */
+html[data-deck] .oc-colhead,
+html[data-deck] #panel-opencode .oc-model {
+  grid-template-columns: 24px 34px minmax(0, 1.6fr) minmax(0, 1.4fr) 128px 112px;
+}
+@media (max-width: 760px) {
+  html[data-deck] #panel-opencode .oc-model {
+    grid-template-columns: 24px 34px minmax(0, 1fr) auto;
+  }
+}
+
+
+html[data-deck] .shell-body :is(.card,.panel:not(.matrix-panel),.acct-group) {
+  border-radius:17px;box-shadow:var(--panel-shadow);border-color:var(--arc-card-line);
+}
+html[data-deck] .shell-body .section.card {min-width:0;border-width:1.5px;padding:19px 22px}
+html[data-deck] .shell-body :is(.section-head h2,.card-title,.panel:not(.matrix-panel) h2,.ov-label h2,.panel-details>summary) {
+  font-size:16px;color:var(--ink);font-weight:800;letter-spacing:-.015em;
+}
+html[data-deck] .shell-body :is(.section-head h2,.card-title,.panel:not(.matrix-panel) h2,.panel-details>summary)::before {
+  display:inline-block;width:6px;height:.95em;margin-right:9px;vertical-align:-.08em;background:var(--arc-pink);transform:skewX(-18deg);content:'';
+}
+html[data-deck] #panel-accounts .acct-head {background:var(--head);border-bottom-color:var(--rim);min-height:40px}
+html[data-deck] #panel-accounts .acct-head h2 {font-size:16px;font-weight:800;color:var(--ink)}
+html[data-deck] #panel-accounts .acct-name {font-size:14px;font-weight:730}
+html[data-deck] #panel-accounts .acct-state .acct-trouble {background:var(--danger-soft);color:var(--danger);padding:1px 5px;border-radius:4px}
+html[data-deck] #panel-accounts .acct-row.is-active {background:color-mix(in srgb,var(--lane-color) 4%,var(--surface-raised))}
+html[data-deck] #panel-accounts .act-b {border-width:1px}
+html[data-deck] #panel-accounts .act-wrap button {min-height:28px}
+html[data-deck] :is(.badge,.hm-tile,.acct-count,.mon-lane) {border-radius:20px;font-weight:700}
+html[data-deck] #panel-usage .panel-head {background:var(--surface);border-bottom-color:var(--hairline)}
+html[data-deck] #panel-usage .mon-lanes .panel {border-top:3px solid var(--lane-color)}
+html[data-deck] #panel-usage .us-fig {min-width:0}
+html[data-deck] .shell-body .section :is(.help,.section-intro) {line-height:1.6;overflow-wrap:anywhere}
+html[data-deck] .shell-body :is(input,select,textarea) {max-width:100%;min-width:0;font-size:13px}
+html[data-deck] .shell-body :is(.token-form,.ctx-row,.oc-position) {gap:8px}
+html[data-deck] .shell-body .token-form :is(input,button) {min-height:36px}
+html[data-deck] .shell-body .token-form input {border-radius:10px}
+html[data-deck] .shell-body #panel-assistant .asst-pc {border-radius:12px}
+html[data-deck] .shell-body #panel-assistant .asst-pc[aria-pressed=true] {color:var(--ink);background:var(--accent-soft)}
+html[data-deck] .shell-body #panel-assistant .asst-pick input[type=checkbox] {width:34px;height:20px}
+html[data-deck] .shell-body .ml-row:hover {background:var(--surface-hover)}
+/* SSW lays out #panel-settings itself and #panel-codex is a models-table rowgroup:
+   the old deck two-column split of those panels is dropped (2026-12-22). */
+html[data-deck] #panel-assistant .asst-history {overflow-x:auto}
+html[data-deck] #panel-assistant .asst-hist-table {min-width:0;width:100%}
+html[data-deck] #panel-assistant .asst-hist-table :is(th,td) {white-space:normal;overflow-wrap:anywhere}
+html[data-deck] .deck-foot {
+  position:absolute;inset:auto 0 9px;display:flex;justify-content:space-between;gap:20px;align-items:center;padding-right:var(--deck-gutter);
+  font-size:11px;font-weight:600;color:var(--ink-muted);pointer-events:none;
+}
+html[data-deck] .deck-foot strong {
+  background:var(--arc-banner);clip-path:var(--deck-ribbon);padding:4px 45px 4px calc(var(--deck-gutter) + 10px);margin-left:-10px;
+  font:italic 900 12px/1.15 var(--deck-type);letter-spacing:.04em;color:white;
+}
+html[data-deck] .deck-foot span {margin-left:auto}
+html[data-deck] .deck-foot kbd {font:750 11px var(--num-font);color:var(--ink)}
+html[data-deck] .deck-foot::after {
+  content:'';height:15px;width:114px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 5px,transparent 5px 6px,currentColor 6px 7px,transparent 7px 10px,currentColor 10px 14px,transparent 14px 16px,currentColor 16px 17px,transparent 17px 19px);
+}
+
+/* 폭은 화면이 아니라 실제 매트릭스 안쪽을 잰다. */
+@container mx (max-width:850px) {
+  html[data-deck] #panel-overview .mx-group>:is(.mx-lane,.mx-row) {
+    --mx-cols:minmax(132px,1.3fr) 68px repeat(var(--mx-n,4),minmax(0,1fr)) 90px;
+    padding:0 10px;column-gap:8px;
+  }
+  html[data-deck] .hc {grid-template-columns:34px minmax(10px,1fr);gap:5px}
+  html[data-deck] .hc-r {display:none}
+  html[data-deck] .hc.is-out .hc-bar {display:none}
+  html[data-deck] .hc.is-out .hc-r {display:block}
+  html[data-deck] .mx-col.is-model::after {content:none}
+  html[data-deck] .mx-cap-u {margin-left:1px}
+}
+@container mx (max-width:700px) {
+  html[data-deck] #panel-overview .mx-group>:is(.mx-lane,.mx-row) {
+    --mx-cols:minmax(112px,1fr) 64px repeat(var(--mx-n,4),minmax(40px,1fr)) 82px;
+    padding:0 8px;column-gap:6px;
+  }
+  html[data-deck] .mx-act {grid-template-columns:34px 40px;gap:4px}
+  html[data-deck] .mx-col {padding:0}
+  html[data-deck] .mx-col,html[data-deck] .hc {text-align:center}
+  html[data-deck] .mx-col {font-size:11px}
+  html[data-deck] .hc.is-out .hc-r {display:none}
+  html[data-deck] .mx-group .hc .hc-bar {display:block;width:85%;height:4px;margin:2px auto 0}
+  html[data-deck] #panel-overview .mx-group[data-lane=agy] .mx-cap {display:none}
+  html[data-deck] #panel-overview .mx-group[data-lane=agy] :is(.mx-lane,.mx-row) {
+    --mx-cols:minmax(0,1fr) 68px repeat(var(--mx-n,4),minmax(64px,1fr));
+  }
+}
+@container mx (max-width:575px) {
+  html[data-deck] #panel-overview .mx-group>:is(.mx-lane,.mx-row) {
+    --mx-cols:minmax(0,1fr) repeat(var(--lane-n),minmax(35px,14%));
+    padding:0 9px;column-gap:4px;
+  }
+  html[data-deck] #panel-overview .mx-group>.mx-row {height:auto;grid-template-rows:auto auto;row-gap:4px;padding-block:6px}
+  html[data-deck] #panel-overview .mx-group:not([data-lane=agy])>.mx-row:not(:has(.mx-tog)) {row-gap:0;padding-block:4px}
+  html[data-deck] .mx-group .mx-row:has(.mx-act>.mx-tog:only-child) .mx-act {width:auto;grid-template-columns:55px}
+  html[data-deck] .mx-lane-name {grid-column:auto;gap:5px;min-width:0;overflow:hidden}
+  html[data-deck] .mx-group .mx-lane-t {font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  html[data-deck] #panel-overview .mx-group .mx-cap,html[data-deck] .mx-col-act,html[data-deck] .mx-lane-name::after {display:none}
+  html[data-deck] #panel-overview .mx-name {font-size:13px}
+  html[data-deck] .mx-state {grid-row:2;grid-column:1/-1;display:flex;max-width:calc(100% - 106px)}
+  html[data-deck] .mx-act {display:grid;grid-row:2;grid-column:1/-1;grid-template-columns:45px 55px;justify-self:end;width:104px}
+  html[data-deck] .mx-act:empty {display:none}
+  html[data-deck] .mx-group .mx-col:empty {display:none}
+  html[data-deck] #panel-overview .mx-group:not(:has(.mx-row)) .mx-lane-name {grid-column:1/-1}
+  html[data-deck] #panel-overview .mx-group:not(:has(.mx-row)) .mx-cap {display:flex}
+  html[data-deck] .mx-group .mx-row .hc.is-empty {display:none}
+  html[data-deck] .mx-group .mx-row .hc.is-empty:has(~.hc:not(.is-empty)) {display:block}
+  html[data-deck] .mx-group .mx-row:not(:has(.mx-tog)) .mx-state {max-width:100%}
+  html[data-deck] #panel-overview .mx-group[data-lane=agy] :is(.mx-lane,.mx-row) {
+    --mx-cols:repeat(max(1,var(--lane-n)),minmax(0,1fr));height:auto;padding-block:6px;row-gap:4px;
+  }
+  html[data-deck] .mx-group[data-lane=agy] .mx-lane-name {grid-column:1/-1}
+  html[data-deck] #panel-overview .mx-group[data-lane=agy] .mx-acct {grid-column:1/-1;grid-row:1;max-width:calc(100% - 82px)}
+  html[data-deck] .mx-group[data-lane=agy] .mx-state {grid-column:1/-1;grid-row:1;justify-self:end}
+  html[data-deck] .mx-group[data-lane=agy] .mx-col {white-space:pre-line;font-size:11px}
+  html[data-deck] .mx-group[data-lane=opencode] .hc.is-miss {grid-column:2/-1;text-align:right}
+  html[data-deck] .mx-group[data-lane=exa] .mx-col {white-space:normal;line-height:1.12}
+  html[data-deck] .mx-group[data-lane=dot] .mx-col {white-space:normal;line-height:1.12}
+  html[data-deck] .hc-v {font-size:13px}
+  html[data-deck] .hc.is-miss {font-size:11px;white-space:normal;line-height:1.15}
+  html[data-deck] .hc:has(.hc-u):not(:has(.hc-bar)) {justify-content:center}
+  html[data-deck] #panel-overview .matrix .mx-tog {height:32px}
+}
+@media(max-width:1099px) {
+  html[data-deck] .sidebar .meta>#uptime {display:none}
+  html[data-deck] .sidebar .tab {padding-inline:10px;font-size:13px;gap:5px}
+}
+@media(max-width:960px) {
+  html[data-deck] .sidebar .meta>#port {display:none}
+  html[data-deck] .sidebar .brand {width:40vw;gap:8px}
+  html[data-deck] #panel-overview .ov-main {grid-template-columns:minmax(0,1fr) 265px}
+  html[data-deck] #panel-overview .ov-main .ov-sys {padding-inline:12px}
+  html[data-deck] #panel-overview .stats-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:899px) {
+  html[data-deck] #panel-overview .ov-main {grid-template-columns:minmax(0,1fr)}
+  html[data-deck] #panel-overview .ov-sys-sec {display:contents}
+  html[data-deck] #panel-overview .ov-sys-sec>.action-strip {order:-1;margin:0}
+  html[data-deck] #panel-overview .ov-main .ov-sys {margin-top:12px}
+  html[data-deck] #panel-overview .matrix {align-content:start}
+  html[data-deck] #panel-overview .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-deck] .deck-actions {grid-template-columns:1fr 1fr;align-items:center}
+  html[data-deck] #deck-accounts {height:60px;border-radius:18px}
+}
+@media(max-width:720px) {
+  html[data-deck] {--deck-gutter:12px;scroll-padding-top:140px}
+  html[data-deck] .sidebar {grid-template-columns:1fr;grid-template-areas:'brand' 'tools' 'tabs';gap:5px;padding-top:7px}
+  html[data-deck] .sidebar .brand {height:38px;width:min(76vw,350px)}
+  html[data-deck] .sidebar .brand-mark {width:27px;height:27px}
+  html[data-deck] .sidebar .meta {gap:5px;justify-content:end}
+  html[data-deck] .sidebar .meta>:is(select,button) {flex:1 1 auto;font-size:12px;padding:0 4px}
+  html[data-deck] .sidebar .meta>select {width:105px}
+  html[data-deck] .sidebar .tab {font-size:13px;padding-inline:12px}
+  html[data-deck] .sidebar .tabs {scroll-snap-type:x proximity}
+  html[data-deck] .sidebar .tab {scroll-snap-align:center}
+  html[data-deck] .sidebar .tab-ico {width:16px;height:16px}
+  html[data-deck] .pagebar::before {display:none}
+  html[data-deck] .pagebar {background:linear-gradient(110deg,#d71967,#cc0f5a);min-height:39px;margin:2px 0 10px;padding:4px 10px 4px 4px;border-width:2px}
+  html[data-deck] .deck-pulse {width:24px;height:24px;padding:3px}
+  html[data-deck] .pb-title {gap:7px}
+  html[data-deck] .pb-title h2 {font-size:15px}
+  html[data-deck] .pb-live {font-size:11px;gap:5px}
+  html[data-deck] .pb-note,html[data-deck] #deck-summary,html[data-deck] .matrix-panel .panel-note,html[data-deck] .deck-foot span {display:none}
+  html[data-deck] .shell-body .section.card {padding:14px}
+  html[data-deck] .shell-body .section :is(.section-intro,.help) {font-size:13px}
+  html[data-deck] .deck-actions {grid-template-columns:1fr}
+  html[data-deck] #deck-accounts {height:42px}
+  html[data-deck] #panel-accounts .acct-head {flex-wrap:wrap}
+  html[data-deck] .shell-body .section :is(.help,.section-intro) {word-break:normal}
+  html[data-deck] #panel-assistant .asst-settings {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:965px) and (min-width:900px) {
+  html[data-deck] {--deck-bottom:38px}
+  html[data-deck] #panel-overview .matrix {gap:8px}
+  html[data-deck] #panel-overview .ov-main .ov-sys .side-card {padding-block:13px}
+  html[data-deck] #panel-overview .hm-strip {margin-block:10px 4px}
+  html[data-deck] #panel-overview .stats-grid {gap:6px 12px}
+  html[data-deck] #panel-overview .mx-group>:is(.mx-lane,.mx-row) {height:calc(31px + var(--mx-pad,0px))}
+  html[data-deck] #panel-usage .mon-lanes .panel-head {min-height:40px;padding-block:5px}
+  html[data-deck] #panel-usage .mon-lanes {gap:12px}
+}
+@media(max-height:800px) and (min-width:900px) {
+  html[data-deck] .sidebar {gap:4px;padding-block:6px 3px}
+  html[data-deck] .sidebar .brand {height:39px}
+  html[data-deck] .sidebar .brand #service {font-size:23px}
+  html[data-deck] .sidebar .brand-mark {width:28px;height:28px}
+  html[data-deck] .pagebar {margin:3px 0 12px;min-height:40px;padding-block:2px}
+  html[data-deck] #panel-overview .matrix {gap:6px}
+  html[data-deck] #panel-overview .matrix-panel>.panel-head {padding-bottom:5px}
+  html[data-deck] #panel-accounts .acct-col {gap:9px}
+  html[data-deck] #panel-accounts .acct-head {min-height:36px}
+  html[data-deck] #panel-usage .mon-lanes .panel-head {min-height:38px;padding-block:5px}
+  html[data-deck] #panel-usage .mon-lanes {gap:10px}
+  html[data-deck] #panel-usage .mon-lanes:not(:has(.lev-card,.ua-card)) {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:none}
+  html[data-deck] #panel-usage .mon-lanes:not(:has(.lev-card,.ua-card))>.panel {grid-area:auto}
+  html[data-deck] #panel-usage .mon-lanes:not(:has(.lev-card,.ua-card)) .panel-head {padding-inline:12px}
+  html[data-deck] #panel-usage .mon-lanes:not(:has(.lev-card,.ua-card)) .usage-none {padding:8px 12px}
+  html[data-deck] #panel-usage .us-panel .panel-head {padding-block:6px}
+  html[data-deck] #panel-usage .usage-none {min-height:56px}
+  html[data-deck] #panel-usage .us-fig {padding-block:8px}
+  html[data-deck] #panel-usage .us-fig>.usage-plot {min-height:88px}
+  html[data-deck] #panel-overview .mx-group>.mx-lane {height:calc(28px + var(--mx-pad,0px))}
+  html[data-deck] #panel-overview .mx-group>.mx-row {height:calc(30px + var(--mx-pad,0px))}
+  html[data-deck] #panel-overview .ov-main .ov-sys .side-card {padding-block:8px}
+  html[data-deck] #panel-overview .ov-sys-sec {gap:12px}
+  html[data-deck] #deck-refresh {height:70px}
+  html[data-deck] #panel-overview .hm-strip {margin-block:7px 2px;gap:4px}
+  html[data-deck] #panel-overview .stats-grid {gap:3px 9px}
+}
+@media(max-height:800px) and (min-width:900px) and (max-resolution:1.1dppx) {
+  html[data-deck] #panel-overview .mx-group>:is(.mx-lane,.mx-row) {height:calc(27px + var(--mx-pad,0px))}
+  html[data-deck] #panel-overview .matrix .mx-tog,html[data-deck] #panel-overview .matrix .mx-acct {height:25px}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-deck] *,html[data-deck] *::before,html[data-deck] *::after {animation:none;transition:none}
+}
+
+/* SSW 화면 어댑터 (2026-12-22): SSW 대시보드는 세로 레일(숨긴 제목, 바로 가기, 화면 설정 팝오버)을
+   쓰므로 deck 스킨에서는 그 요소들을 머리띠 배치에 맞춘다. */
+html[data-deck] .sidebar .brand {display:flex;align-items:center}
+html[data-deck] .sidebar .brand-mark {order:-1}
+html[data-deck] .sidebar .brand #service.sr-only {
+  position:static!important;width:auto!important;height:auto!important;margin:0!important;
+  padding:0 5px 4px 0!important;overflow:visible!important;clip-path:none!important;white-space:nowrap!important;
+  font-size:clamp(20px,2.1vw,29px)!important;line-height:1!important;
+}
+html[data-deck] .rail-links,html[data-deck] .rail-foot {display:none}
+html[data-deck][data-skin] .sidebar .meta {
+  position:static;z-index:auto;display:flex;width:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+}
+html[data-deck] .sidebar .meta>#port {order:-2}
+html[data-deck] .sidebar .meta>#uptime {order:-1}
+/* arcade의 분홍 띠 위에서는 SSW의 상태 색(빨강·주황) 대신 흰 글씨로 읽히게 한다. */
+html[data-skin=arcade] .pb-title h2[data-tone] {color:#fff}

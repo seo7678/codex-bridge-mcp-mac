@@ -1,0 +1,382 @@
+/* OpenCode operations: usage, account spend, Auto and explanations. */
+/* --- "설명" disclosures: one muted word in place of a paragraph --------- */
+.ml-explain>summary {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  border-radius:4px;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  list-style:none;
+  white-space:nowrap;
+}
+
+.ml-explain>summary::-webkit-details-marker {
+  display:none;
+}
+
+.ml-explain>summary::before {
+  display:inline-block;
+  width:10px;
+  content:'▸';
+  transition:transform 180ms ease;
+}
+
+.ml-explain>summary:hover {
+  color:var(--ink);
+}
+
+.ml-explain[open] {
+  order:9;
+  flex-basis:100%;
+}
+
+.ml-explain[open]>summary::before {
+  transform:rotate(90deg);
+}
+
+.ml-explain .help {
+  max-width:96ch;
+  margin:4px 0 0;
+  line-height:1.5;
+}
+
+.ml-sub {
+  margin:0 0 4px;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0;
+}
+
+.ml-warn-text {
+  color:var(--warning);
+  font-weight:700;
+}
+
+/* DeepSeek Auto: same status palette as the account table. */
+.oc-checks,.oc-design-key {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 14px;
+  margin:10px 0;
+}
+.oc-checks>span {font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.oc-checks>span::before {content:'●';margin-right:6px;color:var(--ink-muted)}
+.oc-checks>[data-state=ok]::before {color:var(--normal)}
+.oc-checks>[data-state=failed]::before {color:var(--warning)}
+.oc-design-key input {min-width:0;flex:1 1 210px;max-width:360px}
+#oc-design-setup {margin:10px 0 14px}
+#oc-design-setup>summary {cursor:pointer;font-size:13px}
+#oc-check-message:empty,#oc-quota-message:empty {display:none}
+.oc-quota-actions,.oc-quota-meta {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#mc-ops #oc-design-quota {padding-inline:12px}
+#oc-quota-message a {text-decoration:underline;text-underline-offset:3px}
+#oc-design-quota .oc-quota-meta {margin-top:8px;font-size:12px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.oc-quota-windows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:8px 20px}
+.oc-quota-window {border-top:1px solid var(--hairline);padding-top:8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.oc-quota-window strong {display:block;font-size:14px}
+.oc-quota-window span {display:block;margin-top:4px;font-size:12.5px}
+.oc-quota-window .oc-quota-reset {color:var(--ink-muted)}
+.oc-design-usage {margin:10px 0 14px;padding:10px 12px;border:1px solid var(--hairline);border-radius:10px;background:var(--surface)}
+.oc-design-usage-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:8px}
+.oc-design-usage-meta {color:var(--ink-muted);font-size:12px;overflow-wrap:anywhere}
+.oc-design-usage-wrap {max-width:100%;overflow-x:auto}
+.oc-design-usage-table {width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.oc-design-usage-table th,.oc-design-usage-table td {padding:4px 8px;border-top:1px solid var(--hairline);text-align:right;white-space:nowrap}
+.oc-design-usage-table th:first-child,.oc-design-usage-table td:first-child {text-align:left;padding-left:0}
+.oc-design-usage-table th {border-top:0;color:var(--ink-muted);font-size:11.5px;font-weight:600}
+
+.oc-auto-summary,.oc-auto-info {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px 24px;
+}
+
+.oc-auto-summary>:first-child {
+  font-weight:700;
+}
+
+.oc-auto-metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:12px;
+  margin:12px 0;
+  padding:10px 0;
+  border-block:1px solid var(--hairline);
+  font-variant-numeric:tabular-nums;
+}
+
+.oc-auto-metrics:empty {
+  display:none;
+}
+
+.oc-auto-metrics dt,.oc-auto-metrics dd {
+  min-height:0;
+  padding:0;
+  border:0;
+}
+
+.oc-auto-metrics dt {
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+.oc-auto-metrics dd {
+  margin:3px 0 0;
+  font-weight:700;
+  font-size:18px;
+}
+
+.oc-auto-info>div {
+  flex:1 1 380px;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.oc-auto-info span {
+  display:block;
+}
+
+.oc-auto-metrics:empty+.oc-auto-info {
+  margin-top:12px;
+}
+
+/* --- usage card: plan bars beside the per-account table ------------------ */
+/* Side by side once both halves fit at their working width, stacked below
+ * that -- decided by the card's own width (flex-wrap), not by a breakpoint. */
+.oc-usage-grid {
+  display:flex;
+  flex-flow:row wrap;
+  gap:16px 32px;
+  align-items:flex-start;
+}
+
+.oc-usage-total,.oc-usage-accounts {
+  min-width:0;
+}
+
+.oc-usage-total {
+  flex:1 1 440px;
+  max-width:100%;
+}
+
+.oc-usage-accounts {
+  flex:999 1 640px;
+  max-width:100%;
+}
+
+#mc-ops .oc-spend-title {
+  margin:0 0 4px;
+  font-size:12px;
+}
+
+#mc-ops .oc-usage-list {
+  margin-top:0;
+}
+
+#mc-ops .oc-pool-state:empty {
+  display:none;
+}
+
+/* width:0 + min-width:100%: fill the column but contribute no minimum width,
+ * so on a phone the table scrolls inside its card instead of widening it. */
+#mc-ops .oc-spend-list {
+  width:0;
+  min-width:100%;
+  margin-top:0;
+  overflow-x:auto;
+}
+
+.ml-table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+.ml-table th {
+  height:32px;
+  padding:0 12px;
+  border-top:1px solid var(--hairline);
+  border-bottom:1px solid var(--hairline);
+  background:var(--surface);
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+  text-align:left;
+  white-space:nowrap;
+}
+
+.ml-table td {
+  height:40px;
+  padding:4px 12px;
+  border-top:1px solid var(--hairline);
+  vertical-align:middle;
+}
+
+.ml-table tbody tr:first-child td {
+  border-top:0;
+}
+
+.ml-table .ml-num {
+  width:1%;
+  text-align:right;
+  white-space:nowrap;
+}
+
+.ml-num {
+  text-align:right;
+}
+
+.ml-dim {
+  color:var(--ink-muted);
+  font-size:12px;
+}
+
+/* A zero in a money column is muted, not shrunk: one size per column. */
+.ml-table td.ml-dim {
+  font-size:inherit;
+}
+
+/* Three account rows: let the chips wrap on a narrow screen rather than set
+ * the whole card's minimum width. */
+.ml-chips.oc-spend-head {
+  flex-wrap:wrap;
+  row-gap:4px;
+}
+
+.oc-spend-head .oc-spend-name {
+  flex:0 1 auto;
+  min-width:9ch;
+  white-space:normal;
+  margin-right:2px;
+  font-size:14px;
+  font-weight:700;
+}
+
+.oc-spend-gone .oc-spend-name {
+  color:var(--ink-muted);
+}
+
+.oc-spend-table tr.oc-spend-sub td {
+  height:auto;
+  padding:0 12px 8px;
+  border-top:0;
+}
+
+.oc-spend-sub .oc-state-note,.oc-spend-sub .oc-spend-unpriced {
+  display:inline;
+  margin:0 16px 0 0;
+}
+
+#mc-ops .oc-fact,#mc-ops .oc-state,#mc-ops .oc-pin,#mc-ops .oc-prio,#mc-ops .oc-state-note,#mc-ops .oc-spend-unpriced,#mc-ops .oc-spend-none {
+  font-size:12px;
+}
+
+/* An upstream-observed 429 is one line: tag, kind, time, model. */
+#mc-ops .oc-observed {
+  display:flex;
+  align-items:baseline;
+  gap:4px 8px;
+  flex-flow:row wrap;
+  padding:4px 8px;
+}
+
+#mc-ops .oc-observed-tag {
+  display:inline;
+  font-size:12px;
+  letter-spacing:.02em;
+}
+
+#mc-ops .oc-observed-group {
+  margin-top:12px;
+}
+
+/* A 429 that can no longer be in force is a record, not a current outage. */
+#mc-ops .oc-observed.is-past {
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--ink-muted);
+  font-weight:400;
+}
+
+#mc-ops .oc-observed.is-past .oc-observed-tag,#mc-ops .oc-observed.is-past .oc-hit-label {
+  font-weight:600;
+}
+
+#mc-ops .oc-fact.is-past {
+  border-color:var(--border);
+  background:none;
+  color:var(--ink-muted);
+}
+
+#mc-ops .oc-usage-warn {
+  margin-top:8px;
+}
+
+.oc-usage-accounts {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:0 8px;
+  align-items:center;
+}
+
+.ml-go {
+  margin-bottom:4px;
+}
+
+#oc-discovery-state .badge {
+  margin-left:6px;
+}
+
+.oc-usage-accounts>:not(.oc-spend-title):not(.ml-go) {
+  grid-column:1/-1;
+}
+
+.ml-chips {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+}
+
+.ml-chips>[hidden] {
+  display:none;
+}
+
+.ml-more-chip {
+  display:inline-flex;
+  align-items:center;
+  min-height:20px;
+  padding:0 6px;
+  border:1px dashed var(--border);
+  border-radius:4px;
+  color:var(--ink-muted);
+  font-size:12px;
+  font-weight:700;
+  cursor:default;
+}
+
+@media(max-width:600px) {
+  /* The usage table's headers wrap and its cells tighten, and a plan bar's
+   * money pair drops under its bar instead of widening the card. */
+  .ml-table th {
+    white-space:normal;
+  }
+  .ml-table th,.ml-table td {
+    padding-inline:6px;
+  }
+  #mc-ops .oc-usage-list .quota-mini {
+    flex-wrap:wrap;
+    height:auto;
+  }
+  #mc-ops .oc-usage-list .oc-usage-usd {
+    margin-left:0;
+  }
+}

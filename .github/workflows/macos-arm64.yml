@@ -36,6 +36,7 @@ jobs:
           test "$(uname -m)" = arm64
           /bin/bash -n scripts/setup-mac.sh
           /bin/bash -n scripts/bridge-mac.sh
+          /bin/bash -n scripts/install-chatgpt-mac.sh
           BRIDGE_PYTHON="$(which python3)" bash scripts/setup-mac.sh
           .venv/bin/python -I -c 'import sys; assert "%d.%d" % sys.version_info[:2] == "${{ matrix.python }}"'
           BRIDGE_PYTHON="$(which python3)" bash scripts/setup-mac.sh | tee "$RUNNER_TEMP/reinstall.log"
@@ -43,7 +44,7 @@ jobs:
           bash scripts/bridge-mac.sh doctor
       - name: Run offline tests
         run: .venv/bin/python -B -m unittest discover -s tests -v
-      - name: Exercise real Codex sandbox, patch, tests, image and resume with offline planner
+      - name: Exercise real Codex workers, app-server model/list and session provider exec
         if: matrix.python == '3.12'
         run: |
           set -euo pipefail
@@ -56,6 +57,9 @@ jobs:
           .venv/bin/python -B -X utf8 -m unittest discover -s tests -p test_codex_process.py -v 2>&1 | tee "$prefix/worker.log"
           grep -F 'Real macOS Codex:' "$prefix/worker.log"
           grep -F 'Real CLI: invalid planner JSON stopped without retry' "$prefix/worker.log"
+          test -s tests/test_session_provider_process.py
+          .venv/bin/python -B -X utf8 -m unittest discover -s tests -p test_session_provider_process.py -v 2>&1 | tee "$prefix/provider.log"
+          grep -F 'Real macOS session provider: model/list returned all 8 models; exec received the offline worker answer.' "$prefix/provider.log"
       - name: Exercise GUI launch, raw stdio and state directory guards
         run: |
           set -euo pipefail
@@ -80,7 +84,6 @@ jobs:
           import subprocess
           import sys
 
-          # Exchange one frame at a time. Do not trim even a single stdout byte.
           def send(method, params, request_id=None):
               message = {"jsonrpc": "2.0", "method": method, "params": params}
               if request_id is not None:
@@ -120,13 +123,32 @@ jobs:
           ln -s "$BRIDGE_MCP_HOME" "$scratch/linked"
           reject_home "$scratch/linked"
           if [[ "$scratch/state" -ef "$BRIDGE_MCP_HOME" ]]; then
-            # Use the otherwise healthy state as a disposable HOME on case-insensitive APFS.
             HOME="$(cd "$BRIDGE_MCP_HOME" && pwd -P)" reject_home "$scratch/state"
           fi
           chmod 0777 "$BRIDGE_MCP_HOME"
           reject_home "$BRIDGE_MCP_HOME"
           chmod 0700 "$BRIDGE_MCP_HOME"
           "$launcher" doctor
+
+          # Verify GUI app credential helper (empty BRIDGE_MCP_HOME env, cwd=/, minimal PATH)
+          "$python" -I -X utf8 -B - "$launcher" "$BRIDGE_MCP_HOME" <<'PY'
+          import os, re, socket, subprocess, sys
+          launcher, state = sys.argv[1], sys.argv[2]
+          with socket.socket() as s:
+              s.bind(("127.0.0.1", 0))
+              port = str(s.getsockname()[1])
+          env = {k: v for k, v in os.environ.items() if k != "BRIDGE_MCP_HOME"}
+          try:
+              res = subprocess.run([launcher, "provider-auth", "--home", state, "--port", port],
+                                   cwd="/", env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                                   timeout=20, check=True)
+              assert re.fullmatch(rb"[A-Za-z0-9._~+/-]+=*\n", res.stdout), "unexpected provider-auth output"
+              assert res.stderr == b"", res.stderr
+          finally:
+              subprocess.run([launcher, "provider-stop", "--home", state, "--port", port],
+                             cwd="/", env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             timeout=35, check=False)
+          PY
       - name: Check grandchild cleanup after timeout, SIGTERM, SIGHUP and parent SIGKILL
         run: |
           .venv/bin/python -B - <<'PY'
@@ -140,8 +162,6 @@ jobs:
           from pathlib import Path
           from bridge_mcp.runner import worker_env
 
-          # Shorten the real CLI watchdog in a disposable worker. For signals,
-          # terminate the parent of the normal isolated runner and its worker.
           timeout_case = """
           import sys
           from bridge_mcp import deepseek, runner
@@ -209,10 +229,11 @@ jobs:
                       parent.kill()
                       parent.wait()
                   for pid in pids:
-                      try:
-                          os.kill(pid, signal.SIGKILL)
-                      except ProcessLookupError:
-                          pass
+                      if alive(pid):
+                          try:
+                              os.kill(pid, signal.SIGKILL)
+                          except ProcessLookupError:
+                              pass
 
           signal.signal(signal.SIGHUP, signal.SIG_DFL)
           signal.signal(signal.SIGTERM, signal.SIG_DFL)

@@ -1,0 +1,49 @@
+/* 원래 조작부의 테두리와 제목. 오늘 집계·최근 요청·상태는 현행 데이터 그대로다. */
+html[data-deck] .ov-sys-sec {display:flex;flex-direction:column;gap:15px;padding-top:15px;min-width:0}
+html[data-deck] #panel-overview .now-foot {
+  display:flex;position:relative;flex-direction:column;justify-content:space-between;flex:1;min-width:0;margin:0;gap:0;
+  border:3px solid var(--arc-pink);border-radius:20px;padding:12px 15px 3px;background:var(--surface-raised);box-shadow:var(--panel-shadow);
+}
+html[data-skin=arcade] .deck-caption {font:italic 900 16px/1.2 var(--deck-type)}
+html[data-deck] .now-foot .now-card {padding:10px 1px;min-width:0;border:none;border-radius:0;background:none;box-shadow:none}
+html[data-deck] .now-foot .now-card:not(.now-sys) {border-top:1px solid var(--hairline)}
+html[data-deck] .now-foot .now-sys {order:-1}
+html[data-deck] .now-card>header {align-items:center;gap:4px 8px;flex-wrap:wrap;margin:0 0 6px}
+html[data-deck] .now-card h2 {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:810}
+html[data-deck] .now-card h2 svg.deck-only {width:18px;height:18px;stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* 폴링으로 요청이 늘어도 조작부가 계속 밀리지 않게 한다. */
+html[data-deck] .now-foot #pulse {max-height:clamp(110px,calc(100vh - 790px),308px);overflow-y:auto;overscroll-behavior:contain}
+html[data-deck] .now-foot .pl-row {grid-template-columns:38px 7px minmax(0,1.1fr) minmax(0,1fr) 45px 42px;gap:6px;min-height:22px;font-size:12px}
+html[data-deck] #panel-overview .side-meta {flex:1 1 120px;font-size:12px;font-weight:550;white-space:normal}
+html[data-deck] #panel-overview .health-model-list {display:block}
+html[data-deck] #panel-overview .hm-strip {gap:4px;margin-block:6px}
+html[data-deck] #panel-overview .hm-group {padding-left:75px;gap:4px 8px;min-height:22px}
+html[data-deck] #panel-overview .hm-group-name {position:absolute;top:3px;left:0;width:73px;margin:0}
+html[data-deck] #panel-overview .hm-tile {padding:0 4px;gap:5px;border-radius:4px;font-size:12.5px;font-weight:600;max-width:100%}
+html[data-deck] #panel-overview .hm-tile:not(.is-volatile,.is-recovering,.is-degraded,.is-untracked) {background:none}
+html[data-deck] #panel-overview .hm-n {overflow:hidden;text-overflow:ellipsis}
+html[data-deck] #panel-overview .hm-s {font-weight:760}
+html[data-deck] #panel-overview .act-item {grid-template-columns:36px minmax(0,1fr);gap:4px 8px;min-height:0;padding:6px 0}
+html[data-deck] #panel-overview .act-fix {grid-column:2}
+html[data-deck] .now-card .td-row {min-height:30px}
+html[data-deck] .now-card .td-head {min-height:16px}
+@container (max-width:480px) {
+  html[data-deck] .now-card .td-row {grid-template-columns:62px repeat(5,minmax(0,1fr));column-gap:4px;font-size:12px}
+  html[data-deck] .now-card .td-head {font-size:11px}
+  html[data-deck] .td-row>:nth-child(7) {display:none}
+  html[data-deck] .td-row .td-n {gap:4px;font-size:12px}
+}
+@container (max-width:319px) {
+  html[data-deck] .now-card .td-row {grid-template-columns:57px repeat(4,minmax(0,1fr))}
+  html[data-deck] .td-row>:nth-child(6) {display:none}
+}
+@media(min-width:1120px) {
+  html[data-deck] #panel-overview:has(.nb:not(.is-plain)) .now-foot {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  html[data-deck] #panel-overview:has(.nb:not(.is-plain)) .now-card {border:0;grid-row:auto}
+  html[data-deck] #panel-overview:has(.nb:not(.is-plain)) .deck-actions {grid-template-columns:1fr 1fr;align-items:center}
+}
+@media(min-width:760px) and (max-width:1119px) {
+  html[data-deck] #panel-overview .now-foot {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  html[data-deck] #panel-overview .now-foot>.now-card:first-of-type {grid-row:1/3;grid-column:2;border:0}
+  html[data-deck] #panel-overview .deck-actions {grid-template-columns:1fr 1fr;align-items:center}
+}

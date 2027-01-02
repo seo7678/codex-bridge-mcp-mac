@@ -1,0 +1,130 @@
+/* 펄 · 프리즘 — 진주색 상단과 은색 상태 표시줄. */
+:root[data-skin=technika2] {
+  --bg:light-dark(#eceef4,#151827);
+  --ink:light-dark(#171c35,#f5f7ff);
+  --ink-muted:light-dark(#454d64,#d3daef);
+  --ink-faint:light-dark(#546078,#becbe1);
+  --surface-raised:light-dark(#fff,#202536);
+  --surface:light-dark(#edf0f7,#2d3449);
+  --surface-hover:light-dark(#e3f8ff,#233f53);
+  --hairline:light-dark(#d9dfe9,#424c66);
+  --border:light-dark(#bec6d4,#667497);
+  --accent:light-dark(#00659c,#6ce5ff);
+  --accent-soft:light-dark(#d5f7ff,#154365);
+  --track:light-dark(#dce1ea,#535e74);
+  --arc-card-line:var(--border);
+  --arc-pink:light-dark(#2477ad,#7fdfff);
+  --arc-pink-fill:#065e97;
+  --deck-type:'Bridge Touch',var(--num-font);
+  --deck-ribbon:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);
+  --t2-rainbow:linear-gradient(108deg,#ff00b2 2%,#ff4d26 21%,#ffe200 39%,#8cff52 55%,#00fdff 70%,#2974ff 87%,#b47bff);
+  --panel-shadow:0 2px 5px #1a1c3810;
+  --button-shadow:none;
+  --r:6px;
+  scroll-padding-top:122px;
+}
+html[data-skin=technika2] body {
+  background:
+    repeating-conic-gradient(from 18deg at 51% 38%,transparent 0 2.45deg,light-dark(#ffffff70,#93b3ff0e) 2.54deg 2.75deg,transparent 2.84deg 4deg),
+    radial-gradient(ellipse at 52% 36%,light-dark(#cff6ff,#164362),transparent 45%),
+    radial-gradient(ellipse at 38% 42%,light-dark(#ffe7f3,#382344),transparent 55%),
+    linear-gradient(to bottom,var(--bg) 14%,var(--surface-raised));
+  background-attachment:fixed;
+}
+html[data-skin=technika2] .app {border:0}
+html[data-skin=technika2] .sidebar {
+  padding-block:6px 0;gap:4px 10px;backdrop-filter:none;border-bottom:1px solid var(--border);
+  background:linear-gradient(var(--surface-raised) 48%,light-dark(#f2f3f8,#1b2134));
+}
+html[data-skin=technika2] .sidebar .brand {height:48px;margin:0;padding:0;gap:10px;width:auto}
+html[data-skin=technika2] .sidebar .brand-mark {
+  margin:0;color:var(--ink);background:var(--surface-raised);box-shadow:0 0 0 1px var(--border);border-radius:7px;
+}
+html[data-skin=technika2] .sidebar .brand #service {
+  font:810 clamp(23px,2.1vw,31px)/1.2 var(--deck-type);letter-spacing:-.035em;padding:0;color:var(--ink);text-transform:none;
+}
+/* 현재 탭 하나에만 색을 준다. */
+html[data-skin=technika2] .sidebar .tabs {gap:0;padding:0}
+html[data-skin=technika2] .sidebar .tab {
+  padding:0 12px 3px;height:42px;color:var(--ink-muted);border-radius:0;
+  font:650 15px/1 var(--deck-type);text-transform:uppercase;background:none;
+}
+html[data-skin=technika2] .sidebar .tab-ico {display:none}
+html[data-skin=technika2] .sidebar .tab:hover {color:var(--ink);background:var(--surface-raised)}
+html[data-skin=technika2] .sidebar .tab[aria-selected=true] {
+  color:light-dark(#a0007b,#ffc1ef);font-weight:850;box-shadow:none;
+  background:radial-gradient(ellipse at 50% 115%,light-dark(#ffc9f1,#782757),transparent 68%);
+}
+html[data-skin=technika2] .sidebar .tab[aria-selected=true]::after {
+  content:'';position:absolute;bottom:0;height:3px;inset-inline:8%;background:linear-gradient(90deg,transparent,#ed21b6 40% 60%,transparent);
+}
+
+/* 제목 아래의 얇은 스펙트럼과 오른쪽의 계정 수·응답 시각. */
+html[data-skin=technika2] .pagebar {
+  min-height:46px;margin:10px 0 14px;padding:0 16px;overflow:hidden;border:1px solid var(--border);border-radius:5px;
+  background:linear-gradient(light-dark(#fff,#313a52),light-dark(#e4e6ec,#212639) 53%,light-dark(#fafaff,#2c334a));
+  box-shadow:0 1px 1px #0b124118;
+}
+html[data-skin=technika2] .pagebar::before {
+  display:block;inset:auto auto 0 0;width:min(38%,340px);height:3px;background:var(--t2-rainbow);border-radius:0;
+}
+html[data-skin=technika2] .pb-title {flex:1;align-items:center;min-width:0}
+html[data-skin=technika2] .deck-pulse {display:none}
+html[data-skin=technika2] .pb-title h2 {white-space:nowrap;color:var(--ink);font:800 18px var(--deck-type)}
+html[data-skin=technika2] .pagebar :is(.pb-note,#deck-summary) {color:var(--ink-muted);border:0;font-size:13px;padding:0 10px}
+html[data-skin=technika2] .pagebar #deck-summary {margin-left:auto}
+html[data-skin=technika2] .pagebar .pb-live {color:var(--ink);white-space:nowrap;font:760 clamp(16px,1.45vw,22px)/1 var(--deck-type);letter-spacing:-.02em}
+html[data-skin=technika2] .pagebar .live-dot {display:none}
+html[data-skin=technika2] .shell:has(.load-error.visible) .pagebar {background:var(--danger-soft)}
+
+/* 랭킹의 은색 행과 사선은 명판 끝에서만 써서 브랜드 색과 수치를 가리지 않는다. */
+html[data-skin=technika2] .mx-group,html[data-skin=technika2] #panel-accounts .acct-group,
+html[data-skin=technika2] .shell-body :is(.panel:not(.matrix-panel),.section.card) {
+  border:1px solid var(--border);border-radius:6px;background:var(--surface-raised);box-shadow:var(--panel-shadow);
+}
+html[data-skin=technika2] #panel-overview .mx-group>.mx-lane,html[data-skin=technika2] #panel-accounts .acct-head {
+  background:linear-gradient(120deg,transparent 75%,#fff1 75% 77%,transparent 77%),linear-gradient(177deg,var(--surface-raised),var(--surface));
+  color:var(--ink);border-bottom:1px solid var(--hairline);
+}
+html[data-skin=technika2] .mx-group .mx-lane-t {color:var(--ink);font:790 16px/1 var(--deck-type)}
+html[data-skin=technika2] #panel-overview .mx-group .mx-cap-v {font:800 17px var(--deck-type);margin-right:4px}
+html[data-skin=technika2] .mx-group:focus-within {border-color:var(--accent);box-shadow:0 0 0 2px #21dce477}
+html[data-skin=technika2] .mx-group[data-state=out] {border-color:var(--danger)}
+html[data-skin=technika2] #panel-overview .ov-main .ov-sys {padding-top:18px;border:1px solid var(--border);border-radius:6px;background:var(--surface-raised)}
+html[data-skin=technika2] .deck-caption {
+  padding:5px 32px 6px 17px;left:8px;top:-14px;font:800 15px/1.2 var(--deck-type);color:white;border-radius:4px;
+  background:linear-gradient(130deg,#063f60,#087c87);
+}
+html[data-skin=technika2] .shell-body :is(.card-title,.section-head h2,.panel:not(.matrix-panel) h2)::before {width:11px;height:11px;transform:none;border-radius:50%;background:var(--arc-pink)}
+html[data-skin=technika2] .deck-actions {margin:0;gap:9px}
+html[data-skin=technika2] #deck-refresh {
+  height:75px;column-gap:16px;border:1px solid var(--border);border-radius:7px;
+  background:linear-gradient(var(--surface-raised),var(--surface));box-shadow:var(--panel-shadow);color:var(--ink);text-shadow:none;
+}
+html[data-skin=technika2] #deck-refresh::before {display:none}
+html[data-skin=technika2] #deck-refresh svg {
+  width:42px;height:42px;padding:8px;border-radius:50%;color:#5e2600;border:3px solid #fff849;
+  background:radial-gradient(ellipse at 49% 28%,#fff9 0 8%,transparent 54%),linear-gradient(120deg,#ffd51a,#ff9807);
+  box-shadow:0 0 0 2px #ff980c,0 0 10px #ffa20495;
+}
+html[data-skin=technika2] #deck-accounts {background:var(--surface-raised);color:var(--ink);border:1px solid var(--border);border-radius:7px;font-size:14px}
+html[data-skin=technika2] #deck-accounts:hover {color:var(--accent);border-color:var(--accent)}
+html[data-skin=technika2] .deck-foot {bottom:0;height:29px;color:var(--ink-muted)}
+html[data-skin=technika2] .deck-foot strong {background:none;clip-path:none;font:800 13px/1 var(--deck-type);padding-right:0;white-space:nowrap;color:var(--ink)}
+html[data-skin=technika2] .deck-foot::after {height:4px;width:88px;background:var(--t2-rainbow);border-radius:6px}
+@container mx (max-width:850px) {
+  html[data-skin=technika2] .mx-group .mx-lane-t {font-size:14px}
+}
+@media(max-width:1200px) {
+  html[data-skin=technika2] .sidebar .tab {padding-inline:9px;font-size:13px}
+}
+@media(max-height:800px),(max-width:720px) {
+  html[data-skin=technika2] .sidebar .brand {height:37px}
+  html[data-skin=technika2] .sidebar .tab {height:37px;padding-inline:12px}
+  html[data-skin=technika2] .pagebar {min-height:41px;margin:6px 0 10px}
+}
+@media(max-width:720px) {
+  html[data-skin=technika2] .sidebar .brand {justify-content:center;gap:8px}
+  html[data-skin=technika2] .pagebar {padding:0 9px;gap:4px}
+  html[data-skin=technika2] .pagebar .pb-live {font-size:14px}
+}
