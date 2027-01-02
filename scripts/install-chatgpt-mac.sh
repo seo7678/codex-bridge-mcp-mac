@@ -18,7 +18,7 @@ for candidate in /Applications/ChatGPT.app "$HOME/Applications/ChatGPT.app" /App
   fi
   identifier=$(plutil -extract CFBundleIdentifier raw -o - "$info" 2>/dev/null || :)
   schemes=$(plutil -extract CFBundleURLTypes json -o - "$info" 2>/dev/null || :)
-  [[ $identifier == com.openai.chat || $identifier == com.openai.codex ]] && [[ $schemes == *'"codex"'* ]] || continue
+  [[ $identifier == com.openai.* && $schemes == *'"codex"'* ]] || continue
   codesign --verify --strict -R='anchor apple generic' "$candidate" || fail 'ChatGPT 앱 서명을 확인할 수 없습니다.'
   app=$candidate
   break
@@ -86,8 +86,8 @@ import tempfile
 import tomllib
 from urllib.parse import quote
 
-REF = '__PENDING_REF__'
-DIGEST = '__PENDING_DIGEST__'
+REF = '8535625a7f4a973123657d650e295f59794eebdc'
+DIGEST = 'bcf4c232da928de5a53a0aea8a603726c045e2bafb251bfc9e070bd1181a0e07'
 URL = 'https://codeload.github.com/seo7678/codex-bridge-mcp-mac/tar.gz/' + REF
 NAME = 'codex-bridge'
 BASE = Path.cwd()

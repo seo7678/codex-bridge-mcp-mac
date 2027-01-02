@@ -4,7 +4,8 @@
 
 [설치 코드](../scripts/install-chatgpt-mac.sh)를 처음부터 마지막 줄까지 복사해 Apple Silicon 맥 터미널에서 한 번 실행하세요. `/Applications` 또는 `~/Applications`에서 `codex://` 로컬 대화를 지원하는 ChatGPT를 찾습니다. 앱 서명을 확인하지 못하거나 구형 앱만 있으면 설정을 바꾸지 않고 중단합니다.
 
-- `~/Library/Application Support/Codex Bridge Desktop`에 [arm64 CPython 3.12.16](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)과 [브릿지 fd9923f](https://github.com/seo7678/codex-bridge-mcp-mac/tree/fd9923f9a85f87999e8fe0f94ce3ad1d07df8658)를 SHA-256으로 대조해 설치합니다. 설치기가 저장소 최신판을 임의로 따라가지는 않습니다. 최초에는 GitHub 및 PyPI 접속이 필요합니다.
+- `~/Library/Application Support/Codex Bridge Desktop`에 [arm64 CPython 3.12.16](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)과 [브릿지 8535625](https://github.com/seo7678/codex-bridge-mcp-mac/tree/8535625a7f4a973123657d650e295f59794eebdc)를 SHA-256으로 대조해 설치합니다. 설치기가 저장소 최신판을 임의로 따라가지는 않습니다. 최초에는 GitHub 및 PyPI 접속이 필요합니다.
+- MCP 서버(`mcp_servers.codex-bridge`)와 ChatGPT 맥 앱 세션 모델 공급자(`model_providers.codex-bridge`)를 함께 등록하고, `com.codex-bridge-mcp.provider` LaunchAgent를 구성한 뒤 로컬 대시보드(`http://127.0.0.1:8766/`)와 ChatGPT 앱을 엽니다. 구버전(`0800b1c`)에서 업그레이드할 때 기존 Dot 로그인과 OpenDesign 한도 연결을 보존합니다.
 - 상태는 기본 `~/Library/Application Support/Codex Bridge MCP` 또는 지정한 `BRIDGE_MCP_HOME`에 둡니다. 기존 설치의 계정 파일을 복사하지 않습니다. 무료 경로를 확인하되 모델을 호출하지 않으며, 유료 전환과 프로젝트 쓰기를 활성화하지 않습니다.
 - [로컬 호스트 공용 설정](https://learn.chatgpt.com/docs/extend/mcp)은 기본 `~/.codex/config.toml`입니다. GUI에 `CODEX_HOME`을 지정했다면 그 위치를 사용합니다. 기존 설정은 전용 설치 폴더에 `config-before-*.toml`로 백업합니다. 비공개로 보관하세요. 같은 등록은 중복하지 않고, 이름이 겹치는 다른 설정은 보존하고 중단합니다. 해제할 때는 MCP 서버 목록에서 `codex-bridge`만 제거하세요.
 - `bridge_status`까지 통과한 다음 ChatGPT에 [새 로컬 대화](https://learn.chatgpt.com/docs/reference/commands)를 요청합니다. 확인 문장은 입력만 됩니다. 앱에서 보낸 뒤 `bridge_status` 도구 응답이 보여야 앱 연결까지 확인한 것입니다. 이미 실행 중인 앱에서 서버가 보이지 않을 때만 진행 중인 작업을 마친 뒤 ChatGPT를 다시 여세요. 워크스페이스 제한은 그대로 적용됩니다.
